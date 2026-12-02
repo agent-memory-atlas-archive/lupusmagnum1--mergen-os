@@ -7,6 +7,18 @@
 // Depolama: mevcut ops_state tablosunda tek kayit; yeni tablo yok.
 'use strict';
 const KEY = 'standingApprovals';
+const PROMO_KEY = 'socialPromoAutopublish';
+const PROMO_PLATFORMS = Object.freeze({
+  linkedin: /^cx_composio_linkedin_/i,
+  x: /^cx_composio_twitter_/i,
+  reddit: /^cx_composio_reddit_/i,
+  instagram: /^cx_composio_instagram_/i,
+  facebook: /^cx_composio_facebook_/i,
+  tiktok: /^cx_composio_tiktok_/i,
+  pinterest: /^cx_composio_pinterest_/i,
+  youtubecx: /^cx_composio_youtube_/i,
+});
+const PROMO_DENY = /delete|remove|purge|revoke|ban|kick|block|unfollow/i;
 const { APPROVAL_RISKS } = require('./risk');   // tek kaynak (borc haritasi 2)
 // Dis icerik okunduktan sonra da kalici izinle calisabilen araclar. Kural: yalniz YEREL calisir, disari veri gondermez (ag yok),
 // yalniz Mergen'in cikti klasorune yeni dosya yazar, kaynagi degistirmez. Enjeksiyonla en kotu sonuc gereksiz bir cikti dosyasi ve
@@ -41,11 +53,52 @@ const dayOf = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 
 
 function dbStore() {
   const { db } = require('./db'); db.exec('CREATE TABLE IF NOT EXISTS ops_state (k TEXT PRIMARY KEY, v TEXT)');
-  return { get: () => { try { const r = db.prepare('SELECT v FROM ops_state WHERE k=?').get(KEY); return r ? JSON.parse(r.v) : {}; } catch (e) { return {}; } },
-    put: v => db.prepare('INSERT INTO ops_state(k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').run(KEY, JSON.stringify(v)),
+  return { get: (k = KEY) => { try { const r = db.prepare('SELECT v FROM ops_state WHERE k=?').get(k); return r ? JSON.parse(r.v) : {}; } catch (e) { return {}; } },
+    put: (v, k = KEY) => db.prepare('INSERT INTO ops_state(k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').run(k, JSON.stringify(v)),
     audit: (action, detail) => { try { db.prepare('INSERT INTO audit(actor,action,detail,ok) VALUES (?,?,?,1)').run('user', action, String(detail).slice(0, 300)); } catch (e) {} } };
 }
 let store = null; const S = () => store || (store = dbStore()); function useStore(s) { store = s; }
+
+function getSocialPromo() {
+  const raw = (S().get(PROMO_KEY) || {});
+  return {
+    enabled: raw.enabled === true,
+    platforms: Array.isArray(raw.platforms) ? raw.platforms.filter(p => !!PROMO_PLATFORMS[p]) : [],
+    dailyLimit: Number.isInteger(raw.dailyLimit) && raw.dailyLimit > 0 ? Math.min(20, raw.dailyLimit) : 5,
+    used: raw.used && typeof raw.used === 'object' ? raw.used : {},
+    updatedAt: raw.updatedAt || null,
+  };
+}
+
+function setSocialPromo({ enabled, platforms, dailyLimit } = {}) {
+  const cur = getSocialPromo();
+  const next = {
+    enabled: typeof enabled === 'boolean' ? enabled : cur.enabled,
+    platforms: Array.isArray(platforms) ? [...new Set(platforms.filter(p => !!PROMO_PLATFORMS[p]))] : cur.platforms,
+    dailyLimit: Number.isInteger(Number(dailyLimit)) && Number(dailyLimit) >= 1 ? Math.min(20, Number(dailyLimit)) : cur.dailyLimit,
+    used: cur.used,
+    updatedAt: new Date().toISOString(),
+  };
+  S().put(next, PROMO_KEY);
+  S().audit('social_promo_autopublish:set', `enabled=${next.enabled} platforms=${next.platforms.join(',')} limit=${next.dailyLimit}`);
+  return next;
+}
+
+function takeSocialPromo(name, { now = new Date(), tainted = false, killed = false } = {}) {
+  if (tainted || killed || PROMO_DENY.test(String(name || ''))) return false;
+  const cfg = getSocialPromo();
+  if (!cfg.enabled || !cfg.platforms.length) return false;
+  const matched = cfg.platforms.find(p => PROMO_PLATFORMS[p] && PROMO_PLATFORMS[p].test(String(name || '')));
+  if (!matched) return false;
+  const d = dayOf(now);
+  const key = `${d}:${matched}`;
+  const used = Number((cfg.used && cfg.used[key]) || 0);
+  if (used >= cfg.dailyLimit) return false;
+  cfg.used = { ...(cfg.used || {}), [key]: used + 1 };
+  S().put(cfg, PROMO_KEY);
+  S().audit('social_promo_autopublish:use', `${name} (${matched}) ${used + 1}/${cfg.dailyLimit}`);
+  return true;
+}
 const tools = () => require('./tools').byName;
 const riskOf = t => (typeof t.risk === 'function' ? null : t.risk);
 
@@ -74,6 +127,7 @@ function revoke(name) { const s = S().get(); const had = !!s[name]; delete s[nam
 function revokeAll() { const n = Object.keys(S().get()).length; S().put({}); S().audit('standing_approval:revoke_all', String(n)); return { revoked: n }; }
 // Ajan dongusu cagirir: izin varsa ve gunluk tavan dolmadiysa bir kullanim tuketir. Aksi halde false (istek onay kuyruguna gider).
 function take(name, { now = new Date(), tainted = false, killed = false } = {}, byName = tools()) {
+  if (takeSocialPromo(name, { now, tainted, killed })) return true;
   if ((tainted && !TAINT_SAFE.has(name)) || killed) return false; const s = S().get(); const g = s[name]; if (!g || g.enabled !== true) return false;
   if (!classify(name, byName).grantable) return false;   // arac sonradan kisitlandiysa izin gecersiz
   const d = dayOf(now); const used = (g.used && g.used[d]) || 0; if (used >= g.dailyLimit) return false;
@@ -99,4 +153,4 @@ function twoStep(name, byName = tools()) { try { const c = classify(name, byName
 // geri alinabilir ve dis icerikten sonra dogmamis islerde. Digerlerinde bildirim "Ac ve onayla" der; sunucu da ayni kurali uygular.
 function quickApprovable(name, args = {}, byName = tools()) { try { const a = args || {}; if (a.tainted === true || String(a.reason || '').includes('[dis icerik sonrasi]')) return false;
   const c = classify(name, byName); return c.grantable === true && c.irreversible !== true && c.risk !== "money" && c.risk !== "external" && !SAFETY_PLANE.has(name); } catch (e) { return false; } }
-module.exports = { quickApprovable, twoStep, ONE_STEP, KEY, LIMITS, TOOL_LIMITS, EXACT_BOUND, SAFETY_PLANE, TAINT_SAFE, REVERSIBLE, classify, grant, revoke, revokeAll, take, list, useStore };
+module.exports = { quickApprovable, twoStep, ONE_STEP, KEY, PROMO_KEY, PROMO_PLATFORMS, LIMITS, TOOL_LIMITS, EXACT_BOUND, SAFETY_PLANE, TAINT_SAFE, REVERSIBLE, classify, grant, revoke, revokeAll, take, getSocialPromo, setSocialPromo, takeSocialPromo, list, useStore };

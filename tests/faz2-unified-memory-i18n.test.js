@@ -96,7 +96,7 @@ test('hud-i18n: lazy-loaded JSON packs reduce bundle >95% and preserve API', asy
 
 test('CI workflow and README showcase files exist with required sections', () => {
   const ci = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'ci.yml'), 'utf8');
-  assert.ok(ci.includes('npm test'));
+  assert.ok(ci.includes('node --test'));
   assert.ok(ci.includes('PRIVACY / SECRET LEAK DETECTED'));
   assert.ok(ci.includes('Validate i18n JSON packs'));
 

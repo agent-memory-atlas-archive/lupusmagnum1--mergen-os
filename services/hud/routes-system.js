@@ -59,5 +59,15 @@ module.exports = function register(router) {
       const b = (await body()) || {};
       const res = UM.syncAll({ force: !!b.force });
       json(200, { ...res, status: UM.status() });
+    }, { local: true })
+    .add('GET', '/api/system/promo-autopublish', ({ json }) => {
+      const SA = require('../core/standing-approvals');
+      json(200, { ok: true, ...SA.getSocialPromo(), supportedPlatforms: Object.keys(SA.PROMO_PLATFORMS) });
+    })
+    .add('POST', '/api/system/promo-autopublish', async ({ body, json }) => {
+      const SA = require('../core/standing-approvals');
+      const b = (await body()) || {};
+      const saved = SA.setSocialPromo(b);
+      json(200, { ok: true, ...saved, supportedPlatforms: Object.keys(SA.PROMO_PLATFORMS) });
     }, { local: true });
 };

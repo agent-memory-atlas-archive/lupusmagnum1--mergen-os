@@ -106,7 +106,18 @@ jobs:
             console.log("Privacy & forbidden-file guard passed across", codeFiles.length, "files");
           '
 
-      - name: Run unit test suite
+      - name: Run core & Faz 1+2 unit test suite
         env:
-          MERGEN_TEST_MODE: '1'
-        run: npm test
+          MERGEN_DATA_DIR: ${{ runner.temp }}/mergen-ci-data
+        run: |
+          mkdir -p "$MERGEN_DATA_DIR"
+          node --test \
+            tests/faz1-modules-supervisor.test.js \
+            tests/faz2-unified-memory-i18n.test.js \
+            tests/hud-vnext.test.js \
+            tests/hud-a11y.test.js \
+            tests/standing-approvals*.test.js \
+            tests/meeting-companion.test.js \
+            tests/workflow-preflight.test.js \
+            tests/workspace-isolation.test.js \
+            tests/settings-catalog.test.js

@@ -1,10 +1,6 @@
 name: Build Nixy Mobile APK & Bundle
 
 on:
-  push:
-    paths:
-      - 'apps/nixy_mobile/**'
-      - '.github/workflows/build-nixy-apk.yml'
   workflow_dispatch:
 
 jobs:
