@@ -1,0 +1,26 @@
+{
+  "name": "skill-marketplace-packager",
+  "version": "1.0.0",
+  "description": "Bir skilli yalnizca yerel data/skill-packages klasorune hash li tek JSON paket olarak yazar; yukleme veya yayin yapmaz.",
+  "risk": "internal",
+  "defaultMode": "passive",
+  "requiresApproval": false,
+  "externalEffects": false,
+  "allowedTools": [],
+  "blockedTools": [
+    "youtube_publish",
+    "trade_market",
+    "run_powershell"
+  ],
+  "inputs": [
+    "name"
+  ],
+  "outputs": [
+    "paket dosyasi + sha256"
+  ],
+  "evidence": [
+    "data/skill-packages"
+  ],
+  "rollback": "Paket dosyasi karantinaya alinabilir; repo degismez.",
+  "testModeBehavior": "mock"
+}

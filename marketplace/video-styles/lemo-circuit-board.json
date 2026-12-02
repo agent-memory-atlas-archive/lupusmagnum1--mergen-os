@@ -1,0 +1,54 @@
+{
+  "id": "lemo-circuit-board",
+  "name": {
+    "tr": "Devre kartı",
+    "en": "Circuit Board"
+  },
+  "family": "cinematic",
+  "category": "Information & Keynote",
+  "fitsTypes": [
+    "code_anim",
+    "diagram"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": {
+    "bg": "#05190F",
+    "fg": "#F2EEE1",
+    "accent": [
+      "#1C6A44",
+      "#4AA977",
+      "#D9B25B"
+    ]
+  },
+  "motion": "Kinds of current, told apart only by how the light moves: AC / alternating: short dashes rocking back and forth along the trace (a slowed mains frequency) over a faint energised line. DC / one-way: a continuous lit stream behind a travelling head, with slow streaks inside and an afterglow that dims slowly behind the head.",
+  "camera": "Straight-down camera always (rotation about the view axis allowed, small). Moves:",
+  "typography": "All type is silkscreen in one monoline stroke font routed like traces (0/45/90° strokes, chamfered corners, round caps), drawn in code. Text is world-anchored and plotted stroke by stroke; it stays on the board and is still there when the camera pulls back.",
+  "do": [
+    "A top-down board in every frame: copper pour with clearances cut around everything, traces with 0/45/90° runs and mitred corners, gold pads and vias, white monoline silkscreen.",
+    "Information moves as light on copper. The way the light moves is the explanation: a pulse, a stream, a rocking dash, a pad that flashes.",
+    "Two scales on one board: whole regions (a map, a supply chain, a city) are drawn in the same language as single components, and the camera passes between them without changing medium.",
+    "Only real things are drawn."
+  ],
+  "avoid": [
+    "Flat pour. A board that is all mid-green reads as an empty slide.",
+    "Decorative routing. Traces that mean nothing make viewers ask what they are. Draw only real routes; texture comes from vias and mask, not invented traces.",
+    "Lines crossing on one layer. Two traces can't cross on the same copper: use a via to the bottom layer, or route around. A trace may cross a bare channel (a river, a street).",
+    "Overexposed light. Wide traces with additive bloom turn into white bars. Cap glow widths and flash radii in pixels, keep the amber body and a thin core."
+  ],
+  "uses": [
+    "Energy",
+    "Supply chains",
+    "Devices"
+  ],
+  "promptBlock": "The subject is drawn as a printed circuit board seen from straight above: the world is copper under green solder mask, routes are traces, places are pads, words are white silkscreen, and what flows (power, water, signals, goods) is light running along the copper. The camera rides that light and jumps between the scale of a map and the scale of a single component. Look: A top-down board in every frame: copper pour with clearances cut around everything, traces with 0/45/90° runs and mitred corners, gold pads and vias, white monoline silkscreen. Information moves as light on copper. The way the light moves is the explanation: a pulse, a stream, a rocking dash, a pad that flashes. Two scales on one board: whole regions (a map, a supply chain, a city) are drawn in the same language as single components, and the camera passes between them without changing medium. Colour: Ground: green solder mask in three values (dark laminate, mid pour, light rim/trace). The film is green; never recolour the mask per scene. Metal: gold for pads and vias, one bare-copper accent at most.",
+  "source": {
+    "repo": "lemomo-ai/lemo-opuscar",
+    "path": "styles/circuit-board/STYLE.md",
+    "commit": "143f387ad774525dc9abc0ff05fb5f4bfbaa5f02",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 LemoLab"
+  }
+}

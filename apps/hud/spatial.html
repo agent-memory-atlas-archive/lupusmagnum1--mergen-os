@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mergen OS — 3D Holographic Spatial HUD</title>
+  <script src="/assets/hud-theme.js"></script>
+  <link rel="stylesheet" href="/assets/hud-theme.css">
+  <link rel="stylesheet" href="/assets/hud-surface.css">
+  <script src="/assets/hud-surface.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at center, rgb(var(--s-surf-070d18)) 0%, rgb(var(--s-surf-020409)) 100%);
+      color: rgb(var(--s-text-e2e8f0));
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      height: 100vh;
+      overflow: hidden;
+      perspective: 1200px;
+      user-select: none;
+    }
+    .spatial-viewport {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      transition: transform 0.1s ease-out;
+    }
+    .orb-core {
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgb(var(--s-acc-00f0ff)) 0%, rgba(var(--s-acc-00f0ff), 0.2) 60%, transparent 80%);
+      box-shadow: 0 0 60px rgb(var(--s-acc-00f0ff)), inset 0 0 30px rgb(var(--s-acc-00f0ff));
+      transform: translateZ(50px);
+      animation: pulse 4s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: translateZ(50px) scale(1); filter: brightness(1); }
+      50% { transform: translateZ(70px) scale(1.15); filter: brightness(1.3); }
+    }
+    .spatial-card {
+      position: absolute;
+      width: 260px;
+      padding: 16px;
+      border-radius: 0;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+      font-family: ui-monospace, Consolas, monospace;
+      letter-spacing: .06em;
+      background: rgba(var(--s-surf-0a101c), 0.65);
+      border: 1px solid rgba(var(--s-acc-00f0ff), 0.35);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px rgba(var(--s-shade), 0.6);
+      transform-style: preserve-3d;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+    .spatial-card:hover {
+      border-color: rgb(var(--s-acc-00f0ff));
+      box-shadow: 0 0 25px rgba(var(--s-acc-00f0ff), 0.4);
+    }
+    .card-left { transform: translateX(-340px) translateZ(-50px) rotateY(25deg); }
+    .card-right { transform: translateX(340px) translateZ(-50px) rotateY(-25deg); }
+    .card-top { transform: translateY(-220px) translateZ(-30px) rotateX(15deg); }
+    .card-bottom { transform: translateY(220px) translateZ(-10px) rotateX(-15deg); }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: rgb(var(--s-acc-00f0ff));
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .card-body {
+      font-size: 12px;
+      line-height: 1.5;
+      color: rgb(var(--s-mute-94a3b8));
+    }
+    .hud-nav {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 100;
+      display: flex;
+      gap: 12px;
+    }
+    .btn-spatial {
+      background: linear-gradient(180deg, rgb(var(--s-surf-0c1822)), rgb(var(--s-surf-061017)));
+      border: 1px solid rgba(var(--s-cyan), 0.75);
+      color: rgb(var(--s-acc-e8f7fa));
+      padding: 6px 14px;
+      border-radius: 0;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: ui-monospace, Consolas, monospace;
+      letter-spacing: .08em;
+      text-decoration: none;
+      box-shadow: 0 0 14px rgba(var(--s-cyan), 0.35), inset 0 0 10px rgba(var(--s-cyan), 0.12);
+      transition: all .18s ease;
+    }
+    .btn-spatial:hover {
+      border-color: rgba(var(--s-cyan), 0.95);
+      box-shadow: 0 0 20px rgba(var(--s-cyan), 0.55), inset 0 0 14px rgba(var(--s-cyan), 0.2);
+      color: rgb(var(--s-ink));
+    }
+    /* 2026-11-09 telefon (390 px) taramasi: 3B kartlar sayfayi yana kaydirmaz */
+    @media (max-width: 640px) { html, body { overflow-x: hidden; } }
+  </style>
+</head>
+<body>
+  <div class="hud-nav">
+    <a href="/" class="btn-spatial">← 2D HUD</a>
+    <a href="/wallpaper" class="btn-spatial">Duvar Kağıdı</a>
+    <button class="btn-spatial" id="btn-recenter">Merkeze Sıfırla</button>
+  </div>
+
+  <div class="spatial-viewport" id="viewport">
+    <div class="orb-core"></div>
+
+    <div class="spatial-card card-left">
+      <div class="card-title">Holografik Ajanlar</div>
+      <div class="card-body">Atlas, Nova ve Kara hazır. Sesli ve görsel komutlar 3D uzayda yönlendiriliyor.</div>
+    </div>
+
+    <div class="spatial-card card-right">
+      <div class="card-title">Uzamsal Video Fabrikası</div>
+      <div class="card-body">Render kuyruğu: 2 Shorts kuyrukta. GPU akışı 60 FPS senkronize.</div>
+    </div>
+
+    <div class="spatial-card card-top">
+      <div class="card-title">Telemetri & Zihin</div>
+      <div class="card-body">Bilişsel Yük: Optimal Flow (%85). 41 yetenek kasada aktif.</div>
+    </div>
+
+    <div class="spatial-card card-bottom">
+      <div class="card-title">Uzamsal Komutlar</div>
+      <div class="card-body">Fareyi hareket ettirerek mekanı 3D inceleyebilir veya başlıkla etkileşebilirsiniz.</div>
+    </div>
+  </div>
+
+  <script>
+    const vp = document.getElementById('viewport');
+    let targetX = 0, targetY = 0;
+    let currX = 0, currY = 0;
+
+    window.addEventListener('mousemove', (e) => {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      targetX = (e.clientX - cx) / 25;
+      targetY = (cy - e.clientY) / 25;
+    });
+
+    document.getElementById('btn-recenter').addEventListener('click', () => {
+      targetX = 0;
+      targetY = 0;
+    });
+
+    function loop() {
+      currX += (targetX - currX) * 0.08;
+      currY += (targetY - currY) * 0.08;
+      vp.style.transform = `rotateY(${currX}deg) rotateX(${currY}deg)`;
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+  <script src="/assets/hud-dialog.js"></script>
+</body>
+</html>

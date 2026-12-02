@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css"><script src="/assets/hud-flow-view.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Mağaza</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:26px 20px 60px}h1{font-size:20px;margin:0 0 6px}h2{font-size:15px;margin:22px 0 4px}a{color:var(--cy)}
+.muted{color:var(--mu)}.hint{color:var(--mu);font-size:13px;margin-top:4px}
+.card{border:1px solid var(--ln);border-radius:12px;background:var(--p);padding:12px 14px;margin-top:10px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grow{flex:1;min-width:180px}
+.st{font:600 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.06em;padding:4px 7px;border-radius:6px;border:1px solid var(--ln);color:var(--mu)}
+.st.bad{color:var(--rd);border-color:rgba(var(--s-red),.4)}.st.ok{color:var(--gr);border-color:rgba(var(--s-green),.4)}.st.warn{color:var(--am);border-color:rgba(var(--s-amber),.4)}
+table{width:100%;border-collapse:collapse;margin-top:6px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--ln);font-size:13px;vertical-align:top}th{color:var(--mu);font-weight:600}
+button,input,textarea{font:inherit;color:inherit;background:transparent;border:1px solid var(--ln);border-radius:9px;padding:7px 12px;min-height:36px}button{cursor:pointer}
+textarea{width:100%;min-height:160px;font:12px/1.45 ui-monospace,Consolas,monospace;resize:vertical}
+button.pri{border-color:var(--cy);color:var(--cy)}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.tools{max-height:220px;overflow:auto;border:1px solid var(--ln);border-radius:9px;padding:6px 10px;margin-top:6px;columns:2 220px;font-size:13px}.tools label{display:block;break-inside:avoid}
+code{font:12px ui-monospace,Consolas,monospace}
+@media (max-width:600px){
+  body{overflow-x:hidden}
+  main,.card{max-width:100%;overflow-wrap:anywhere}
+  table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .row{gap:6px}
+  .grow{min-width:0;width:100%}
+  button,input,textarea,select{max-width:100%}
+}
+</style><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>Mağaza</h1>
+<p class="muted">Bu sayfada size önerilen skill'leri görebilir, yeni skill ekleyebilir ve kendi skill'lerinizi yönetebilirsiniz. <a href="/" class="hx-standalone-only">← HUD</a></p>
+<p id="msg" class="muted" role="status"></p>
+
+<h2>Size önerilenler</h2>
+<div class="card"><div class="hint">Son iki haftada tekrar ettiğiniz istekler ve aylık gelir hedefiniz yerelde eşleştirilir (dil modeli yok, hiçbir şey kurulmaz).</div><div id="adv" class="muted" style="margin-top:6px">…</div></div>
+<h3>💡 Alışkanlıklarınıza ve PC Kullanımınıza Göre Önerilen Beceriler</h3>
+<div class="card">
+<div class="hint">Mergen, bilgisayar kullanım alışkanlıklarınızı, sık çalıştırılan komutları ve açık pencereleri analiz ederek sizin için özelleştirilmiş beceri taslakları oluşturur. İnceleyip "✨ Skilli Oluştur" butonuyla canlıya alabilir veya "❌ Reddet" ile listeden kaldırabilirsiniz.</div>
+<div id="persSkills" class="muted" style="margin-top:10px">Yükleniyor…</div>
+</div>
+
+<h2>Tarif skill'leri</h2><div class="card"><div id="recipes" class="muted">…</div><textarea id="exp" readonly hidden aria-label="Dışa aktarılan SKILL.md"></textarea></div>
+
+<h2>Sabit adımlı workflow'lar</h2>
+<div class="card"><div class="hint">Adımlar her çalışmada <b>aynıdır</b>: araç adımları sırayla çalışır, dil modeli yalnız "AI" adımında metin yazar, <b>onay durağında</b> çalışma durur ve sonraki adımların gerçek içeriği Onaylar'a gelir. Workflow'u açmak bir kez onay ister; tanım değişirse yeniden. Gönderme gibi geri alınamaz adımlar yalnız bir duraktan sonra girebilir. Sonuç telefonunuza/Telegram'a bildirilir.</div>
+<div id="flT" class="muted" style="margin-top:8px">…</div>
+<div id="flM" class="muted" style="margin-top:8px"></div>
+<details style="margin-top:8px"><summary>Kendi tanımınız (JSON)</summary><textarea id="flJ" placeholder='{"name":"my-flow","title":"My flow","steps":[{"id":"a","tool":"todo_list","args":{}},{"id":"b","ai":"Summarise: {{a}}"}]}' aria-label="Workflow tanımı"></textarea><div class="row" style="margin-top:6px"><button type="button" id="flJB">Onaya gönder</button></div></details>
+<div id="flR" class="hint" style="margin-top:8px"></div></div>
+
+<h2 id="ekle">SKILL.md içe aktar</h2>
+<div class="card">
+<div class="row" style="margin-bottom:8px"><label class="pri" style="cursor:pointer"><input type="file" id="mdFile" accept=".md,.zip,text/markdown,application/zip" style="position:absolute;opacity:0;width:1px;height:1px"> Dosyadan ekle (SKILL.md veya .zip)</label><span class="muted">ya da dosyayı aşağıdaki kutuya sürükleyin</span></div>
+<div class="hint">Metin dış içerik sayılır: injection kalkanından ve gizli değer taramasından geçer, uyarı veren kalıplar silinir. Skill'in kullanabileceği Mergen araçlarını <b>siz</b> seçersiniz. Sonra kum havuzunda denenir ve Onaylar'a düşer; onaylamadan çalışmaz.</div>
+<textarea id="md" maxlength="20000" placeholder="---&#10;name: weekly-report&#10;description: Her pazartesi gelir özetini hazırlar&#10;---&#10;&#10;Adımlar…" aria-label="SKILL.md metni"></textarea>
+<div class="row" style="margin-top:8px"><button type="button" class="pri" id="one">Tek adımda ekle</button><button type="button" id="pv">Önizle ve araçları seç</button><span id="pvSt"></span></div>
+<div class="hint">Tek adımda: metni yapıştırın, düğmeye basın; Mergen uygun okuma araçlarını kendisi seçer ve tek bir onay kartı açar.</div>
+<div id="pvBox" hidden>
+  <div id="pvInfo" class="hint"></div>
+  <div class="row" style="margin-top:8px"><input id="tf" class="grow" placeholder="Araç ara (ör. calendar, file_read)" aria-label="Araç ara"><span class="muted" id="tc">0 / 8</span></div>
+  <div class="tools" id="tools" role="group" aria-label="Skill araçları"></div>
+  <div class="row" style="margin-top:8px"><label>Günlük tavan <input id="dl" type="number" min="1" max="100" value="20" style="width:80px"></label><label id="ackL" hidden><input type="checkbox" id="ack"> Uyarıları okudum, yine de içe aktar</label></div>
+  <div class="row" style="margin-top:8px"><button type="button" class="pri" id="imp">Kum havuzunda dene ve onaya gönder</button></div>
+</div>
+</div>
+
+<details class="hx-adv" id="advanced"><summary><b>Gelişmiş</b><small>resmi katalog, başka asistanlardan alma, zamanlama, paketler</small></summary>
+<p class="muted">Bu bilgisayarda kurulu skill'ler, paketler ve bağlantı hazır ayarları. Bu sürüm <b>yalnız yereldir</b>: katalog, indirme veya yükleme yok. Başka araçların <code>SKILL.md</code> dosyalarını (Claude Code, Codex, Antigravity) içe aktarabilir, kendi tarif skill'lerinizi <code>SKILL.md</code> olarak dışa aktarabilirsiniz. <a href="/skills">Skill'ler</a> · <a href="/integrations">Bağlantılar</a> · <a href="/approvals">Onaylar</a></p>
+
+<h2>Bu bilgisayardaki skill'ler</h2>
+<div class="card">
+<div class="hint">Claude Code, Codex, Antigravity, OpenClaw ve Hermes'in skill klasörleri <b>yalnız okunur</b>: hiçbir şey yazılmaz, çalıştırılmaz veya gönderilmez. Yalnız <code>SKILL.md</code> talimatı alınır; <code>scripts/</code> ve diğer ek dosyalar alınmaz. Seçtikleriniz tek tek kalkandan, kum havuzundan ve onayınızdan geçer.</div>
+<div class="row" style="margin-top:8px"><button type="button" id="lsB">Klasörleri tara</button><label><input type="checkbox" id="lsOnly" checked> Yalnız alınabilen ve uyarlanabilenler</label><span class="muted" id="lsSum"></span></div>
+<div class="hint"><b>Uyum puanı</b> skill'in Mergen'de ne kadar çalışacağını tahmin eder (betik, ek dosya, başka asistana özgü özellik, eşleşmeyen araç puanı düşürür). <b>Hazır</b> olanlar olduğu gibi alınır; <b>kolay</b> ve <b>zor</b> olanlar seçili dil modelinizle Mergen araçlarına göre yeniden yazılıp kısaltılır ve yine onayınıza gelir (her biri bir model çağrısı).</div>
+<div id="ls" class="muted" style="margin-top:8px"></div>
+<div class="row" style="margin-top:8px" id="lsAct" hidden><button type="button" id="lsEasy">Kolay uyarlanabilenleri seç</button><button type="button" class="pri" id="lsImp">Hazırları olduğu gibi onaya gönder</button><button type="button" class="pri" id="lsAd">Seçilenleri Mergen'e uyarla ve onaya gönder</button><span class="muted" id="lsCnt">0 seçili</span></div>
+<p id="lsMsg" class="muted" role="status" aria-live="polite"></p><textarea id="lsOut" readonly hidden aria-label="Uyarlanan talimatlar"></textarea>
+</div>
+
+<h2>Başka asistandan geçiş (hafıza)</h2>
+<div class="card">
+<div class="hint">Claude Code, Codex, OpenClaw ve Hermes'in <b>sizin</b> talimat ve hafıza dosyaları (CLAUDE.md, AGENTS.md, MEMORY.md, USER.md) <b>yalnız okunur</b>; giriş, oturum, anahtar ve ayar dosyaları hiç açılmaz. Önce listelenir, siz seçersiniz. Gizli değer ya da talimat saldırısı içeren madde alınmaz; şüpheli madde karantinaya (<a href="/mind">Hafıza</a>) gider. Skill'ler için yukarıdaki "Bu bilgisayardaki skill'ler".</div>
+<div class="row" style="margin-top:8px"><button type="button" id="aiB">Dosyaları tara</button><span class="muted" id="aiSum"></span></div>
+<div id="ai" class="muted" style="margin-top:8px"></div>
+<div class="row" style="margin-top:8px" id="aiAct" hidden><button type="button" id="aiAll">Alınabilenlerin hepsini seç</button><button type="button" class="pri" id="aiImp">Seçilenleri hafızaya al</button><span class="muted" id="aiCnt">0 seçili</span></div>
+<p id="aiMsg" class="muted" role="status" aria-live="polite"></p>
+</div>
+
+<h2>Resmi katalog</h2>
+<div class="card">
+<div class="hint">İmzalı katalog GitHub'dan, yalnız siz "Yenile" deyince indirilir. İmza Mergen'e tanıtılmış anahtarla tutmazsa hiçbir şey kurulmaz. Kurulan paket yine kalkan, kum havuzu ve onaydan geçer.</div>
+<div class="row" style="margin-top:8px"><input id="cu" class="grow" placeholder="https://raw.githubusercontent.com/<sahip>/<depo>/<dal>/marketplace" aria-label="Katalog adresi"><button type="button" id="cuB">Kaydet</button><button type="button" class="pri" id="crB">Yenile</button></div>
+<div id="cat" class="muted" style="margin-top:8px">…</div>
+</div>
+
+<h2>Workflow'lar</h2>
+<div class="card"><div class="hint">Onayladığınız bir tarif skill'ini zamana bağlayın: o saatte Mergen skill'i kendisi çalıştırır. Zaman: <code>08:30</code> (her gün), <code>fri 17:00</code>, <code>mon,wed 09:00</code>, <code>weekdays 08:30</code>, <code>weekend 10:00</code>, aylık <code>day 1 09:00</code> (gün 1–28) ya da <code>every 60</code> (dakika, en az 30). Paketin önerdiği zaman hazır yazılıdır. Günlük tavan ve onay kuralları aynen geçerlidir; durdurmak silmez. <b>Olayla tetikle</b>: İndirilenler'e adında verdiğiniz metin geçen dosya düşünce ya da Gmail aramasına uyan e-posta gelince skill çalışır; kural Onaylar'dan onaylanınca kurulur, e-postayla tetiklenen her çalışma ayrıca onay ister.</div><div id="wf" class="muted">…</div></div>
+
+<h2>Kod skill'leri</h2><div class="card"><div id="code" class="muted">…</div><div class="hint">Kod skill'leri Release Gate'ten geçer; paket yapmak için <a href="/privacy">Gizlilik</a> sayfasındaki paketleyiciyi kullanın.</div></div>
+<h2>Yerel paketler</h2><div class="card"><div id="pk" class="muted">…</div></div>
+<h2>Bağlantı hazır ayarları</h2><div class="card"><div id="cn" class="muted">…</div><div class="hint">Eklemek için <a href="/integrations">Bağlantılar</a>. Yeni bağlantılar varsayılan olarak yalnız okuma araçlarıyla gelir.</div></div>
+</details>
+<script>
+const $=id=>document.getElementById(id); const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json().then(j=>(j.httpOk=r.ok,j)));
+let choices=[], picked=new Set(), last=null;
+const tbl=(rows,head,cells)=>rows&&rows.length?'<table><tr>'+head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+cells(r).map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>':'<span class="muted">Yok.</span>';
+async function load(){ try{ const j=await (await fetch('/api/store')).json();
+  $('recipes').innerHTML=Array.isArray(j.recipes)?tbl(j.recipes,['Ad','Durum','Araçlar',''],r=>[esc(r.title||r.name)+'<br><code>'+esc(r.name)+'</code>',esc(r.status),esc((r.tools||[]).join(', ')),'<button type="button" data-exp="'+esc(r.name)+'">SKILL.md olarak dışa aktar</button>']):esc(j.recipes&&j.recipes.error);
+  $('code').innerHTML=Array.isArray(j.code)?tbl(j.code,['Ad','Sürüm','Kip','Risk'],r=>[esc(r.name),esc(r.version||'—'),esc(r.mode||'—'),esc(r.risk||'—')]):esc(j.code&&j.code.error);
+  $('pk').innerHTML=Array.isArray(j.packages)?tbl(j.packages,['Dosya','Boyut'],r=>[esc(r.file),esc(r.size)]):esc(j.packages&&j.packages.error);
+  $('cn').innerHTML=Array.isArray(j.connectors)?tbl(j.connectors,['Hazır ayar','Nasıl'],r=>[esc(r.label),esc(r.hint)]):esc(j.connectors&&j.connectors.error);
+  document.querySelectorAll('[data-exp]').forEach(b=>b.onclick=async()=>{ const r=await (await fetch('/api/store/export?format=agentskills&name='+encodeURIComponent(b.dataset.exp))).json(); if(!r.text){ $('msg').textContent='Yapılamadı: '+(r.error||''); return; } $('exp').hidden=false; $('exp').value=r.text; const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([r.text],{type:'text/markdown'})); a.download=r.name+'-SKILL.md'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); });
+}catch(e){ $('msg').textContent='Mağaza bilgisi alınamadı (Mergen yeniden başlatılınca kullanılabilir).'; } }
+function paintTools(){ const q=$('tf').value.trim().toLowerCase(); $('tools').innerHTML=choices.filter(c=>!q||c.name.includes(q)||picked.has(c.name)).map(c=>'<label><input type="checkbox" data-t="'+esc(c.name)+'"'+(picked.has(c.name)?' checked':'')+'> '+esc(c.name)+' <span class="muted">('+esc(c.risk)+')</span></label>').join('')||'<span class="muted">Eşleşen araç yok.</span>';
+  $('tools').querySelectorAll('[data-t]').forEach(x=>x.onchange=()=>{ if(x.checked){ if(picked.size>=8){ x.checked=false; return; } picked.add(x.dataset.t); } else picked.delete(x.dataset.t); $('tc').textContent=picked.size+' / 8'; }); $('tc').textContent=picked.size+' / 8'; }
+$('tf').oninput=paintTools;
+// Dosyadan ekleme (skills.html'den tasindi, 0cf14ee): .md metni kutuya; .zip sunucuda acilir, icindeki SKILL.md metni kutuya gelir (importZip de yalniz bu metni ice aktarir), sonra ayni onizleme yolu.
+async function loadSkillFile(f){ if(!f) return; if(f.size>2*1024*1024){ $('msg').textContent='Dosya çok büyük (en çok 2 MB).'; return; }
+  try{ if(/\.zip$/i.test(f.name)){ const u8=new Uint8Array(await f.arrayBuffer()); let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));
+      const r=await post('/api/store/zip/preview',{zip:btoa(s)}); if(!r.httpOk){ $('msg').textContent='Yapılamadı: '+(r.error||r.code||''); return; } $('md').value=r.text||''; }
+    else $('md').value=(await f.text()).slice(0,20000);
+    $('msg').textContent=f.name+' yüklendi.'; $('pv').click(); }catch(e){ $('msg').textContent='Dosya okunamadı: '+e.message; } }
+$('mdFile').onchange=e=>{ loadSkillFile(e.target.files[0]); e.target.value=''; };
+$('md').addEventListener('dragover',e=>e.preventDefault()); $('md').addEventListener('drop',e=>{ const f=e.dataTransfer&&e.dataTransfer.files[0]; if(f){ e.preventDefault(); loadSkillFile(f); } });
+$('pv').onclick=async()=>{ const r=await post('/api/store/skill-md/preview',{text:$('md').value}); if(!r.httpOk){ $('pvSt').innerHTML='<span class="st bad">'+esc(r.code||'HATA')+'</span> '+esc(r.error||''); $('pvBox').hidden=true; return; } last=r;
+  const v=r.injection.verdict; $('pvSt').innerHTML='<span class="st '+(v==='clean'?'ok':v==='suspicious'?'warn':'bad')+'">'+esc(v)+'</span>'+(r.secret?' <span class="st bad">gizli değer</span>':'')+(r.tooLong?' <span class="st bad">çok uzun</span>':'')+(r.tooShort?' <span class="st bad">çok kısa</span>':'');
+  $('pvInfo').innerHTML='Ad: <code>'+esc(r.name)+'</code> · <span>'+esc(r.description)+'</span> · <span>talimat</span> <span>'+esc(r.instructionsChars)+' karakter</span>'+(r.injection.hits.length?' · <span>uyarılar: '+esc(r.injection.hits.join(', '))+'</span>':'')+(r.foreignTools?' · <span>dosyadaki araç listesi ('+esc(r.foreignTools)+') Mergen aracı değildir, yok sayıldı</span>':'');
+  $('ackL').hidden=v!=='suspicious'; $('ack').checked=false; $('imp').disabled=!r.canImport; picked=new Set(r.suggestedTools||[]);
+  if(!choices.length){ try{ choices=(await (await fetch('/api/store/tools')).json()).items||[]; }catch(e){} } paintTools(); $('pvBox').hidden=false; };
+$('imp').onclick=async()=>{ $('imp').disabled=true; say('Kum havuzunda deneniyor…'); const r=await post('/api/store/skill-md/import',{text:$('md').value,tools:[...picked],dailyLimit:parseInt($('dl').value,10)||20,acknowledge:$('ack').checked});
+  $('msg').textContent=r.httpOk?(r.state==='awaiting_approval'?'Onay isteği açıldı: Onaylar sayfasından onaylayın.':r.state==='failed_test'?'Kum havuzu denemesi başarısız; onaya gönderilmedi.':'Durum: '+r.state):'Yapılamadı: '+(r.error||r.code||''); $('imp').disabled=false; load(); };
+// U6: yapistir -> tek onay karti. Onizleme ayni kalkandan gecer; uyari varsa sorulur; onerilen arac yoksa ayrintili yola yonlendirir.
+$('one').onclick=async()=>{ const b=$('one'); b.disabled=true; try{
+  const p=await post('/api/store/skill-md/preview',{text:$('md').value}); if(!p.httpOk){ $('msg').textContent='Yapılamadı: '+(p.error||p.code||''); return; }
+  if(!p.canImport){ $('msg').textContent='Bu metin eklenemiyor'+(p.secret?' (gizli değer var)':p.tooLong?' (çok uzun)':p.tooShort?' (çok kısa)':'')+'.'; return; }
+  const tools=p.suggestedTools||[]; if(!tools.length){ $('msg').textContent='Uygun araç bulunamadı; "Önizle ve araçları seç" ile siz seçin.'; return; }
+  let ack=false; if(p.injection&&p.injection.verdict==='suspicious'){ if(!await MergenDialog.confirm('Metinde uyarı var: '+(p.injection.hits||[]).join(', ')+'. Uyarı veren kalıplar silinerek yine de onaya gönderilsin mi?',{okLabel:'Onaya gönder'})) return; ack=true; }
+  say('Kum havuzunda deneniyor…'); const r=await post('/api/store/skill-md/import',{text:$('md').value,tools,dailyLimit:20,acknowledge:ack});
+  $('msg').textContent=r.httpOk?(r.state==='awaiting_approval'?'Onay kartı açıldı ('+tools.join(', ')+'): Onaylar sayfasından onaylayın.':r.state==='failed_test'?'Kum havuzu denemesi başarısız; onaya gönderilmedi.':'Durum: '+r.state):'Yapılamadı: '+(r.error||r.code||''); load();
+}finally{ b.disabled=false; } };
+async function catLoad(){ try{ const j=await (await fetch('/api/store/catalog')).json(); if(j.source&&!$('cu').value) $('cu').value=j.source;
+  const keys=(j.keys||[]).map(k=>k.role+' '+k.id).join(', ')||'yok'; const L=j.list||{};
+  if(!L.ok){ $('cat').innerHTML='Güvenilen anahtar: '+esc(keys)+' · '+esc(L.message||L.code||''); return; }
+  $('cat').innerHTML='Doğrulandı ('+esc(L.keyId)+', '+esc(L.verifiedAt)+') · güvenilen anahtar: '+esc(keys)+tbl(L.items,['Paket','Açıklama','Araçlar (neye dokunur)',''],p=>[esc(p.title)+'<br><code>'+esc(p.id)+'@'+esc(p.version)+'</code>'+(p.publisher?'<br><span class="muted">'+esc(p.publisher)+'</span>':''),esc(p.description),p.tools.map(t=>esc(t.tool)+' <span class="muted">('+esc(t.mode==='free'?'serbest':t.mode==='covered_by_skill_approval'?'skill onayıyla':'her seferinde onay')+')</span>').join('<br>')+(p.missingTools.length?'<br><span class="st bad">bu Mergen\'de yok: '+esc(p.missingTools.join(', '))+'</span>':''),p.revoked?'<span class="st bad">geri çağrıldı</span>':p.installed?'<span class="st ok">kurulu '+esc(p.installed.version)+'</span>':'<button type="button" data-ins="'+esc(p.id)+'">Kur (onaya gönder)</button>']);
+  document.querySelectorAll('[data-ins]').forEach(b=>b.onclick=async()=>{ b.disabled=true; let r=await post('/api/store/catalog/install',{id:b.dataset.ins}); if(!r.httpOk&&r.code==='STORE_SUSPICIOUS'&&await MergenDialog.confirm('Pakette uyarı var: '+(r.hits||[]).join(', ')+'. Uyarı veren kalıplar silinerek yine de onaya gönderilsin mi?',{okLabel:'Onaya gönder'})) r=await post('/api/store/catalog/install',{id:b.dataset.ins,acknowledge:true});
+    $('msg').textContent=r.httpOk?(r.state==='awaiting_approval'?'Onay isteği açıldı: Onaylar sayfasından onaylayın.':r.state==='failed_test'?'Kum havuzu denemesi başarısız; onaya gönderilmedi.':'Durum: '+r.state):'Yapılamadı: '+(r.error||r.code||''); catLoad(); load(); }); }catch(e){ $('cat').textContent='Katalog bilgisi alınamadı.'; } }
+$('cuB').onclick=async()=>{ const r=await post('/api/store/catalog/source',{url:$('cu').value}); $('msg').textContent=r.httpOk?'Katalog adresi kaydedildi.':'Yapılamadı: '+(r.error||r.code||''); catLoad(); };
+$('crB').onclick=async()=>{ $('crB').disabled=true; $('msg').textContent='Katalog indiriliyor ve doğrulanıyor…'; const r=await post('/api/store/catalog/refresh',{}); $('crB').disabled=false; $('msg').textContent=r.httpOk?('Katalog doğrulandı: '+r.packages+' paket'+(r.revokedApplied&&r.revokedApplied.length?' · geri çağrılan ve kapatılan: '+r.revokedApplied.join(', '):'')):'Yapılamadı: '+(r.error||r.code||''); catLoad(); };
+let scanRes=null; const lsSel=new Map();
+const LV={ready:['ok','Hazır'],easy:['ok','Kolay uyarlanır'],hard:['warn','Zor'],no:['bad','Uygun değil'],blocked:['bad','Engellendi']};
+const pick=i=>i.canImport||i.adaptable;
+function lsPaint(){ if(!scanRes) return; const L=scanRes.limits||{}; const only=$('lsOnly').checked; const rows=scanRes.items.filter(i=>!only||pick(i));
+  $('lsSum').textContent=scanRes.sources.filter(s=>s.present).map(s=>s.label+': '+s.count).join(' · ')||'Skill klasörü bulunamadı.';
+  $('ls').innerHTML=tbl(rows,['','Skill','Kaynak','Uyum','Durum','Mergen araçları'],i=>{ const b=[]; if(!i.ok) b.push('<span class="st bad">'+esc(i.code)+'</span>'); else { const v=i.injection.verdict; b.push('<span class="st '+(v==='clean'?'ok':v==='suspicious'?'warn':'bad')+'">'+esc(v)+'</span>'); if(i.secret) b.push('<span class="st bad">gizli değer</span>'); if(i.tooLong) b.push('<span class="st warn">uzun: '+esc(i.instructionsChars)+' / '+esc(L.maxInstructions)+'</span>'); if(i.tooShort) b.push('<span class="st bad">çok kısa</span>'); if(i.installed) b.push('<span class="st">aynı adla var</span>'); }
+    if(i.scripts) b.push('<span class="st warn">betik içerir (alınmaz)</span>'); else if(i.files) b.push('<span class="st">'+esc(i.files)+' ek dosya (alınmaz)</span>');
+    const c=i.compat||{score:0,level:'no',reasons:[]}; const lv=LV[c.level]||LV.no;
+    const uy='<span class="st '+lv[0]+'">'+esc(c.score)+' · '+esc(lv[1])+'</span>'+(c.reasons.length?'<br><span class="muted">'+esc(c.reasons.join('; '))+'</span>':'');
+    const s=lsSel.get(i.id); const ck=pick(i)?'<input type="checkbox" data-ls="'+esc(i.id)+'"'+(s?' checked':'')+' aria-label="Seç">':'';
+    const ack=i.ok&&i.injection.verdict==='suspicious'&&pick(i)?'<br><label><input type="checkbox" data-ack="'+esc(i.id)+'"'+(s&&s.acknowledge?' checked':'')+'> Uyarıları okudum ('+esc(i.injection.hits.join(', '))+')</label>':'';
+    const tools=pick(i)?'<input data-lt="'+esc(i.id)+'" value="'+esc(s?s.tools.join(', '):(i.suggestedTools||[]).join(', '))+'" placeholder="ör. news_headlines" aria-label="Araçlar" style="width:100%">':'—';
+    return [ck,esc(i.title||i.name||'—')+(i.description?'<br><span class="muted">'+esc(i.description)+'</span>':'')+'<br><code>'+esc(i.path)+'</code>',esc(i.sourceLabel),uy,b.join(' ')+ack,tools]; });
+  const tl=id=>{ const x=$('ls').querySelector('[data-lt="'+id+'"]'); return x?x.value.split(/[,\s]+/).filter(Boolean).slice(0,8):[]; };
+  $('ls').querySelectorAll('[data-ls]').forEach(x=>x.onchange=()=>{ const id=x.dataset.ls; if(x.checked){ if(lsSel.size>=(L.maxBatch||10)){ x.checked=false; $('msg').textContent='Bir seferde en çok '+(L.maxBatch||10)+' skill.'; return; } lsSel.set(id,{id,tools:tl(id),acknowledge:false}); } else lsSel.delete(id); $('lsCnt').textContent=lsSel.size+' seçili'; });
+  $('ls').querySelectorAll('[data-lt]').forEach(x=>x.oninput=()=>{ const s=lsSel.get(x.dataset.lt); if(s) s.tools=tl(x.dataset.lt); });
+  $('ls').querySelectorAll('[data-ack]').forEach(x=>x.onchange=()=>{ const s=lsSel.get(x.dataset.ack); if(s) s.acknowledge=x.checked; });
+  $('lsAct').hidden=!rows.some(pick); $('lsCnt').textContent=lsSel.size+' seçili'; }
+$('lsOnly').onchange=lsPaint;
+$('lsB').onclick=async()=>{ $('lsB').disabled=true; $('ls').textContent='Taranıyor…'; try{ scanRes=await (await fetch('/api/store/local-scan')).json(); if(!scanRes.items) throw new Error(scanRes.error||''); lsSel.clear(); lsPaint(); }catch(e){ $('ls').textContent='Taranamadı (Mergen yeniden başlatılınca kullanılabilir).'; } $('lsB').disabled=false; };
+$('lsEasy').onclick=()=>{ if(!scanRes) return; lsSel.clear(); scanRes.items.filter(i=>i.adaptable&&i.compat&&i.compat.level==='easy'&&!i.installed&&(i.suggestedTools||[]).length&&i.injection.verdict==='clean').slice(0,5).forEach(i=>lsSel.set(i.id,{id:i.id,tools:(i.suggestedTools||[]).slice(0,8),acknowledge:false})); lsPaint(); $('msg').textContent=lsSel.size+' kolay skill seçildi (bir seferde en çok 5 uyarlama). Araçlarını kontrol edin.'; };
+const nameOf=x=>x.name||((scanRes&&scanRes.items||[]).find(i=>i.id===x.id)||{}).name||x.id;
+const WHY={STORE_SUSPICIOUS:'metinde şüpheli ifadeler var; satırdaki uyarıları okuyup "Uyarıları okudum" kutusunu işaretleyin ve yeniden deneyin',STORE_INJECTION:'metin zararlı talimat içeriyor, alınmadı',STORE_SECRET:'metinde gizli değer (anahtar/parola benzeri) var, alınmadı',ADAPT_EMPTY:'dil modeli kullanılabilir adım yazmadı; yeniden deneyin',ADAPT_NO_MODEL:'dil modeli seçili değil (Ayarlar → Dil modeli)',STORE_TOOLS_REQUIRED:'en az bir Mergen aracı seçin',SCAN_UNKNOWN:'skill artık klasörde yok; yeniden tarayın',KILL_SWITCH_ACTIVE:'acil durdurma açık',failed_test:'kum havuzu denemesi başarısız'};
+const whyOf=x=>x.code==='ADAPT_NOT_POSSIBLE'?'Mergen araçları bunu yapamıyor ('+String(x.error||'').split(': ').slice(2).join(': ')+')':(WHY[x.code||x.state]||String(x.error||x.code||x.state||'bilinmeyen hata').replace(/^[A-Z_]+: /,''));
+const say=t=>{ $('msg').textContent=t; $('lsMsg').textContent=t; };
+const report=(r,what)=>{ if(!r.httpOk){ say('Yapılamadı: '+(r.error||r.code||'')); return; } const bad=r.results.filter(x=>!x.ok||x.state!=='awaiting_approval');
+  say((r.sent?r.sent+' skill için onay isteği açıldı (Onaylar sayfası).':'Onaya giden skill yok.')+(bad.length?' Gönderilemeyenler — '+bad.map(x=>nameOf(x)+': '+whyOf(x)).join(' · '):''));
+  // B8: uzun is bitince sonuc karti (ne oldu, nerede); kullanici kapatana kadar durur
+  if(window.MergenSurface&&MergenSurface.result) MergenSurface.result({status:r.sent?'ok':'failed',title:'Sonuç',text:$('lsMsg').textContent,href:r.sent?'/approvals':null,link:'Approvals'},$('lsMsg').parentNode);
+  const ad=r.results.filter(x=>x.ok&&x.adapted); $('lsOut').hidden=!ad.length; $('lsOut').value=ad.map(x=>'# '+x.name+' ('+x.chars+' karakter)\n'+x.adapted).join('\n\n'); lsSel.clear(); load(); $('lsB').click(); };
+const ready=()=>{ const items=[...lsSel.values()]; if(!items.length){ $('msg').textContent='Önce skill seçin.'; return null; } if(items.some(i=>!i.tools.length)){ $('msg').textContent='Her seçili skill için en az bir Mergen aracı yazın.'; return null; } return items; };
+$('lsImp').onclick=async()=>{ const items=ready(); if(!items) return; const notReady=items.filter(x=>!(scanRes.items.find(i=>i.id===x.id)||{}).canImport); if(notReady.length){ $('msg').textContent=notReady.length+' seçili skill olduğu gibi alınamaz; "uyarla" düğmesini kullanın.'; return; }
+  $('lsImp').disabled=true; say('Kum havuzunda deneniyor…'); const r=await post('/api/store/local-scan/import',{items}); $('lsImp').disabled=false; report(r); };
+$('lsAd').onclick=async()=>{ const items=ready(); if(!items) return; if(items.length>5){ $('msg').textContent='Uyarlama bir seferde en çok 5 skill (her biri bir model çağrısı).'; return; }
+  // B8: ilerleme gorunur (gecen sure); dugme mesgul olarak isaretlenir
+  const base='Mergen araçlarına uyarlanıyor ve kum havuzunda deneniyor… (her skill birkaç saniye sürebilir)', t0=Date.now();
+  // Saniye sayaci ekran okuyucuyu her saniye konusturmasin: durum bolgeleri is bitene kadar aria-busy
+  const busy=on=>['lsAd','lsMsg','msg'].forEach(id=>on?$(id).setAttribute('aria-busy','true'):$(id).removeAttribute('aria-busy'));
+  $('lsAd').disabled=true; say(base); busy(true); const iv=setInterval(()=>{ $('lsMsg').textContent=$('msg').textContent=base+' · '+Math.round((Date.now()-t0)/1000)+' s'; },1000);
+  let r; try{ r=await post('/api/store/local-scan/adapt',{items}); } finally{ clearInterval(iv); $('lsAd').disabled=false; busy(false); } report(r); };
+async function wfLoad(){ try{ const j=await (await fetch('/api/store/workflows')).json(); const rows=(j.items||[]).filter(s=>s.status==='live'||s.workflow);
+  $('wf').innerHTML=rows.length?tbl(rows,['Skill','Zaman','Durum',''],s=>[esc(s.title||s.name)+'<br><code>'+esc(s.name)+'</code>',s.workflow?esc(s.workflow.when):'<input data-wfw="'+esc(s.name)+'" value="'+esc(s.suggested||'')+'" placeholder="ör. weekdays 08:30" aria-label="Zaman" style="width:150px">',s.workflow?'Sıradaki: '+esc(s.workflow.nextRun)+(s.workflow.lastRun?'<br><span class="muted">Son: '+esc(s.workflow.lastRun)+'</span>':''):'<span class="muted">zamanlanmadı</span>',(s.workflow?'<button type="button" data-wfs="'+esc(s.workflow.id)+'">Durdur</button>':'<button type="button" data-wfa="'+esc(s.name)+'">Zamanla</button>')+
+    '<div class="row" style="margin-top:6px"><select data-evt="'+esc(s.name)+'" aria-label="Olay"><option value="file">Dosya gelince</option><option value="mail">E-posta gelince</option></select><input data-evq="'+esc(s.name)+'" placeholder="dosya adında geçen (ör. .pdf) ya da Gmail araması (ör. from:fatura)" aria-label="Eşleşme" style="width:230px"><button type="button" data-eva="'+esc(s.name)+'">Olayla tetikle (onay)</button></div>'+
+    ((s.events||[]).length?'<div class="hint">'+s.events.map(e=>esc(e.type==='mail'?'E-posta: ':'Dosya: ')+esc(e.on)+(e.enabled?'':' (duraklatıldı)')+' · '+esc(e.runs||0)+' kez').join('<br>')+'</div>':'')]):'<span class="muted">Önce bir tarif skill\'ini içe aktarıp onaylayın; onaylı skill\'ler burada zamanlanır.</span>';
+  document.querySelectorAll('[data-eva]').forEach(b=>b.onclick=async()=>{ const n=b.dataset.eva, t=document.querySelector('[data-evt="'+n+'"]').value, q=document.querySelector('[data-evq="'+n+'"]').value.trim(); const r=await post('/api/store/workflows/event',t==='mail'?{name:n,type:'mail',query:q}:{name:n,type:'file',match:q}); $('msg').textContent=r.httpOk?'Olay kuralı onay isteği açıldı (Onaylar). Dosya tetikleyicisi İndirilenler klasörünü izler.':('Yapılamadı: '+(r.error||r.code||'')); wfLoad(); });
+  document.querySelectorAll('[data-wfa]').forEach(b=>b.onclick=async()=>{ const w=document.querySelector('[data-wfw="'+b.dataset.wfa+'"]'); const r=await post('/api/store/workflows/schedule',{name:b.dataset.wfa,when:w?w.value:''}); $('msg').textContent=r.httpOk?('Workflow kuruldu: ilk çalışma '+r.nextRun+'.'):('Yapılamadı: '+(r.error||r.code||'')); wfLoad(); });
+  document.querySelectorAll('[data-wfs]').forEach(b=>b.onclick=async()=>{ const r=await post('/api/store/workflows/stop',{id:Number(b.dataset.wfs)}); $('msg').textContent=r.httpOk?'Workflow durduruldu.':('Yapılamadı: '+(r.error||'')); wfLoad(); });
+}catch(e){ $('wf').textContent='Workflow bilgisi alınamadı (Mergen yeniden başlatılınca kullanılabilir).'; } }
+const flTrig=t=>!t||t.type==='manual'?'Tetikleyici: elle / zamanla':t.type==='calendar_end'?'Tetikleyici: takvim etkinliği bitince'+(t.delayMin?' (+'+t.delayMin+' dk)':'')+(t.match?' · başlıkta "'+t.match+'"':''):t.type==='file_new'?'Tetikleyici: klasöre yeni dosya gelince ('+(t.folder||'İndirilenler')+')'+(t.match?' · adında "'+t.match+'"':''):t.type==='mail_new'?'Tetikleyici: Gmail’de "'+t.query+'" aramasına uyan yeni e-posta':'Tetikleyici: yerel webhook';
+const ST_TR={done:'bitti',paused:'onay bekliyor',failed:'başarısız',stopped:'durduruldu',running:'çalışıyor',interrupted:'yarıda kaldı'};
+function flRuns(list,head){ $('flR').innerHTML=list.length?'<b>'+esc(head)+'</b><br>'+list.map(r=>'<a href="#" data-frd="'+esc(r.id)+'">'+esc(r.flow)+' · <span>'+esc(ST_TR[r.status]||r.status)+'</span> · '+esc(r.startedAt)+'</a>'+(r.approvalId?' (Onaylar #'+esc(r.approvalId)+')':'')+' · '+r.log.map(l=>esc(l.step)+(l.ok?'':'✗')).join(' → ')).join('<br>')+'<div id="flD" style="margin-top:8px"></div>':'<span class="muted">'+esc(head)+': çalışma yok.</span>';
+  document.querySelectorAll('[data-frd]').forEach(a=>a.onclick=async e=>{ e.preventDefault(); const d=await (await fetch('/api/flows/run-detail?id='+encodeURIComponent(a.dataset.frd))).json(); if(!d.steps){ $('flD').textContent=d.error||''; return; }
+    const diag=(window.MergenFlowView&&typeof window.MergenFlowView.render==='function')?window.MergenFlowView.render(d):'';
+    $('flD').innerHTML='<b>'+esc(d.title)+'</b> · '+esc(ST_TR[d.status]||d.status)+' · tetikleyici: '+esc(d.trigger.kind)+(d.trigger.title?' ('+esc(d.trigger.title)+')':'')+(d.tainted?' · <span class="st warn">dış içerik</span>':'')+(d.changed?' · <span class="st warn">tanım sonradan değişti</span>':'')+diag+tbl(d.steps,['#','Adım','Durum','Çıktı'],x=>[esc(x.n),esc(x.id)+'<br><span class="muted">'+esc(x.type==='tool'?x.tool:x.type==='ai'?'AI':x.type==='stop'?'erken bitiş':'onay durağı')+(x.when?' · eğer '+esc(x.when):'')+'</span>','<span class="st '+(x.state==='ok'?'ok':x.state==='failed'?'bad':x.state==='waiting'?'warn':'')+'">'+esc({ok:'tamam',failed:'hata',waiting:'onay bekliyor','not run':'çalışmadı',skipped:'atlandı (koşul yanlış)',interrupted:'yarıda kaldı'}[x.state]||x.state)+'</span>'+(x.note?'<br><span class="muted">'+esc(x.note)+'</span>':''),x.output?'<pre style="white-space:pre-wrap;margin:0;font-size:12px;max-height:180px;overflow:auto">'+esc(x.output)+'</pre>':'—']); }); }
+const flMsg=(r,ok)=>{ $('msg').textContent=r.httpOk?ok(r):('Yapılamadı: '+(r.error||r.code||'')+(r.tool?' ('+r.tool+')':'')); };
+async function flLoad(){ try{ const j=await (await fetch('/api/flows')).json(); const mine=new Set((j.flows||[]).map(f=>f.name));
+  $('flT').innerHTML='<b>Hazır şablonlar</b>'+tbl((j.templates||[]).filter(t=>!mine.has(t.name)),['Şablon','Adımlar',''],t=>[esc(t.title)+'<br><span class="muted">'+esc(t.description)+'</span>'+(t.schedule?'<br><span class="muted">Önerilen zaman: <code>'+esc(t.schedule)+'</code></span>':''),'<pre style="white-space:pre-wrap;margin:0;font-size:12px">'+esc(t.steps)+'</pre>','<button type="button" data-flt="'+esc(t.name)+'">Onaya gönder</button>']);
+  const tm=Object.fromEntries((j.templates||[]).map(t=>[t.name,t]));
+  $('flM').innerHTML=(j.flows||[]).length?'<b>Sizin workflow\'larınız</b>'+tbl(j.flows,['Workflow','Durum','Çalıştır','Zamanla',''],f=>{ const t=tm[f.name]||{}; const lr=f.lastRun;
+    return [esc(f.title)+'<br><code>'+esc(f.name)+'</code>', (f.approved?'<span class="st ok">açık</span>':'<span class="st warn">onay bekliyor</span>')+'<br><span class="muted">'+esc(flTrig(f.trigger))+'</span>'+(f.approved&&f.trigger&&f.trigger.type==='webhook'?'<br><button type="button" data-flk="'+esc(f.name)+'">'+(f.hook?'Yeni webhook anahtarı':'Webhook anahtarı oluştur')+'</button>':''), f.approved?((t.inputHint?'<input data-fli="'+esc(f.name)+'" placeholder="'+esc(t.inputHint)+'" style="width:160px"> ':'')+'<button type="button" data-flr="'+esc(f.name)+'">Şimdi çalıştır</button>'+(lr?'<br><span class="muted">Son: '+esc(lr.status)+'</span>':'')):'—', f.approved?'<input data-flw="'+esc(f.name)+'" value="'+esc(t.schedule||'')+'" placeholder="ör. weekdays 08:00" style="width:130px"> <button type="button" data-fls="'+esc(f.name)+'">Zamanla</button>':'—','<button type="button" data-flh="'+esc(f.name)+'">Geçmiş</button> <button type="button" data-flx="'+esc(f.name)+'">Kaldır</button>']; }):'';
+  flRuns(j.runs||[],'Son çalışmalar');
+  document.querySelectorAll('[data-flh]').forEach(b=>b.onclick=async()=>{ const r=await (await fetch('/api/flows/runs?name='+encodeURIComponent(b.dataset.flh))).json(); flRuns(r.runs||[],'Geçmiş: '+b.dataset.flh); });
+  document.querySelectorAll('[data-flk]').forEach(b=>b.onclick=async()=>{ const r=await post('/api/flows/hook-key',{name:b.dataset.flk}); if(!r.httpOk){ $('msg').textContent='Yapılamadı: '+(r.error||''); return; } $('flR').innerHTML='<b>Webhook anahtarı (yalnız şimdi gösterilir; eskisi geçersiz oldu)</b><br><code>'+esc(r.key)+'</code><br>Bu bilgisayardan çağırın:<br><code>curl -X POST '+esc(location.origin+r.path)+' -H "'+esc(r.header)+': '+esc(r.key)+'" -H "Content-Type: application/json" -d "{\\"log\\":\\"...\\"}"</code>'; flLoad(); });
+  document.querySelectorAll('[data-flt]').forEach(b=>b.onclick=async()=>{ const r=await post('/api/flows/request',{template:b.dataset.flt}); flMsg(r,()=>'Onay isteği açıldı: Onaylar sayfasından açın.'); flLoad(); });
+  document.querySelectorAll('[data-flr]').forEach(b=>b.onclick=async()=>{ b.disabled=true; $('msg').textContent='Çalışıyor…'; const i=document.querySelector('[data-fli="'+b.dataset.flr+'"]'); const r=await post('/api/flows/run',{name:b.dataset.flr,input:i?i.value.trim():''}); b.disabled=false; flMsg(r,x=>x.status==='paused'?'Onay durağında bekliyor: Onaylar #'+(x.approvalId||'?')+'.':'Bitti ('+x.status+').'); flLoad(); });
+  document.querySelectorAll('[data-fls]').forEach(b=>b.onclick=async()=>{ const w=document.querySelector('[data-flw="'+b.dataset.fls+'"]'); const r=await post('/api/flows/schedule',{name:b.dataset.fls,when:w?w.value:''}); flMsg(r,x=>'Zamanlandı: ilk çalışma '+x.nextRun+'.'); });
+  document.querySelectorAll('[data-flx]').forEach(b=>b.onclick=async()=>{ if(!(await MergenDialog.confirm('"'+b.dataset.flx+'" kaldırılsın mı? Zamanlaması varsa çalışmaz, yeniden eklemek onay ister.'))) return; const r=await post('/api/flows/remove',{name:b.dataset.flx}); flMsg(r,()=>'Kaldırıldı.'); flLoad(); });
+}catch(e){ $('flT').textContent='Workflow bilgisi alınamadı (Mergen yeniden başlatılınca kullanılabilir).'; } }
+$('flJB').onclick=async()=>{ let d; try{ d=JSON.parse($('flJ').value); }catch(e){ $('msg').textContent='JSON okunamadı.'; return; } const r=await post('/api/flows/request',{def:d}); flMsg(r,()=>'Onay isteği açıldı.'); flLoad(); };
+async function advLoad(){ try{ const j=await (await fetch('/api/store/advice')).json(); const p=j.proposals||[]; $('adv').innerHTML=p.length?tbl(p,['Öneri','Neden','Tür'],x=>[esc(x.title)+'<br><code>'+esc(x.name)+'</code>'+(x.schedule?'<br><span class="muted">Önerilen zaman: '+esc(x.schedule)+'</span>':''),x.why.map(w=>'<span>'+esc(w)+'</span>').join(' · '),x.kind==='flow'?'Sabit adımlı (aşağıda)':'Tarif paketi (katalog / SKILL.md)']):'<span class="muted">Şimdilik öneri yok'+(j.goal&&j.goal.goalSet?'':'; aylık gelir hedefi koyarsanız hedefe göre de öneririm')+'.</span>'; }catch(e){ $('adv').textContent='Öneriler alınamadı (Mergen yeniden başlatılınca kullanılabilir).'; } }
+async function persLoad(){
+  try{
+    const r=await (await fetch('/api/store/skills/personalized')).json();
+    const items=r.drafts||r.items||[];
+    if(!items.length){
+      $('persSkills').innerHTML='<span class="muted">Şu an için yeni bir beceri taslak önerisi yok (Alışkanlıklarınız analiz edildikçe burada listelenir).</span>';
+      return;
+    }
+    $('persSkills').innerHTML=items.map(s=>`
+      <div class="card" style="margin:8px 0;background:rgba(255,255,255,.02);border-color:rgba(255,255,255,.09);padding:14px">
+        <div class="row" style="justify-content:space-between;align-items:flex-start">
+          <div style="flex:1;min-width:260px">
+            <b style="color:var(--cy);font-size:14.5px">${esc(s.title)}</b> <code>${esc(s.name)}</code>
+            <div style="margin-top:4px;font-size:13px">${esc(s.purpose)}</div>
+            <div class="muted" style="margin-top:5px;font-size:12.5px">💡 <b>Alışkanlık Sebebi:</b> ${esc(s.habitBasis||s.habitReason)}</div>
+            <div class="muted" style="margin-top:3px;font-size:12px">🔧 <b>Kullanılan Araçlar:</b> ${esc((s.tools||[]).join(', '))}</div>
+          </div>
+          <div class="row" style="gap:8px;margin-top:4px">
+            <button type="button" class="pri" data-create-skill="${esc(s.id)}" style="background:rgba(40,217,236,.12);font-weight:600">✨ Skilli Oluştur</button>
+            <button type="button" data-dismiss-skill="${esc(s.id)}" style="color:var(--mu);border-color:rgba(255,255,255,.15)">❌ Reddet</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    $('persSkills').querySelectorAll('[data-create-skill]').forEach(btn=>{
+      btn.onclick=async()=>{
+        btn.disabled=true;
+        const item=items.find(x=>x.id===btn.dataset.createSkill);
+        try{
+          const res=await post('/api/store/skills/draft/create',item);
+          if(res.httpOk){
+            await MergenDialog.alert(`"${item.title}" becerisi onay kuyruğuna (Onay Talebi #${res.approvalId}) aktarıldı.\nOnaylar sayfasından veya HUD'dan onaylayarak hemen devreye alabilirsiniz.`);
+            persLoad();
+          }else{
+            await MergenDialog.alert('Hata: '+(res.error||'Oluşturulamadı'));
+          }
+        }catch(e){
+          await MergenDialog.alert('Bağlantı hatası: '+e.message);
+        }finally{
+          btn.disabled=false;
+        }
+      };
+    });
+
+    $('persSkills').querySelectorAll('[data-dismiss-skill]').forEach(btn=>{
+      btn.onclick=async()=>{
+        btn.disabled=true;
+        try{
+          await post('/api/store/skills/draft/dismiss',{id:btn.dataset.dismissSkill});
+          persLoad();
+        }catch(e){
+          await MergenDialog.alert('Hata: '+e.message);
+        }finally{
+          btn.disabled=false;
+        }
+      };
+    });
+  }catch(e){
+    $('persSkills').textContent='Kişiselleştirilmiş beceriler yüklenemedi: '+e.message;
+  }
+}
+load(); catLoad(); wfLoad(); flLoad(); advLoad(); persLoad();
+// Baska asistandan gecis (vizyon #10): onizleme salt-okunur; ice aktarma yalniz madde kimligiyle (yol/metin gonderilmez)
+(function(){ const sel=new Set(); const RT={memory:'alınır',quarantine:'karantinaya',blocked_secret:'gizli değer: alınmaz',blocked_injection:'saldırı: alınmaz'};
+  const cnt=()=>{ $('aiCnt').textContent=sel.size+' seçili'; };
+  $('aiB').onclick=async()=>{ $('aiB').disabled=true; $('ai').textContent='Taranıyor…'; try{ const j=await (await fetch('/api/store/agent-import')).json(); if(!j.files) throw new Error(j.error||'');
+    sel.clear(); const s=j.summary||{}; $('aiSum').textContent=s.files+' dosya · '+s.items+' madde · '+s.memory+' alınabilir · '+s.quarantine+' karantinaya · '+s.blocked+' alınmaz';
+    $('ai').innerHTML=j.files.length?j.files.map(f=>'<div style="margin:8px 0"><b>'+esc(f.app)+'</b> <code>'+esc(f.path)+'</code>'+(f.ok?'':' <span class="muted">okunamadı</span>')+'<br>'+f.items.map(i=>'<label style="display:block"><input type="checkbox" data-ai="'+esc(i.id)+'" data-r="'+esc(i.route)+'"'+(i.route.startsWith('blocked')?' disabled':'')+'> '+esc(i.text)+' <span class="muted">('+esc(RT[i.route]||i.route)+(i.sensitivity==='sensitive'?', hassas':'')+')</span></label>').join('')+'</div>').join(''):'Bu bilgisayarda içe aktarılacak dosya bulunamadı.';
+    document.querySelectorAll('[data-ai]').forEach(c=>c.onchange=()=>{ c.checked?sel.add(c.dataset.ai):sel.delete(c.dataset.ai); cnt(); }); $('aiAct').hidden=!j.files.length; cnt();
+  }catch(e){ $('ai').textContent='Taranamadı (Mergen yeniden başlatılınca kullanılabilir).'; } finally{ $('aiB').disabled=false; } };
+  $('aiAll').onclick=()=>{ document.querySelectorAll('[data-ai]').forEach(c=>{ if(!c.disabled){ c.checked=true; sel.add(c.dataset.ai); } }); cnt(); };
+  $('aiImp').onclick=async()=>{ if(!sel.size){ $('aiMsg').textContent='Önce madde seçin.'; return; } $('aiImp').disabled=true; try{ const r=await post('/api/store/agent-import',{ids:[...sel]});
+    $('aiMsg').textContent=r.httpOk?('Hafızaya alındı: '+r.memory+' · karantinaya: '+r.quarantine+' · zaten vardı: '+r.duplicate+' · atlanan: '+r.skipped.length):('Yapılamadı: '+(r.error||'')); } finally{ $('aiImp').disabled=false; } };
+})();
+</script>
+</main><script src="/assets/hud-tabs.js" defer></script>
+</body></html>

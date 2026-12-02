@@ -1,0 +1,55 @@
+{
+  "id": "lemo-risograph",
+  "name": {
+    "tr": "Risograf baskı",
+    "en": "Risograph Print"
+  },
+  "family": "cinematic",
+  "category": "Print & Printmaking",
+  "fitsTypes": [
+    "code_anim",
+    "kinetic"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": {
+    "bg": "#F4EEE2",
+    "fg": "#3D5588",
+    "accent": [
+      "#0078BF",
+      "#FFE800",
+      "#FF48B0",
+      "#00838A"
+    ]
+  },
+  "motion": "Registration is not jittered every frame. One fixed set of offsets per shot (±1–3 px). Grain boils partly (about a third re-rolls per print); sheet streaks and blots change only at cuts. Simple cycles on few drawings; secondary motion (scarf, flag, tail) as a travelling sine wave.",
+  "camera": "A vocabulary, not a route. Opening and ending come from the topic.",
+  "typography": "A title can be printed on two plates with a visible offset: the riso double-hit. Fonts (OFL): heavy grotesque for titles (e.g. Jost 500–700). Preload every weight before READY.",
+  "do": [
+    "A tiny palette: 2–3 spot inks on warm off-white paper.",
+    "Overprint mixing: inks multiply, so two inks make a third colour and all three approach black; a tint of one ink over a solid of another gives the brightest mixes.",
+    "Misregistration: every plate lands a few pixels off; edges show slivers of paper or a coloured halo.",
+    "Halftone dots for mid-tones, each plate on its own screen angle; imperfect ink: pinholes in solids, streaks along the feed direction, blotchy density."
+  ],
+  "avoid": [
+    "Not flat vector art with a noise overlay (every colour comes from the plates), not CMYK pop-art halftone (no process colours, no keyline), not screen-print posters (riso ink is translucent and…",
+    "Three halftoned plates in one area = mud → two plates, one tint.",
+    "fract(pvec2(233.34,851.73)) draws vertical stripes across solids at 1080p → a well-mixed hash (fract(vec3(p.xyx).1031) family).",
+    "Per-frame registration jitter and sheet streaks flicker and blow up file size → fixed offsets per shot, kicks on accents, sheet noise at cuts, partial boil."
+  ],
+  "uses": [
+    "Indie brands",
+    "Zines",
+    "Lifestyle"
+  ],
+  "promptBlock": "Animation that looks printed, frame by frame, on a stencil duplicator: two or three translucent spot inks overprinted on warm paper, halftone dots, ink grain, and plates that never quite line up. Look: A tiny palette: 2–3 spot inks on warm off-white paper. Overprint mixing: inks multiply, so two inks make a third colour and all three approach black; a tint of one ink over a solid of another gives the brightest mixes. Misregistration: every plate lands a few pixels off; edges show slivers of paper or a coloured halo. Colour: 2–3 spot inks, never more, plus paper; every other colour is an overprint or a tint. No gradients except stepped halftone. Light neutral surfaces (skin): a light tint of the palest ink. Dots of a saturated ink on skin look like a rash. Motion: Registration is not jittered every frame. One fixed set of offsets per shot (±1–3 px). Grain boils partly (about a third re-rolls per print); sheet streaks and blots change only at cuts. Simple cycles on few drawings; secondary motion (scarf, flag, tail) as a travelling sine wave.",
+  "source": {
+    "repo": "lemomo-ai/lemo-opuscar",
+    "path": "styles/risograph/STYLE.md",
+    "commit": "143f387ad774525dc9abc0ff05fb5f4bfbaa5f02",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 LemoLab"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "proof-mode",
+  "version": "1.0.0",
+  "description": "Kanit paketlerini listeler, dogrular ve onay/eylem kayitlarindan redakte kanit paketi olusturur.",
+  "risk": "internal",
+  "defaultMode": "active",
+  "requiresApproval": false,
+  "externalEffects": false,
+  "allowedTools": [],
+  "blockedTools": [
+    "youtube_publish",
+    "trade_market",
+    "run_powershell"
+  ],
+  "inputs": [
+    "action: list|verify|create",
+    "name",
+    "approvalId",
+    "from",
+    "to"
+  ],
+  "outputs": [
+    "paket listesi veya dosya + sha256"
+  ],
+  "evidence": [
+    "proof_packs",
+    "data/proofs"
+  ],
+  "rollback": "Paket dosyasi karantinaya alinabilir; kaynak kayitlar degismez.",
+  "testModeBehavior": "run"
+}

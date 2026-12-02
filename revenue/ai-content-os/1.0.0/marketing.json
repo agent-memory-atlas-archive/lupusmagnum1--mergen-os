@@ -1,0 +1,64 @@
+{
+  "productId": "ai-content-os",
+  "version": "1.0.0",
+  "valueProposition": "One weekly routine, with the prompts, templates and checklists for every step, so each piece of content starts from a brief instead of a blank page.",
+  "headlines": [
+    "Stop restarting your content every week",
+    "A weekly content routine you can actually finish",
+    "Plan, draft, repurpose, review: one loop for solo creators"
+  ],
+  "ctas": [
+    "Get the pack",
+    "See what is inside",
+    "Start your first weekly loop"
+  ],
+  "shortCopy": "The Solo Creator AI Content OS is a weekly content routine in plain Markdown: 32 copy-ready prompts, 5 fill-in templates and 4 checklists. Plan, draft, repurpose and review in one repeatable loop, with any AI chat assistant.",
+  "longCopy": "If you make your own content, the hard part is rarely the writing. It is starting again every time.\n\nThe Solo Creator AI Content OS gives you one loop to repeat each week: plan, draft, repurpose, review. Each session hands a finished object to the next, so nothing starts from a blank page.\n\nWhat you get:\n\n- A short guide that explains the four sessions and the common mistakes in each\n- 32 copy-ready prompts in 8 groups, from idea harvest to weekly review\n- 5 fill-in templates: Voice Sheet, Content Brief, Weekly Calendar, Repurposing Matrix, Weekly Review\n- 4 checklists, including a before-you-publish check for facts, claims and disclosure\n- Plain Markdown files that open in any notes or documents app\n\nThis pack does not promise growth or income. It gives you a working method. What you publish with it is up to you.",
+  "benefits": [
+    "Start every piece from a brief, not a blank page",
+    "Keep one consistent voice by reusing a single Voice Sheet",
+    "Catch unverified facts and overstated claims before you publish",
+    "Give finished pieces a second life with a simple repurposing matrix",
+    "End each week with one page that makes next week's planning faster"
+  ],
+  "forWho": [
+    "Solo creators, freelancers and small-business owners who write their own content",
+    "People who already use an AI chat assistant and want a repeatable routine",
+    "Anyone who prefers plain files over another app or subscription"
+  ],
+  "notForWho": [
+    "Teams looking for project-management software",
+    "Anyone expecting done-for-you content or automated posting",
+    "Anyone looking for a promise of income, followers or reach"
+  ],
+  "faq": [
+    { "q": "Which AI assistant do I need?", "a": "Any chat assistant that accepts plain text. The prompts are not tied to a specific product." },
+    { "q": "What format are the files?", "a": "Plain Markdown in a ZIP archive. They open in any text, notes or documents app." },
+    { "q": "Will this grow my audience or income?", "a": "The pack makes no promise about outcomes. It gives you a routine and working material; results depend on your own work." },
+    { "q": "Can I share it with my team or clients?", "a": "The license covers your own use. See LICENSE.md for what is and is not allowed." },
+    { "q": "Is there a refund?", "a": "[SELLER TO COMPLETE: refund policy]" },
+    { "q": "How do I get help?", "a": "[SELLER TO COMPLETE: support contact]" }
+  ],
+  "coverBrief": {
+    "size": "1280x720 and a square crop",
+    "mainText": "AI Content OS",
+    "subText": "Weekly loop for solo creators",
+    "mood": "calm, precise, dark background with one accent colour",
+    "mustNotAppear": ["third-party logos", "platform or AI vendor marks", "photos of real people", "numbers that imply results"],
+    "assetLicense": "Original artwork only, or assets the seller is licensed to use commercially"
+  },
+  "previewBrief": "Three preview images: the weekly loop table from the guide, one prompt from group 1, and the Content Brief template. Show real file content; no mock-up claims.",
+  "altText": {
+    "cover": "Dark cover with the words AI Content OS and the line Weekly loop for solo creators",
+    "preview1": "Table showing four weekly sessions: plan, draft, repurpose and review, with inputs and outputs",
+    "preview2": "A prompt titled Idea harvest shown in a code block",
+    "preview3": "Content Brief template as a two-column table"
+  },
+  "disclosures": [
+    "This pack was written with AI assistance and reviewed by the seller before listing.",
+    "No outcome is promised. Not financial, legal, medical or tax advice.",
+    "Independent product; not affiliated with any platform or AI provider."
+  ],
+  "refundPlaceholder": "[SELLER TO COMPLETE: refund policy]",
+  "supportPlaceholder": "[SELLER TO COMPLETE: support contact]"
+}

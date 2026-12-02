@@ -1,0 +1,26 @@
+{
+  "id": "composio",
+  "area": "composio",
+  "connection": "composio",
+  "minutes": 6,
+  "title": { "tr": "Composio ile uygulamaları bağla", "en": "Connect apps with Composio" },
+  "summary": { "tr": "Composio anahtarını kaydedip Gmail, Takvim, Drive, Notion, GitHub, Slack ya da sosyal hesaplarınızı Mergen'e bağlarız.", "en": "We save the Composio key and link Gmail, Calendar, Drive, Notion, GitHub, Slack or your social accounts to Mergen." },
+  "steps": [
+    { "say": { "tr": "Composio, uygulama hesaplarınızı Mergen'e güvenli bağlayan bir hizmettir; ücretsiz katmanı vardır. Mergen bağlı uygulamalarda okumayı serbest yapar, gönderme ve paylaşım her seferinde onayınızı ister. Hazırsanız tamam deyin.",
+               "en": "Composio safely links your app accounts to Mergen and has a free tier. Mergen reads freely in linked apps; sending and posting always ask for your approval. Say okay when ready." } },
+    { "say": { "tr": "Composio'yu açıyorum. Kendi hesabınızla girin ya da kayıt olun; kayıt ve doğrulama sizde. Girince tamam deyin.",
+               "en": "I am opening Composio. Sign in or sign up with your own account; that part is yours. Say okay when you are in." },
+      "open": "https://app.composio.dev", "userOnly": true },
+    { "say": { "tr": "Composio'da Settings, sonra API Keys bölümüne gidin, yeni bir anahtar oluşturup kopyalayın. Bitince tamam deyin.",
+               "en": "In Composio open Settings, then API Keys, create a new key and copy it. Say okay when done." },
+      "userOnly": true },
+    { "say": { "tr": "Kurulum sayfasının dokuzuncu bölümündeyiz. Anahtarı Composio kutusuna yapıştırıp Save key'e basın. Anahtarı bana söylemeyin.",
+               "en": "We are on section nine of the setup page. Paste the key into the Composio box and press Save key. Do not read the key to me." },
+      "go": "/setup#c9", "focus": "c9", "userOnly": true, "done": { "key": "COMPOSIO_API_KEY" } },
+    { "say": { "tr": "Şimdi bağlamak istediğiniz uygulamaya, örneğin Gmail'e dokunun. Açılan Composio penceresinde hesabınızı seçip izni siz verin. Pencere kapanınca bağlantı birkaç saniyede görünür.",
+               "en": "Now tap the app you want to link, for example Gmail. In the Composio window that opens, pick your account and grant access yourself. When the window closes the link shows up in a few seconds." },
+      "focus": "c9", "userOnly": true, "done": { "connection": "composio", "status": ["connected"] } },
+    { "say": { "tr": "İlk uygulama bağlandı. Başka uygulamaları da aynı bölümden ya da yukarıdaki Bağlantılar listesinden Bağla düğmesiyle ekleyebilirsiniz. X ve TikTok için Composio'da kendi geliştirici uygulamanız gerekir. Rehber bitti.",
+               "en": "The first app is linked. Add more from the same section or with Connect in the Connections list above. X and TikTok need your own developer app in Composio. The guide is finished." } }
+  ]
+}

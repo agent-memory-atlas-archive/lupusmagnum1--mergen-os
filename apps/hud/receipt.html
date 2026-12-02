@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Günlük makbuz</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:26px 20px 60px}h1{font-size:20px;margin:0 0 6px}h2{font-size:15px;margin:22px 0 4px}a{color:var(--cy)}
+.muted{color:var(--mu)}.hint{color:var(--mu);font-size:13px;margin-top:4px}
+.card{border:1px solid var(--ln);border-radius:12px;background:var(--p);padding:12px 14px;margin-top:10px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grow{flex:1;min-width:180px}
+.st{font:600 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.06em;padding:4px 7px;border-radius:6px;border:1px solid var(--ln);color:var(--mu)}
+.st.bad{color:var(--rd);border-color:rgba(var(--s-red),.4)}.st.ok{color:var(--gr);border-color:rgba(var(--s-green),.4)}
+table{width:100%;border-collapse:collapse;margin-top:6px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--ln);font-size:13px;vertical-align:top}th{color:var(--mu);font-weight:600}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+button,input{font:inherit;color:inherit;background:transparent;border:1px solid var(--ln);border-radius:9px;padding:7px 12px;min-height:36px}button{cursor:pointer}
+button.pri{border-color:var(--cy);color:var(--cy)}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+/* 2026-11-09 telefon (390 px) taramasi: tablolar kendi kutusunda kayar */@media (max-width:640px){#acts,#eg{overflow-x:auto}}</style><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>Günlük makbuz</h1>
+<p class="muted">Bu sayfada Mergen'in bir günde yaptıklarını görebilir ve geri alınabilenleri tek adımda geri alabilirsiniz. <a href="/" class="hx-standalone-only">← HUD</a></p>
+<div class="row" style="margin-top:12px"><label class="muted" for="day">Gün</label><input type="date" id="day"><span class="hint" id="msg" aria-live="polite"></span></div>
+<div class="card" id="sum"><span class="muted">Yükleniyor…</span></div>
+<h2>Geri alınabilir işlemler</h2><div id="undo"></div>
+<h2>Yapılan işlemler</h2><div id="acts"></div>
+<h2>Bilgisayardan dışarı çıkanlar</h2><p class="hint">İçerik kaydedilmez; yalnız nereye, ne tür veri ve yaklaşık kaç karakter gittiği tutulur.</p><div id="eg"></div>
+<h2>Onaylardan çıkan öneriler</h2><p class="hint">Bunlar yalnız öneridir. Kalıcı izni İzinler sayfasından siz açarsınız.</p><div id="ins"></div>
+<details class="hx-adv" id="advanced"><summary><b>Gelişmiş</b><small>nasıl çalışır</small></summary>
+<p class="muted">Mergen'in seçilen günde yaptıkları, verdiğiniz kararlar, bilgisayardan dışarı çıkan istekler ve tek adımda geri alınabilecek işlemler. Bu sayfa salt-okunurdur; yalnız "Geri al" düğmesi bir işlem yapar. <a href="/review">Gözden geçirme</a> · <a href="/permissions">İzinler</a></p>
+</details>
+</main>
+<script>
+const $=id=>document.getElementById(id); const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const name=t=>esc(String(t||'').replace(/_/g,' ')); const none=t=>'<div class="muted" style="margin-top:8px">'+t+'</div>'; const hm=t=>{ const d=new Date(String(t||'').replace(' ','T')); return isNaN(d)?'':d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); };
+function draw(j){
+  $('sum').innerHTML=(j.lines||[]).map(l=>'<div>'+esc(l)+'</div>').join('');
+  const u=j.undoable||[]; $('undo').innerHTML=u.length?'<div class="card">'+u.map((e,i)=>'<div class="row" style="margin:4px 0"><span class="grow">'+esc(e.label)+' <span class="muted">'+hm(e.at)+'</span></span>'+(i===0?'<button type="button" class="pri" id="undoBtn">Geri al</button>':'')+'</div>').join('')+'</div>':none('Geri alınabilir bir işlem yok.');
+  const b=$('undoBtn'); if(b) b.onclick=async()=>{ b.disabled=true; try{ const r=await fetch('/api/receipt/undo',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}); const x=await r.json(); $('msg').textContent=r.ok&&x.undone?'Geri alındı: '+x.what:(x.note||x.error||'Geri alınamadı.'); }catch(e){ $('msg').textContent='Geri alınamadı.'; } load(); };
+  const a=j.actions||[]; $('acts').innerHTML=a.length?'<table><tr><th>İşlem</th><th>Kaç kez</th><th>Durum</th><th>Geri alma</th><th>Eylem</th></tr>'+a.map(x=>'<tr><td>'+name(x.tool)+(x.failed&&x.lastError?'<div class="hint" style="color:var(--rd);margin-top:4px"><b>Neden:</b> '+esc(x.lastError)+'</div>':'')+'</td><td class="n">'+x.count+'</td><td>'+(x.failed?'<span class="st bad">'+x.failed+' BAŞARISIZ</span>':'<span class="st ok">TAMAM</span>')+(x.shadow?' <span class="st">'+x.shadow+' PROVA</span>':'')+'</td><td class="muted">'+esc(x.rollback||'—')+'</td><td>'+(x.failed?'<button type="button" class="pri btn-repair" data-tool="'+esc(x.tool)+'" style="padding:3px 9px;font-size:12px">Onar</button>':'—')+'</td></tr>').join('')+'</table>':none('Kayda geçen işlem yok. Makbuz, Mergen’in bugün yaptığı işleri gösterir; ilk iş bitince dolar. Deneyin: “not al: süt al”.');
+  $('acts').querySelectorAll('.btn-repair').forEach(btn=>{ btn.onclick=async()=>{ btn.disabled=true; btn.textContent='Onarılıyor…'; try{ const r=await fetch('/api/operator/repair-action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tool:btn.dataset.tool})}); const res=await r.json(); await MergenDialog.alert(res.message||'Onarım tamamlandı.'); load(); }catch(e){ await MergenDialog.alert('Onarım hatası: '+e.message); btn.disabled=false; btn.textContent='Onar'; } }; });
+  const e=(j.egress&&j.egress.rows)||[]; $('eg').innerHTML=e.length?'<table><tr><th>Nereye</th><th>Ne</th><th>Kaç istek</th><th>Yaklaşık karakter</th></tr>'+e.map(x=>'<tr><td>'+esc(x.dest)+'</td><td>'+esc(x.what||x.kind)+'</td><td class="n">'+x.requests+'</td><td class="n">'+(x.approxChars||0).toLocaleString()+'</td></tr>').join('')+'</table>':none('Kayda geçen dış istek yok.');
+  const n=j.insights||[]; $('ins').innerHTML=n.length?n.map(x=>'<div class="card"><div>'+esc(x.text)+'</div><div class="hint">'+esc(x.how)+'</div></div>').join(''):none('Şu an bir öneri yok.');
+}
+async function load(){ try{ const d=$('day').value; const r=await fetch('/api/receipt'+(d?'?day='+encodeURIComponent(d):'')); if(!r.ok) throw 0; const j=await r.json(); if(!$('day').value) $('day').value=j.day; draw(j); }catch(e){ $('sum').innerHTML='<span class="muted">Makbuz okunamadı (Mergen yeniden başlatıldıktan sonra kullanılabilir).</span>'; } }
+$('day').onchange=()=>{ $('msg').textContent=''; load(); }; load();
+</script><script src="/assets/hud-tabs.js" defer></script>
+</body></html>

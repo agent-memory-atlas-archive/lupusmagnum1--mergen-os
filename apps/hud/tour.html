@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css"><script src="/assets/hud-prefs.js"></script><script src="/assets/hud-i18n.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05070b"><title>Mergen tour</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;padding:18px 20px}.top b{font:600 12px ui-monospace,Consolas,monospace;letter-spacing:.26em}
+.prog{flex:1;height:4px;border-radius:9px;background:rgba(var(--s-ink),.07);overflow:hidden}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--rd));transition:width .4s}
+.n{font:600 11px ui-monospace,Consolas,monospace;letter-spacing:.14em;color:var(--mu)}
+main{flex:1;display:grid;place-items:center;padding:8px 16px}
+.card{width:min(680px,100%);border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));font-family:ui-monospace,monospace;letter-spacing:.06em;background:var(--p);padding:26px 24px}
+.k{font:600 11px ui-monospace,Consolas,monospace;letter-spacing:.22em;color:var(--cy);margin-bottom:10px}
+h1{font-size:clamp(22px,3.4vw,30px);line-height:1.15;margin:0 0 12px}p{margin:0 0 12px;color:rgb(var(--s-mute-c3cad5))}
+.where{margin-top:14px;padding:10px 12px;border-left:3px solid var(--cy);background:rgba(var(--s-cyan),.06);border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));font-size:14px;color:var(--tx);font-family:ui-monospace,monospace}
+.act{margin-top:16px;display:flex;align-items:center;gap:8px}
+.nav{width:min(680px,100%);margin:0 auto 22px;padding:0 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+button{font:700 11px ui-monospace,monospace;letter-spacing:.08em;color:rgb(var(--s-acc-e8f7fa));background:linear-gradient(180deg,rgb(var(--s-surf-101722)),rgb(var(--s-surf-0a1018)));border:1px solid rgba(var(--s-ink),.14);border-radius:0;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));padding:9px 18px;min-height:36px;cursor:pointer;box-shadow:0 0 10px rgba(var(--s-shade),.5);transition:all .18s ease}
+button.pri{border-color:rgba(var(--s-cyan),.75);color:rgb(var(--s-acc-e8f7fa));background:linear-gradient(180deg,rgb(var(--s-surf-0c1822)),rgb(var(--s-surf-061017)));box-shadow:0 0 14px rgba(var(--s-cyan),.35),inset 0 0 10px rgba(var(--s-cyan),.12)}
+button.link{border:0;color:var(--mu);padding:9px 4px;background:none;box-shadow:none}
+button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.end{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+</style><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body>
+<div class="top"><b>MERGEN</b><div class="prog"><i id="pg"></i></div><span class="n" id="sn"></span><a class="hx-standalone-only" href="/">← HUD</a></div>
+<main><section class="card" id="card" aria-live="polite"></section></main>
+<div class="nav"><button class="link" id="skip"></button><div style="display:flex;gap:8px"><button id="back"></button><button class="pri" id="next"></button></div></div>
+<script>
+// Mergen turu (bölüm 5: 8 durak, net tek açıklama, ilgili sayfaya Göster butonu, 12 dil desteği)
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SEEN='mergen.tour.seen.v1';
+let lang='en';
+try{ lang=(window.MergenPrefs&&MergenPrefs.load().lang)||'en'; }catch(e){}
+if(!window.MergenI18n||!window.MergenI18n.LANGS.includes(lang)) lang='en';
+const T=s=>{ try{ return window.MergenI18n.t(s,lang); }catch(e){ return s; } };
+
+document.documentElement.lang=lang;
+if(lang==='ar') document.documentElement.dir='rtl';
+document.title=T('Mergen tour');
+
+// 8 durak: [başlık, tek açıklama cümlesi, nerede, rota]
+const STOPS = [
+  { title: 'Welcome to Mergen', desc: 'Mergen is your local-first assistant: it plans, asks before risky steps, acts, and keeps proof of what it did.', where: 'Help → Mergen tour', route: '/welcome' },
+  { title: 'Core & Chat', desc: 'The glowing core shows Mergen’s active status, while the bottom box lets you chat by typing or speaking.', where: 'Centre of the home screen', route: '/' },
+  { title: 'Approvals', desc: 'Every action that leaves your computer, spends money, or deletes files waits for your approval first.', where: 'Today → Approvals', route: '/approvals' },
+  { title: 'Nixy', desc: 'The notch assistant Nixy at the top of your screen provides quick notes, reminders, to-dos, and real-time screen assistance.', where: 'Top centre of your screen', route: '/remote' },
+  { title: 'Video Studio', desc: 'Mergen writes scripts, renders on this PC, and verifies safe areas and audio levels for TikTok, Reels, and Shorts.', where: 'Create → Long videos', route: '/longform' },
+  { title: 'Mergen Vault', desc: 'Safely stores your accounts and browser-imported passwords in a local vault encrypted with AES-256-GCM.', where: 'Settings → Accounts & passwords', route: '/accounts' },
+  { title: 'Daily Receipt', desc: 'Lists all actions Mergen performed today and lets you undo the last action in one step.', where: 'Today → Daily receipt', route: '/receipt' },
+  { title: 'Guided Companion', desc: 'Guides you step-by-step with voice and clear prompts during account connection and setup.', where: 'Settings → Accounts & connections', route: '/integrations' }
+];
+
+let i=0;
+function markSeen(){ try{ localStorage.setItem(SEEN,'1'); }catch(e){} }
+function open(url,title){
+  markSeen();
+  if(window.top!==window) parent.postMessage({mergen:'open',url,title},location.origin);
+  else location.href=url;
+}
+function close(){
+  markSeen();
+  if(window.top!==window) parent.postMessage({mergen:'close'},location.origin);
+  else location.href='/';
+}
+
+function show(n){
+  i=Math.max(0,Math.min(STOPS.length-1,n));
+  const s=STOPS[i], last=i===STOPS.length-1;
+  $('card').innerHTML=
+    '<div class="k">'+String(i+1).padStart(2,'0')+'</div>'+
+    '<h1>'+esc(T(s.title))+'</h1>'+
+    '<p>'+esc(T(s.desc))+'</p>'+
+    '<div class="act"><button type="button" class="pri" id="showBtn" data-route="'+esc(s.route)+'">'+esc(T('Show'))+' ↗</button></div>'+
+    '<div class="where"><b>'+esc(T('Where'))+':</b> '+esc(T(s.where))+'</div>'+
+    (last?'<div class="end"><button type="button" id="toSetup">'+esc(T('Open Setup Center'))+'</button><button type="button" id="toTest">'+esc(T('Open Self-test'))+'</button></div>':'');
+
+  $('showBtn').onclick=()=>{
+    markSeen();
+    if(s.route==='/remote'){
+      try{ fetch('/api/companion/open',{method:'POST'}).catch(()=>{}); }catch(e){}
+    }
+    open(s.route, T(s.title));
+  };
+
+  if(last){
+    $('toSetup').onclick=()=>{ markSeen(); open('/setup', T('Open Setup Center')); };
+    $('toTest').onclick=()=>{ markSeen(); open('/self-test', T('Open Self-test')); };
+  }
+
+  $('pg').style.width=((i+1)/STOPS.length*100)+'%';
+  $('sn').textContent=(i+1)+' / '+STOPS.length;
+  $('back').style.visibility=i?'visible':'hidden';
+  $('next').textContent=last?T('Finish'):T('Next step');
+  $('skip').style.visibility=last?'hidden':'visible';
+}
+
+$('skip').textContent=T('Skip tour');
+$('back').textContent=T('Previous');
+$('skip').onclick=close;
+$('back').onclick=()=>show(i-1);
+$('next').onclick=()=>i===STOPS.length-1?close():show(i+1);
+
+document.addEventListener('keydown',e=>{
+  if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if(e.key==='ArrowRight') show(i+1);
+  else if(e.key==='ArrowLeft') show(i-1);
+  else if(e.key==='Escape') close();
+});
+show(0);
+</script><script>(function(){ if(window.top===window) return; document.documentElement.classList.add('embed'); })();</script></body></html>

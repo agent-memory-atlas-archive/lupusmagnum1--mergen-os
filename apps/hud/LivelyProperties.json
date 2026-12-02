@@ -1,0 +1,28 @@
+{
+  "orbScale": {
+    "type": "slider",
+    "value": 100,
+    "min": 70,
+    "max": 140,
+    "step": 5,
+    "text": "Orb Boyutu (%)"
+  },
+  "audioReactivity": {
+    "type": "checkbox",
+    "value": true,
+    "text": "Ses Duyarlılığı (Audio Reactivity)"
+  },
+  "audioSensitivity": {
+    "type": "slider",
+    "value": 160,
+    "min": 50,
+    "max": 300,
+    "step": 10,
+    "text": "Ekolayzır Hassasiyeti (%)"
+  },
+  "ambientEqualizer": {
+    "type": "checkbox",
+    "value": false,
+    "text": "Müzik Yokken Ambient Siber Dalga (İsteğe Bağlı)"
+  }
+}

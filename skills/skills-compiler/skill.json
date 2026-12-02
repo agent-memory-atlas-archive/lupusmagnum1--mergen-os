@@ -1,0 +1,29 @@
+{
+  "name": "skills-compiler",
+  "version": "1.0.0",
+  "description": "Aciklamadan yeni skill TASLAGI uretir; yalnizca workspace/skill-drafts altina yazar, skills klasorune yazmaz ve calistirmaz.",
+  "risk": "internal",
+  "defaultMode": "passive",
+  "requiresApproval": false,
+  "externalEffects": false,
+  "allowedTools": [],
+  "blockedTools": [
+    "youtube_publish",
+    "trade_market",
+    "run_powershell"
+  ],
+  "inputs": [
+    "name",
+    "description",
+    "risk",
+    "tools[]"
+  ],
+  "outputs": [
+    "taslak dosyalari"
+  ],
+  "evidence": [
+    "workspace/skill-drafts"
+  ],
+  "rollback": "Taslak klasoru karantinaya alinabilir; repo degismez.",
+  "testModeBehavior": "mock"
+}

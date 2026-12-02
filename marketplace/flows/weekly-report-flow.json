@@ -1,0 +1,38 @@
+{
+  "name": "weekly-report-flow",
+  "title": "Weekly report",
+  "description": "Friday afternoon: finished and open to-dos, what Mergen did and the monthly goal, written up as a weekly report and saved to notes.",
+  "schedule": "fri 17:00",
+  "steps": [
+    {
+      "id": "todos",
+      "tool": "todo_list",
+      "args": {
+        "all": true
+      }
+    },
+    {
+      "id": "work",
+      "tool": "work_summary",
+      "args": {
+        "days": 7
+      }
+    },
+    {
+      "id": "goal",
+      "tool": "revenue_goal_report",
+      "args": {}
+    },
+    {
+      "id": "report",
+      "ai": "Write a weekly report with three parts: done this week (at most five bullets), still open or slipped, and goal status with the number. End with the top three goals for next week. Use only the data below.\n\nTo-dos:\n{{todos}}\n\nWork log:\n{{work}}\n\nGoal:\n{{goal}}"
+    },
+    {
+      "id": "save",
+      "tool": "note_add",
+      "args": {
+        "text": "Weekly report\n\n{{report}}"
+      }
+    }
+  ]
+}

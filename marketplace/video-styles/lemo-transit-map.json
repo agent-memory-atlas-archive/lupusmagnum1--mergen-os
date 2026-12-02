@@ -1,0 +1,55 @@
+{
+  "id": "lemo-transit-map",
+  "name": {
+    "tr": "Metro haritası",
+    "en": "Transit Map"
+  },
+  "family": "cinematic",
+  "category": "Information & Keynote",
+  "fitsTypes": [
+    "code_anim",
+    "diagram"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": {
+    "bg": "#F2EEE5",
+    "fg": "#1B1C1E",
+    "accent": [
+      "#4A4740",
+      "#BCD6EA",
+      "#8FB5D6",
+      "#5F88AD"
+    ]
+  },
+  "motion": "Pen tips move on monotone keyframes; a tip may slow on a station and accelerate between them, never stop dead mid-segment. Stops pop from 0.6× with a small overshoot in about 0.28 s and a ring in the line colour that spreads from 0.10 to 0.42 G and fades in 0.6 s. Minor stops pop the same way at a smaller size. Interchanges scale down from 2× in 0.22 s with an ink ring spreading to 0.64 G.",
+  "camera": "A pinhole camera with a 32° vertical field of view (about a 42 mm lens on full frame), aimed at a point on the sheet. Tilt is the angle from straight down (0° = top view); heading turns the view about the vertical; there is never any roll.",
+  "typography": "Faces: a neutral grotesk for Latin and figures (Inter in the demo) and a CJK sans of matching weight (Noto Sans SC, subset to the characters used). OFL, self-hosted. Sizes on the sheet, in G (native / second language): hub label 0.30 / 0.17 bold; interchange 0.23 / 0.14 semibold; named stop 0.20 / 0.14 semibold; the second line in warm grey, 0.03 G below.",
+  "do": [
+    "Eight directions only. Every line segment, river edge and coastline is horizontal, vertical or at 45°; every corner is one fillet radius. A line never wiggles.",
+    "Growth is drawing. A line exists as far as its pen tip has travelled; stops light when the tip passes; an interchange appears only when the second line actually arrives, and it lands with weight.",
+    "Ink on a sheet. The map is printed on paper with tooth and fibres, lit by one raking light, and the sheet lies on a dark table.",
+    "Words are printed. Station names, callouts and cartouches are ink on the sheet; running numbers live on one small mechanical counter. Every text line holds one language."
+  ],
+  "avoid": [
+    "Not Data Storytelling (even a time chart is drawn as two lines with stops), not Blueprint (no white-on-blue linework), not Isometric Infographic (the map is flat; depth comes from the camera), not a…",
+    "Off-grid geometry: any segment not at 0/45/90° breaks the style. Route between points with an automatic bend (straight then diagonal, or the reverse) and validate every segment.",
+    "Labels over lines, or labels that jump: give labels a paper halo and place them once against the finished network, before the first frame.",
+    "Parallel lines sharing a corridor collide: offset each line by ±0.10 G and let one capsule enclose all points of the station."
+  ],
+  "uses": [
+    "Transport",
+    "Growth over time",
+    "Networks"
+  ],
+  "promptBlock": "A metro schematic printed on a physical sheet: lines held to eight directions, white stops, black-outlined interchange capsules, water as a flat blue band. The network is drawn on by glowing pen tips while a real perspective camera moves over the paper: it rides a tip, drops low where a line dives under water, pulls back through levels of detail and sweeps across the densest knot at a low angle with a shallow focus. Look: Eight directions only. Every line segment, river edge and coastline is horizontal, vertical or at 45°; every corner is one fillet radius. A line never wiggles. Growth is drawing. A line exists as far as its pen tip has travelled; stops light when the tip passes; an interchange appears only when the second line actually arrives, and it lands with weight. Ink on a sheet. The map is printed on paper with tooth and fibres, lit by one raking light, and the sheet lies on a dark table. Colour: Neutral ground: warm off-white paper; ink near-black for text and interchange outlines; secondary text in warm grey; water one pale blue with a darker edge, its labels in a mid blue. Line colours carry identity and nothing else.",
+  "source": {
+    "repo": "lemomo-ai/lemo-opuscar",
+    "path": "styles/transit-map/STYLE.md",
+    "commit": "143f387ad774525dc9abc0ff05fb5f4bfbaa5f02",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 LemoLab"
+  }
+}

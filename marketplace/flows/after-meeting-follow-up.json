@@ -1,0 +1,45 @@
+{
+  "name": "after-meeting-follow-up",
+  "title": "After the meeting: follow-up draft",
+  "description": "When a calendar meeting ends (10 minutes later): collects what Mergen knows about it, drafts the follow-up, waits for your approval, then saves the draft and adds a to-do.",
+  "trigger": {
+    "type": "calendar_end",
+    "delayMin": 10
+  },
+  "steps": [
+    {
+      "id": "memory",
+      "tool": "memory_search",
+      "args": {
+        "query": "{{trigger.title}}"
+      }
+    },
+    {
+      "id": "crm",
+      "tool": "crm_list",
+      "args": {}
+    },
+    {
+      "id": "draft",
+      "ai": "The meeting \"{{trigger.title}}\" with {{trigger.attendees}} just ended. Draft a short follow-up email: thank them, restate the purpose of the meeting and leave clearly marked [add notes] and [next step] places for what was agreed; do not invent decisions or dates. Use the context below only if it is clearly about this meeting.\n\nMemory:\n{{memory}}\n\nCRM:\n{{crm}}"
+    },
+    {
+      "id": "review",
+      "approve": "Follow-up draft for \"{{trigger.title}}\":\n{{draft}}"
+    },
+    {
+      "id": "save",
+      "tool": "note_add",
+      "args": {
+        "text": "Follow-up draft: {{trigger.title}}\n\n{{draft}}"
+      }
+    },
+    {
+      "id": "todo",
+      "tool": "todo_add",
+      "args": {
+        "text": "Send the follow-up for {{trigger.title}}"
+      }
+    }
+  ]
+}

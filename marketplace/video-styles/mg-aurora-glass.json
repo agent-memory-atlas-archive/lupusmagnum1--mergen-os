@@ -1,0 +1,37 @@
+{
+  "id": "mg-aurora-glass",
+  "name": {
+    "tr": "Aurora cam",
+    "en": "Gradient Blur (Aurora) & Glassmorphism"
+  },
+  "family": "motion",
+  "category": "Motion graphics",
+  "fitsTypes": [
+    "code_anim",
+    "kinetic"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": null,
+  "motion": "Title (invented product, e.g. \"Aurora — think in light\") in a light elegant sans; sine/breathing easing everywhere; nothing fast.",
+  "camera": "",
+  "typography": "Title (invented product, e.g. \"Aurora — think in light\") in a light elegant sans; sine/breathing easing everywhere; nothing fast.",
+  "do": [
+    "Deep indigo-black base; 4–5 aurora blobs (violet/blue/cyan/magenta, adjacent hues only) drifting on bezier paths, blending into a mesh gradient, 3–5% noise dithering (no banding).",
+    "Frosted glass cards (backdrop blur ~30px, 5–10% white fill, 1px 30% white inner highlight, large radius) float in with parallax depth and slight 3D tilt; micro-UI inside (chat bubble, voice waveform, toggles) animates with opacity + 8px rise.",
+    "WOW: a Liquid-Glass lens (true refraction, chromatic dispersion on the rim, specular edge) glides across and magnifies the aurora and the cards.",
+    "Title (invented product, e.g. \"Aurora — think in light\") in a light elegant sans; sine/breathing easing everywhere; nothing fast."
+  ],
+  "avoid": [],
+  "uses": [],
+  "promptBlock": "Gradient Blur (Aurora) & Glassmorphism. Idea: Liquid Glass2025–26 AI-product-launch aesthetic: slow, translucent, expensive. Look: Deep indigo-black base; 4–5 aurora blobs (violet/blue/cyan/magenta, adjacent hues only) drifting on bezier paths, blending into a mesh gradient, 3–5% noise dithering (no banding). Frosted glass cards (backdrop blur ~30px, 5–10% white fill, 1px 30% white inner highlight, large radius) float in with parallax depth and slight 3D tilt; micro-UI inside (chat bubble, voice waveform, toggles) animates with opacity + 8px rise. WOW: a Liquid-Glass lens (true refraction, chromatic dispersion on the rim, specular edge) glides across and magnifies the aurora and the cards. Title (invented product, e.g. \"Aurora — think in light\") in a light elegant sans; sine/breathing easing everywhere; nothing fast.",
+  "source": {
+    "repo": "Vincentwei1021/mg-styles-15",
+    "path": "prompts/12-aurora-glass.md",
+    "commit": "269f6ed788cf60aaf9c276b110c548d6e7d353e1",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 Vincentwei1021"
+  }
+}

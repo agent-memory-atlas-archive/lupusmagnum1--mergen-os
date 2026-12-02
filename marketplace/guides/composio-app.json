@@ -1,0 +1,25 @@
+{
+  "id": "composio-app",
+  "area": "integrations",
+  "connection": "composio",
+  "minutes": 5,
+  "title": { "tr": "Composio ile uygulama hesabı bağla", "en": "Connect an app account with Composio" },
+  "summary": { "tr": "Composio anahtarınız tanımlandıktan sonra Gmail, Takvim, Drive, Notion veya GitHub hesabınızı Mergen'e bağlarız.", "en": "After setting your Composio key, we link your Gmail, Calendar, Drive, Notion or GitHub account to Mergen." },
+  "steps": [
+    { "say": { "tr": "Composio API anahtarınızı kasaya kaydettikten sonra tek tek uygulamaları bağlayabilirsiniz. Mergen okumayı serbest yapar; gönderme, oluşturma ve silme onayınıza gelir. Hazırsanız tamam deyin.",
+               "en": "After saving your Composio API key to the vault, you can connect individual apps. Mergen reads freely; sending, creating and deleting ask for your approval. Say okay when ready." },
+      "go": "/integrations#set-connect", "focus": "set-connect" },
+    { "say": { "tr": "Composio uygulamasını açıyorum. Henüz oturum açmadıysanız giriş yapın ve bağlı uygulamalarınızı kontrol edin. Bitince tamam deyin.",
+               "en": "I am opening Composio. Sign in if you haven't yet and check your connected apps. Say okay when done." },
+      "open": "https://app.composio.dev", "userOnly": true },
+    { "say": { "tr": "Bağlantılar sayfasında bağlamak istediğiniz uygulamanın (örneğin Gmail, Takvim, Notion veya GitHub) kartındaki 'Bağlan' düğmesine basın. Bitince tamam deyin.",
+               "en": "On the Connections page, click 'Connect' on the card of the app you want to link (e.g. Gmail, Calendar, Notion or GitHub). Say okay when done." },
+      "go": "/integrations#set-connect", "focus": "set-connect", "userOnly": true },
+    { "say": { "tr": "Onay penceresinde 'Evet' deyince küçük bir tarayıcı penceresinde Composio izin sayfası açılır. Hesabınızı seçip izni siz onaylayın. Bitince tamam deyin.",
+               "en": "When you approve the dialog, the Composio consent page opens in a small window. Select your account and grant permission yourself. Say okay when done." },
+      "userOnly": true, "done": { "connection": "composio", "status": ["connected"] } },
+    { "say": { "tr": "Uygulama başarıyla bağlandı. Bağlantılar sayfasındaki kartta durum doğrulandı olarak güncellendi. Rehber bitti.",
+               "en": "The app connected successfully. The card status on the Connections page is verified. The guide is finished." },
+      "go": "/integrations#set-connect", "focus": "set-connect" }
+  ]
+}

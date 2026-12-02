@@ -1,0 +1,34 @@
+{
+  "id": "mg-collage",
+  "name": {
+    "tr": "Kolaj",
+    "en": "Collage / Cutout Animation"
+  },
+  "family": "motion",
+  "category": "Motion graphics",
+  "fitsTypes": [
+    "code_anim",
+    "kinetic"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": null,
+  "motion": "",
+  "camera": "",
+  "typography": "",
+  "do": [
+    "Newsprint/kraft paper ground; a public-domain Victorian portrait cutout with rough white scissor edge + halftone; the top of the head FLIPS OPEN like a lid revealing deep space ( PD imagery) from which flowers, birds, planets, pointing hands and a vintage…"
+  ],
+  "avoid": [],
+  "uses": [],
+  "promptBlock": "Collage / Cutout Animation. Idea: Surreal Dada/ cutout collage in a modern editorial magazine finish. Look: Newsprint/kraft paper ground; a public-domain Victorian portrait cutout with rough white scissor edge + halftone; the top of the head FLIPS OPEN like a lid revealing deep space ( PD imagery) from which flowers, birds, planets, pointing hands and a vintage…",
+  "source": {
+    "repo": "Vincentwei1021/mg-styles-15",
+    "path": "prompts/06-collage.md",
+    "commit": "269f6ed788cf60aaf9c276b110c548d6e7d353e1",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 Vincentwei1021"
+  }
+}

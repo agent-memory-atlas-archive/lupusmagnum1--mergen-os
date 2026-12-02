@@ -1,0 +1,27 @@
+{
+  "name": "attention-firewall",
+  "version": "1.0.0",
+  "description": "Bildirim veya mesaj listesini acil, normal ve beklet olarak siniflandirir; enjeksiyon iceren ogeleri isaretler, iletmez.",
+  "risk": "read",
+  "defaultMode": "passive",
+  "requiresApproval": false,
+  "externalEffects": false,
+  "allowedTools": [],
+  "blockedTools": [
+    "youtube_publish",
+    "trade_market",
+    "run_powershell"
+  ],
+  "inputs": [
+    "items[]: from, text"
+  ],
+  "outputs": [
+    "siniflandirma"
+  ],
+  "evidence": [
+    "skill_runs",
+    "trust_ledger"
+  ],
+  "rollback": "Salt-okunur; geri alinacak etki yok.",
+  "testModeBehavior": "run"
+}

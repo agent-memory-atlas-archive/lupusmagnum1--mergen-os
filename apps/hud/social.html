@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Sosyal Taslaklar</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,-apple-system,'Segoe UI',system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 60px}a{color:var(--cy)}
+h1{font:600 14px ui-monospace,monospace;letter-spacing:.3em;color:var(--cy);margin:0 0 6px}h2{font-size:15px;margin:0 0 10px}
+.muted{color:var(--mu);font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));background:var(--p);padding:14px;margin:12px 0;font-family:ui-monospace,monospace}
+.st{font:700 11px ui-monospace,monospace;border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));padding:3px 9px;border:1px solid var(--ln)}.st.unconfigured{color:var(--am)}.st.available{color:var(--am)}.st.degraded{color:var(--rd)}.st.approval-required{color:var(--cy)}.st.active{background:var(--rd);color:rgb(var(--s-ink))}
+input,select,textarea{background:rgb(var(--s-surf-0a0c12));border:1px solid var(--ln);color:var(--tx);border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));padding:9px 11px;font:13px ui-monospace,monospace}
+button{border-radius:0;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));border:1px solid rgba(var(--s-ink),.14);background:linear-gradient(180deg,rgb(var(--s-surf-101722)),rgb(var(--s-surf-0a1018)));color:rgb(var(--s-acc-e8f7fa));padding:8px 14px;font:700 11px ui-monospace,monospace;letter-spacing:.08em;cursor:pointer;box-shadow:0 0 10px rgba(var(--s-shade),.5);transition:all .18s ease}button:hover:not(:disabled){border-color:rgba(var(--s-ink),.3);box-shadow:0 0 12px rgba(var(--s-ink),.15)}button.primary{background:linear-gradient(180deg,rgb(var(--s-surf-0c1822)),rgb(var(--s-surf-061017)));border:1px solid rgba(var(--s-cyan),.75);color:rgb(var(--s-acc-e8f7fa));box-shadow:0 0 14px rgba(var(--s-cyan),.35),inset 0 0 10px rgba(var(--s-cyan),.12)}button.primary:hover:not(:disabled){border-color:rgba(var(--s-cyan),.95);box-shadow:0 0 20px rgba(var(--s-cyan),.55),inset 0 0 14px rgba(var(--s-cyan),.2)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:5px 4px;border-bottom:1px solid var(--ln)}th{color:var(--mu)}
+.draft{border-top:1px solid var(--ln);padding:10px 0}.tags{color:var(--cy);font-size:13px}.nodata{color:var(--am);font-weight:600}
+.banner{border:1px solid rgba(var(--s-amber),.5);background:rgba(var(--s-amber),.07);border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));padding:10px 12px;font-size:13.5px}
+</style><script src="/assets/video-path.js" defer></script><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>SOSYAL MEDYA · TASLAK &amp; ANALİZ</h1>
+<p class="muted">Bu sayfada sosyal medya taslakları hazırlayabilir, içerik takviminizi ve hesaplarınızın performansını görebilirsiniz. <a href="/" class="hx-standalone-only">← HUD</a></p>
+<div class="grid" id="plats"></div>
+<div class="card"><h2>Yeni taslak</h2>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="pf" aria-label="Platform"><option value="youtube">YouTube</option><option value="instagram">Instagram</option><option value="tiktok">TikTok</option><option value="x">X</option></select>
+ <input id="topic" placeholder="Konu (veya içerik seçin)" style="flex:1;min-width:220px">
+ <select id="cid" aria-label="İçerik / Fikir #" style="min-width:200px">
+   <option value="">İçerik / Fikir (İsteğe bağlı)</option>
+ </select>
+ <select id="lang" aria-label="Dil"><option value="tr">Türkçe</option><option value="en">English</option></select>
+ <input id="tone" placeholder="Üslup" style="width:160px"><button class="primary" id="gen">Taslak üret</button></div>
+ <div id="socialDropzone" style="margin-top:10px;border:1px dashed rgba(var(--s-cyan),.4);background:rgba(var(--s-cyan),.03);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));padding:12px;text-align:center;cursor:pointer;transition:all .2s ease">
+   <input type="file" id="socialMediaFile" accept="image/*,video/*" aria-label="Sosyal medya görsel veya video dosyası" style="display:none">
+   <div style="font-size:12px;font-family:ui-monospace,monospace;font-weight:700;color:var(--cy)">🖼️ Görsel / Video Ekle (Küçük Resim / Klip)</div>
+   <div class="muted" style="font-size:11px;margin-top:3px">Taslağa eklenecek görsel veya videoyu buraya sürükleyin veya seçmek için tıklayın.</div>
+   <div id="socialMediaPreview" style="display:none;margin-top:8px;align-items:center;justify-content:center;gap:10px">
+     <img id="socialImgPrev" style="max-height:80px;border:1px solid var(--ln);border-radius:4px" src="" alt="">
+     <span id="socialMediaName" class="muted" style="font-size:11px;font-family:ui-monospace,monospace"></span>
+     <button type="button" id="btnRemoveSocialMedia" style="padding:3px 8px;font-size:10px">Kaldır</button>
+   </div>
+ </div>
+ <div class="muted" id="gmsg"></div></div>
+<div class="card"><h2>Takvim (yalnızca plan)</h2><div id="cal"></div></div>
+<div class="card"><h2>Taslaklar</h2><div id="drafts"></div></div>
+<div class="card"><h2>Performans (salt-okunur, hesap bazında)</h2><div id="an"></div></div>
+<details class="hx-adv" id="advanced"><summary><b>Gelişmiş</b><small>yayın kuralı, haftalık yapım günlüğü</small></summary>
+<p class="muted">Mergen burada yalnızca <b>analiz</b>, <b>içerik takvimi (plan)</b> ve <b>taslak</b> hazırlar. Otomatik paylaşım, DM, yorum veya yayın <b>yoktur</b>. <a href="/tools">Hızlı Araçlar &amp; Yapım Günlüğü</a></p>
+<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(var(--s-cyan),.06);border-color:rgba(var(--s-cyan),.3)"><div><b>📈 Haftalık Yapım Günlüğü (Build-in-Public)</b><div class="muted">Son 7 günün denetim ve video verilerinden otomatik X (Twitter) thread ve LinkedIn taslağı üretin.</div></div><a href="/tools" style="padding:8px 14px;border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));font-family:ui-monospace,monospace;letter-spacing:.08em;background:rgba(var(--s-cyan),.18);color:var(--cy);font-weight:600;text-decoration:none">✨ Günlük Üret</a></div>
+</details>
+</main>
+<script>
+const $=id=>document.getElementById(id); const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function post(p,b){ const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||('HTTP '+r.status)); return j; }
+async function load(){ try{ const j=await (await fetch('/api/social-drafts')).json();
+ $('plats').innerHTML=j.platforms.map(p=>`<div class="card"><b>${esc(p.label)}</b> <span class="st ${p.state}">${esc(p.stateLabel)}</span><div class="muted" style="margin-top:6px">${esc(p.detail)}${p.nextStep?'<br><b>Gereken adım:</b> '+esc(p.nextStep):''}</div><div class="muted">Okuma: ${esc(p.perms.read)}<br>Onaylı: ${esc(p.perms.approval)}<br>Son senkron: ${esc(p.lastSync||'—')}</div>${p.state!=='approval-required'&&p.state!=='active'?`<div style="margin-top:10px"><button type="button" class="primary" data-guide="composio">⚡ Mergen ile Yapılandır / Eşlik Et</button></div>`:''}</div>`).join('');
+ $('cal').innerHTML=j.calendar.length?`<table><tr><th>Zaman</th><th>Platform</th><th>Konu</th><th>Durum</th></tr>${j.calendar.map(c=>`<tr><td>${esc(c.scheduled_for)}</td><td>${esc(c.platform)}</td><td>${esc(c.topic)}</td><td>${esc(c.status)}</td></tr>`).join('')}</table><div class="muted">Zamanı gelince hiçbir şey otomatik paylaşılmaz.</div>`:'<span class="muted">Planlanmış taslak yok.</span>';
+ $('drafts').innerHTML=j.drafts.length?j.drafts.map(d=>`<div class="draft" data-id="${d.id}"><b>#${d.id} · ${esc(d.platform)}</b> <span class="muted">${esc(d.status)} · ${esc(d.created)}</span>${d.thumb_brief&&d.thumb_brief.title?`<div><b>${esc(d.thumb_brief.title)}</b></div>`:''}<div style="white-space:pre-wrap">${esc(d.caption)}</div><div class="tags">${d.hashtags.map(esc).join(' ')}</div>${d.thumb_brief&&d.thumb_brief.visual?`<div class="muted">Thumbnail brief: ${esc(d.thumb_brief.text||'')} — ${esc(d.thumb_brief.visual)}</div>`:''}
+   <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button data-a="copy">Kopyala</button><input type="datetime-local" aria-label="Planlanan zaman" data-when value="${d.scheduled_for?esc(d.scheduled_for.slice(0,16)):''}"><button data-a="plan">Takvime koy</button><button data-a="archive">Arşivle</button><button data-a="prep" class="primary" style="font-size:12px;padding:6px 12px">🚀 Gönderi Üret &amp; Yayına Hazırla</button></div></div>`).join(''):'<span class="muted">Henüz taslak yok.</span>';
+ $('drafts').querySelectorAll('.draft').forEach(el=>el.querySelectorAll('button').forEach(b=>b.onclick=async()=>{ const id=el.dataset.id; try{
+   if(b.dataset.a==='copy'){ const d=j.drafts.find(x=>String(x.id)===id); await navigator.clipboard.writeText(d.caption+'\n\n'+d.hashtags.join(' ')); b.textContent='Kopyalandı'; return; }
+   if(b.dataset.a==='plan'){ await post(`/api/social-drafts/${id}/schedule`,{when:el.querySelector('[data-when]').value||null}); return load(); }
+   if(b.dataset.a==='archive'){ await post(`/api/social-drafts/${id}/archive`); return load(); }
+   if(b.dataset.a==='prep'){ b.disabled=true; b.textContent='Hazırlanıyor…'; const res=await post(`/api/social-drafts/${id}/prepare-publish`); await MergenDialog.alert(res.message||'Gönderi yayına hazırlandı ve onay kuyruğuna aktarıldı.'); return load(); }
+ }catch(x){ await MergenDialog.alert(x.message); } }));
+ const a=j.analytics; $('an').innerHTML=(a.youtube.accounts?`<table><tr><th>Hesap</th><th>Video</th><th>İzlenme</th><th>Beğeni</th><th>Yorum</th><th>Son senkron</th></tr>${a.youtube.accounts.map(x=>`<tr><td>${esc(x.slot)}</td><td>${x.videos}</td><td>${x.views??'—'}</td><td>${x.likes??'—'}</td><td>${x.comments??'—'}</td><td>${esc(x.lastSync||'—')}</td></tr>`).join('')}</table><div class="muted">Kaynak: ${esc(a.youtube.source)}</div>`:`YouTube: <span class="nodata">${esc(a.youtube.data)}</span>`)+`<div class="muted">Instagram: ${esc(a.instagram.data)} · TikTok: ${esc(a.tiktok.data)} · X: ${esc(a.x.data)}</div>`;
+ }catch(e){ $('plats').innerHTML='<span class="muted">Durum okunamadı.</span>'; }
+ try {
+   const pl = await fetch('/api/pipeline').then(r => r.json()).catch(() => ({}));
+   const jobs = (pl && pl.jobs) || [];
+   const der = await fetch('/api/creator/derivatives').then(r => r.json()).catch(() => []);
+   const derivList = Array.isArray(der) ? der : (der.items || []);
+
+   const items = [
+     ...jobs.map(j => ({ id: j.id, title: `Video #${j.id}: ${j.title || j.topic}` })),
+     ...derivList.map(d => ({ id: d.id, title: `Türev #${d.id}: ${d.title || d.kind}` }))
+   ];
+   if (items.length) {
+     const cur = $('cid').value;
+     $('cid').innerHTML = '<option value="">-- İçerik / Fikir Seçin (İsteğe bağlı) --</option>' +
+       items.map(it => `<option value="${it.id}">#${it.id} · ${esc(it.title)}</option>`).join('');
+     if (cur) $('cid').value = cur;
+   }
+ } catch(e) {}
+}
+
+$('cid').onchange = () => {
+  const sel = $('cid').options[$('cid').selectedIndex];
+  if (sel && sel.value && !$('topic').value) {
+    const txt = sel.text.replace(/^#\d+\s*·\s*(Video\s*#\d+:\s*|Türev\s*#\d+:\s*)?/, '').trim();
+    if (txt) $('topic').value = txt;
+  }
+};
+
+let attachedMedia = null;
+const sDz = $('socialDropzone');
+const sFileInput = $('socialMediaFile');
+sDz.onclick = e => { if (e.target.closest('button')) return; sFileInput.click(); };
+sFileInput.onchange = () => { if (sFileInput.files.length) handleSocialMedia(sFileInput.files[0]); };
+
+['dragenter', 'dragover'].forEach(ev => sDz.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); sDz.style.borderColor = 'var(--gr)'; sDz.style.background = 'rgba(53,224,161,.1)'; }));
+['dragleave', 'drop'].forEach(ev => sDz.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); sDz.style.borderColor = 'rgba(40,217,236,.4)'; sDz.style.background = 'rgba(40,217,236,.03)'; }));
+sDz.addEventListener('drop', e => {
+  e.preventDefault(); e.stopPropagation();
+  const dt = e.dataTransfer;
+  if (dt && dt.files && dt.files.length) handleSocialMedia(dt.files[0]);
+});
+
+async function handleSocialMedia(file) {
+  $('socialMediaName').textContent = `Yükleniyor: ${file.name}…`;
+  $('socialMediaPreview').style.display = 'flex';
+  try {
+    const upRes = await fetch('/api/attach', {
+      method: 'POST',
+      headers: { 'X-File-Name': encodeURIComponent(file.name) },
+      body: file
+    });
+    const upJson = await upRes.json().catch(() => ({}));
+    if (!upRes.ok || !upJson.id) throw new Error(upJson.error || 'Yüklenemedi');
+    attachedMedia = { id: upJson.id, name: file.name };
+    $('socialMediaName').textContent = `Eklendi: ${file.name}`;
+    if (file.type.startsWith('image/')) {
+      $('socialImgPrev').src = URL.createObjectURL(file);
+      $('socialImgPrev').style.display = 'inline-block';
+    } else {
+      $('socialImgPrev').style.display = 'none';
+    }
+  } catch(x) {
+    $('socialMediaName').textContent = 'Hata: ' + x.message;
+  }
+}
+
+$('btnRemoveSocialMedia').onclick = (e) => {
+  e.stopPropagation();
+  attachedMedia = null;
+  sFileInput.value = '';
+  $('socialMediaPreview').style.display = 'none';
+  $('socialImgPrev').src = '';
+};
+
+$('gen').onclick=async()=>{
+  $('gmsg').textContent='Taslak hazırlanıyor…';
+  try{
+    const r=await post('/api/social-drafts/generate',{
+      platform:$('pf').value,
+      topic:$('topic').value,
+      contentId:$('cid').value?+$('cid').value:null,
+      lang:$('lang').value,
+      tone:$('tone').value,
+      attachmentId: attachedMedia ? attachedMedia.id : null,
+      attachmentName: attachedMedia ? attachedMedia.name : null
+    });
+    $('gmsg').textContent=`Taslak #${r.id} hazır. ${(r.warnings||[]).join(' ')} ${r.note}`;
+    load();
+  }catch(x){ $('gmsg').textContent=x.message; }
+};
+load();
+</script><script src="/assets/hud-guide.js"></script><script>if(window.MergenGuide){MergenGuide.bind(document);MergenGuide.resume();}</script></body></html>

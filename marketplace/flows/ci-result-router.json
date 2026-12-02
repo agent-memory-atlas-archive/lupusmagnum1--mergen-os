@@ -1,0 +1,27 @@
+{
+  "name": "ci-result-router",
+  "title": "Build result router (webhook, with conditions)",
+  "description": "A local webhook sends the build result. A passed build ends quietly; a failed one gets a short explanation, and a to-do only when the failure looks real (not flaky).",
+  "trigger": {
+    "type": "webhook"
+  },
+  "steps": [
+    {
+      "id": "passed",
+      "stop": "Build passed, nothing to do.",
+      "when": { "ref": "trigger.input", "op": "contains", "value": "\"conclusion\":\"success\"" }
+    },
+    {
+      "id": "why",
+      "ai": "Below is a build or test failure payload. In at most six lines: what failed, the most likely cause, and the first thing to check. If it looks like a flaky or network failure, start your answer with the word FLAKY.\n\n{{trigger.input}}"
+    },
+    {
+      "id": "todo",
+      "tool": "todo_add",
+      "args": {
+        "text": "Check the build failure (details in the Mergen notification)"
+      },
+      "when": { "ref": "why", "op": "not_contains", "value": "FLAKY" }
+    }
+  ]
+}

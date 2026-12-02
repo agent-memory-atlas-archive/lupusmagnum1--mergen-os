@@ -1,0 +1,13 @@
+#!/bin/sh
+# Mergen: yetenek manifestosunu commit sonrasi gunceller. Yalniz yetenek durumlari degistiyse AYRI bir commit atar.
+# Kurulum: bu dosyayi .git/hooks/post-commit olarak kopyalayin. Kaldirma: .git/hooks/post-commit dosyasini silin.
+# Mergen calismiyorsa veya durum degismediyse hicbir sey yapmaz. Gizli deger taramasi gecmezse commit atmaz.
+[ -n "$MERGEN_MANIFEST_HOOK" ] && exit 0
+export MERGEN_MANIFEST_HOOK=1
+cd "$(git rev-parse --show-toplevel)" || exit 0
+node scripts/capability-manifesto.js >/dev/null 2>&1 || exit 0
+git diff --quiet -- docs/CAPABILITY-MANIFESTO.md && exit 0
+git add docs/CAPABILITY-MANIFESTO.md
+node scripts/secret-scan.js --staged >/dev/null 2>&1 || { git reset -q -- docs/CAPABILITY-MANIFESTO.md; exit 0; }
+git commit -q -m "docs: update capability manifesto [auto]" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -- docs/CAPABILITY-MANIFESTO.md
+exit 0

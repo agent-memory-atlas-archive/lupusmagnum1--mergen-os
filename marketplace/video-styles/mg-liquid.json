@@ -1,0 +1,36 @@
+{
+  "id": "mg-liquid",
+  "name": {
+    "tr": "Sıvı akış",
+    "en": "Liquid Motion"
+  },
+  "family": "motion",
+  "category": "Motion graphics",
+  "fitsTypes": [
+    "code_anim"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": null,
+  "motion": "droplets fall and splash with squash on landing; 2–4s: blobs merge via metaball fusion — stretched necks, snap, 2–3 frame rebound; secondary droplets follow 2–3 frames late; a big liquid wave floods across the frame as a transition (wavy front with 3–5 phase-offset bulges);",
+  "camera": "",
+  "typography": "the liquid coalesces into a wordmark (e.g. \"FLUX\") — text SDF blended with the metaballs;",
+  "do": [
+    "Deep plum ground; glossy candy liquid (hot orange → pink → violet) with specular highlights and fresnel rim so it reads like thick 3D liquid, not flat blobs.",
+    "droplets fall and splash with squash on landing; 2–4s: blobs merge via metaball fusion — stretched necks, snap, 2–3 frame rebound; secondary droplets follow 2–3 frames late;",
+    "a big liquid wave floods across the frame as a transition (wavy front with 3–5 phase-offset bulges);",
+    "the liquid coalesces into a wordmark (e.g. \"FLUX\") — text SDF blended with the metaballs;"
+  ],
+  "avoid": [],
+  "uses": [],
+  "promptBlock": "Liquid Motion. Idea: Liquid logo genesis — glossy, organic, high energy. Look: Deep plum ground; glossy candy liquid (hot orange → pink → violet) with specular highlights and fresnel rim so it reads like thick 3D liquid, not flat blobs. droplets fall and splash with squash on landing; 2–4s: blobs merge via metaball fusion — stretched necks, snap, 2–3 frame rebound; secondary droplets follow 2–3 frames late; a big liquid wave floods across the frame as a transition (wavy front with 3–5 phase-offset bulges); the liquid coalesces into a wordmark (e.g. \"FLUX\") — text SDF blended with the metaballs;",
+  "source": {
+    "repo": "Vincentwei1021/mg-styles-15",
+    "path": "prompts/07-liquid.md",
+    "commit": "269f6ed788cf60aaf9c276b110c548d6e7d353e1",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 Vincentwei1021"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "repo-guardian",
+  "version": "1.0.0",
+  "description": "Repo durumu: Git salt-okunur, gizli deger taramasi, bagimlilik ve lockfile uyumu, buyuk dosyalar, yedek ve test raporu.",
+  "risk": "read",
+  "defaultMode": "active",
+  "requiresApproval": false,
+  "externalEffects": false,
+  "allowedTools": [],
+  "blockedTools": [
+    "youtube_publish",
+    "trade_market",
+    "run_powershell"
+  ],
+  "inputs": [],
+  "outputs": [
+    "rapor"
+  ],
+  "evidence": [
+    "skill_runs",
+    "trust_ledger"
+  ],
+  "rollback": "Salt-okunur; geri alinacak etki yok.",
+  "testModeBehavior": "run"
+}

@@ -1,0 +1,13 @@
+{
+  "AppVersion": "3.3.0.0",
+  "Title": "Mergen OS — Sovereign Core Wallpaper",
+  "Thumbnail": "assets/favicon.ico",
+  "Preview": "",
+  "Desc": "Mergen OS Orijinal HUD Teması — Ortada nefes alan Mergen Orbu, siber-uzay ızgarası ve atmosferik yansıma katmanları.",
+  "Author": "Mergen OS",
+  "License": "Sovereign / MIT",
+  "Contact": "http://127.0.0.1:3000",
+  "Type": 1,
+  "FileName": "wallpaper.html",
+  "Arguments": "--audio --pause-event true"
+}

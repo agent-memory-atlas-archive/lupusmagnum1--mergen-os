@@ -1,0 +1,10 @@
+{
+  "id": "voice-bench-fixture/1",
+  "note": "Synthetic sentences only. No user data, no licensed media, no network.",
+  "samples": [
+    { "locale": "en", "text": "Hello there. Mr. Smith paid $3.50 at 5 p.m. yesterday, e.g. for coffee. Is that OK?! Yes... fine." },
+    { "locale": "tr-TR", "text": "Merhaba. Bugün hava çok güzel, değil mi? Dr. Ayşe Hanım saat 14.30'da gelecek. Toplam 3.14 puan aldık." },
+    { "locale": "ar", "text": "مرحبا بالعالم. كيف حالك اليوم؟ أنا بخير، شكرا لك! هذا اختبار للنص العربي." },
+    { "locale": "en", "text": "This is a deliberately long synthetic sentence, written only for the benchmark fixture, which keeps going with several clauses; it has no meaning beyond exercising the planner, and it should be split at clause boundaries rather than in the middle of a word because that is the last resort. A short one follows. Then another medium sentence closes the sample 🚀." }
+  ]
+}

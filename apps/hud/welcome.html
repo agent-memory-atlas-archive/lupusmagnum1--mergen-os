@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css"><script src="/assets/welcome-i18n.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Welcome to Mergen OS</title>
+<style>
+:root{--bg:rgb(var(--s-surf-06070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.08);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green))}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:radial-gradient(900px 500px at 80% -10%,rgba(var(--s-red),.16),transparent),radial-gradient(800px 500px at 0% 110%,rgba(var(--s-cyan),.13),transparent),var(--bg);color:var(--tx);font:16px/1.55 Inter,'Segoe UI',system-ui,sans-serif;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:14px;padding:22px 28px;flex-wrap:wrap}.top img{width:34px;height:34px;filter:drop-shadow(0 0 10px rgba(var(--s-cyan),.6))}.top b{font:600 13px ui-monospace,monospace;letter-spacing:.3em}
+.prog{flex:1;min-width:80px;height:4px;border-radius:0;clip-path:polygon(0 0,calc(100% - 2px) 0,100% 2px,100% 100%,2px 100%,0 calc(100% - 2px));background:rgba(var(--s-ink),.07);overflow:hidden;margin-inline-start:12px}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--rd));transition:width .5s}
+.stepn{font:600 11px ui-monospace,monospace;letter-spacing:.18em;color:var(--mu)}
+.lang{background:rgb(var(--s-surf-07090e));border:1px solid rgba(var(--s-ink),.14);border-radius:0;color:var(--tx);padding:8px 10px;font:600 13px ui-monospace,monospace;min-height:40px}
+.vbtn{padding:10px 18px;min-height:44px}.vbtn[aria-pressed="true"]{border-color:rgba(var(--s-cyan),.7);box-shadow:0 0 14px rgba(var(--s-cyan),.45)}
+.vcap{width:min(760px,100%);margin:12px auto 16px;padding:0 20px;min-height:1.8em;color:var(--mu);font:14px/1.5 ui-monospace,monospace;letter-spacing:.04em;text-align:start;overflow-wrap:break-word;word-break:break-word}.vcap.on{color:var(--cy)}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:10px 20px 20px}
+.step{width:min(760px,100%);display:none;animation:in .5s cubic-bezier(.2,.8,.2,1)}.step.on{display:block}@keyframes in{from{opacity:0;transform:translateY(18px)}}
+.k{font:600 12px ui-monospace,monospace;letter-spacing:.26em;color:var(--cy);margin-bottom:12px}h1{font:700 clamp(30px,4.2vw,48px)/1.08 Inter,sans-serif;margin:0 0 12px;letter-spacing:-.01em}h1 em{font-style:normal;background:linear-gradient(90deg,var(--cy),var(--rd));-webkit-background-clip:text;background-clip:text;color:transparent}
+p.l{color:rgb(var(--s-mute-c3cad5));margin:0 0 26px;max-width:620px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.grid.g3{grid-template-columns:repeat(3,1fr)}@media(max-width:640px){.grid,.grid.g3{grid-template-columns:1fr}}@media(max-width:480px){.vcap{margin:8px auto 16px;padding:0 14px;font-size:13px;text-align:start}.step[data-s="0"]{display:flex;flex-direction:column;align-items:center}.orb{width:110px;height:110px;margin:16px 0 20px}}
+.opt{position:relative;text-align:start;padding:16px;padding-inline-start:48px;border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));font-family:ui-monospace,monospace;letter-spacing:.06em;border:1px solid var(--ln);background:rgba(var(--s-ink),.025);color:var(--tx);cursor:pointer;transition:.2s}
+.opt:hover{border-color:rgba(var(--s-cyan),.4)}.opt b{display:block;font-weight:600}.opt span{display:block;color:var(--mu);font-size:13.5px;margin-top:2px}
+.opt::before{content:"";position:absolute;inset-inline-start:16px;top:18px;width:18px;height:18px;border-radius:0;clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px));border:1.5px solid rgba(var(--s-ink),.25)}.opt.r::before{border-radius:50%}
+.opt.on{border-color:rgba(var(--s-cyan),.6);background:rgba(var(--s-cyan),.08)}.opt.on::before{background:var(--cy);border-color:var(--cy);box-shadow:0 0 12px rgba(var(--s-cyan),.7)}
+.f{display:grid;gap:7px;margin-bottom:14px}.f label{font:600 11px ui-monospace,monospace;letter-spacing:.16em;color:var(--mu);text-transform:uppercase}
+.f input,.f select{background:rgb(var(--s-surf-07090e));border:1px solid rgba(var(--s-ink),.14);border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));font-family:ui-monospace,monospace;letter-spacing:.06em;color:var(--tx);padding:13px 15px}.f input:focus{outline:none;border-color:var(--cy)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}}
+.sug{display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 12px}.sug[hidden]{display:none}
+.chip{border:1px solid rgba(var(--s-cyan),.45);background:rgba(var(--s-cyan),.08);color:var(--tx);padding:9px 14px;min-height:40px;font:600 13px ui-monospace,monospace;letter-spacing:.04em;cursor:pointer;border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))}
+.hint{color:var(--mu);font-size:13px;margin:-8px 0 14px}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:28px}
+.btn{border-radius:0;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));border:1px solid rgba(var(--s-red),.75);padding:12px 24px;font:700 12px ui-monospace,monospace;letter-spacing:.08em;cursor:pointer;background:linear-gradient(180deg,rgb(var(--s-surf-101722)),rgb(var(--s-surf-0a1018)));color:rgb(var(--s-acc-e8f7fa));box-shadow:0 0 14px rgba(var(--s-red),.35),inset 0 0 10px rgba(var(--s-red),.12);transition:all .18s ease}.btn:disabled{opacity:.4}
+.ghost{background:linear-gradient(180deg,rgb(var(--s-surf-101722)),rgb(var(--s-surf-0a1018)));border:1px solid rgba(var(--s-ink),.14);color:rgb(var(--s-acc-e8f7fa));box-shadow:0 0 8px rgba(var(--s-shade),.5)}.skip{background:none;border:0;color:var(--mu);cursor:pointer;font:inherit}
+.orb{width:140px;height:140px;border-radius:50%;margin:16px 0 26px;background:radial-gradient(circle at 50% 60%,rgba(var(--s-red),.7),rgba(var(--s-acc-780a1e),.4) 55%,transparent 70%);box-shadow:0 0 0 2px rgba(var(--s-cyan),.5),0 0 60px rgba(var(--s-cyan),.3),inset 0 0 40px rgba(var(--s-cyan),.25);display:grid;place-items:center;animation:br 4s ease-in-out infinite}
+.orb img{width:62%}@keyframes br{50%{box-shadow:0 0 0 2px rgba(var(--s-cyan),.8),0 0 90px rgba(var(--s-cyan),.45),inset 0 0 50px rgba(var(--s-cyan),.35)}}
+.lace{display:grid;gap:8px;margin-top:6px}.lace div{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));font-family:ui-monospace,monospace;letter-spacing:.06em}.lace span{color:var(--mu);font-size:13.5px}.lace span b{color:var(--tx);font-weight:600}.lace b.ok{color:var(--gr)}.lace b.no{color:rgb(var(--s-amber))}
+.sum{padding:14px 16px;border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));font-family:ui-monospace,monospace;letter-spacing:.06em;background:rgba(var(--s-ink),.02);color:rgb(var(--s-mute-c3cad5));font-size:14px;margin-bottom:16px}.sum b{color:var(--tx)}
+</style><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body>
+<div class="top" data-i18n-skip><img src="/assets/mergen-signature.svg" alt=""><b>MERGEN OS</b><div class="prog"><i id="pg"></i></div><span class="stepn" id="sn" data-no-tr>1 / 8</span>
+  <select class="lang" id="uiLang" aria-label="Language" data-no-tr><option value="en">English</option><option value="tr">Türkçe</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="pt">Português</option><option value="ru">Русский</option><option value="ar">العربية</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="zh-CN">简体中文</option></select>
+  <button class="btn ghost vbtn" id="voiceB" type="button" aria-pressed="false" data-no-tr><span id="voiceBL">Set up by voice</span></button>
+  <a class="hx-standalone-only" href="/">← HUD</a></div>
+<div class="vcap" id="vCap" role="status" aria-live="polite" data-no-tr data-i18n-skip></div>
+<main data-i18n-skip>
+  <section class="step on" data-s="0">
+    <div class="orb"><img src="/assets/mergen-signature.svg" alt=""></div>
+    <div class="k">WELCOME</div><h1>Let's make Mergen <em>yours</em>.</h1>
+    <p class="l">Five quick questions, about two minutes. Mergen uses your answers to pick its jobs, its tone and how much it may do on its own. Keys and accounts come last — you can skip them for now.</p>
+    <p class="hint">Mergen reads each step aloud and listens to your answer on this PC. Nothing is sent to the cloud. Keys are never taken by voice.</p>
+    <div class="row2"><div class="f"><label for="name">What should Mergen call you?</label><input id="name" placeholder="Your first name" autocomplete="given-name"><div class="sug" id="sugName" hidden data-no-tr></div></div>
+    <div class="f"><label for="chatLang">Chat language</label><select id="chatLang" data-no-tr><option value="en">English</option><option value="tr">Türkçe</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="pt">Português</option><option value="ru">Русский</option><option value="ar">العربية</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="zh-CN">简体中文</option></select></div></div>
+    <div class="row2"><div class="f"><label for="role">What do you do? (optional)</label><input id="role" placeholder="e.g. business owner, creator, developer"></div>
+    <div class="f"><label for="city">Your city (weather, local news)</label><input id="city" placeholder="e.g. Denizli" autocomplete="address-level2"><div class="sug" id="sugCity" hidden data-no-tr></div></div></div>
+    <div class="row2"><div class="f"><label for="tz">Time zone</label><input id="tz" placeholder="e.g. Europe/Istanbul" spellcheck="false"></div><p class="hint" style="margin:30px 0 0">Detected automatically. Change it if it is wrong.</p></div>
+  </section>
+
+  <section class="step" data-s="1">
+    <div class="k">01 · GOALS</div><h1>What should Mergen <em>work on</em>?</h1><p class="l">Pick all that apply. Mergen assigns its specialists to these first.</p>
+    <div class="grid" data-multi="goals">
+      <button class="opt" data-v="content"><b>Content &amp; YouTube</b><span>Shorts, long videos cut into shorts, comments</span></button>
+      <button class="opt" data-v="products"><b>Digital products</b><span>Guides, prompt packs, templates</span></button>
+      <button class="opt" data-v="affiliate"><b>Affiliate income</b><span>Tracked links in every video</span></button>
+      <button class="opt" data-v="inbox"><b>Email &amp; calendar</b><span>Inbox triage, drafts, planning</span></button>
+      <button class="opt" data-v="assistant"><b>PC assistant</b><span>Voice control, files, apps, routines</span></button>
+      <button class="opt" data-v="business"><b>Sales &amp; CRM</b><span>Leads, sponsors, follow-ups</span></button>
+      <button class="opt" data-v="research"><b>Research</b><span>Daily briefings on your topics</span></button>
+    </div>
+  </section>
+
+  <section class="step" data-s="2">
+    <div class="k">02 · CHANNELS</div><h1>Which <em>channels</em> should run?</h1><p class="l">Each one gets its own daily video. You can change this any time.</p>
+    <div class="grid g3" data-multi="channels">
+      <button class="opt on" data-v="ai"><b>Mergen AI</b><span>AI tools &amp; automation</span></button>
+      <button class="opt on" data-v="crypto"><b>Mergen Markets</b><span>Crypto &amp; markets</span></button>
+      <button class="opt on" data-v="mergen"><b>Mergen OS</b><span>Mergen showing itself</span></button>
+    </div>
+    <p class="l" style="margin-top:14px">After every video Mergen checks it for TikTok, Reels and Shorts (safe areas, loudness, first seconds) and prepares three titles. Nothing is published without you.</p>
+    <div class="f" style="margin-top:16px"><label for="niche">Your own topic (optional)</label><input id="niche" placeholder="e.g. Denizli real estate, home workouts"></div>
+  </section>
+
+  <section class="step" data-s="3">
+    <div class="k">03 · AUTONOMY</div><h1>How much may Mergen do <em>on its own</em>?</h1><p class="l">Money, posting and deleting always need your approval. This sets everything else.</p>
+    <div class="grid g3" data-single="autonomy">
+      <button class="opt r" data-v="careful"><b>Careful</b><span>Asks before almost everything. Replies to comments only with approval.</span></button>
+      <button class="opt r on" data-v="balanced"><b>Balanced</b><span>Handles routine work and friendly comments; asks for the rest.</span></button>
+      <button class="opt r" data-v="bold"><b>Bold</b><span>Works fast within limits; you review the log and the approval queue.</span></button>
+    </div>
+  </section>
+
+  <section class="step" data-s="4">
+    <div class="k">04 · RHYTHM</div><h1>When are you <em>around</em>?</h1><p class="l">Outside these hours Mergen keeps working quietly and only interrupts for urgent things.</p>
+    <div class="row2"><div class="f"><label for="hoursStart">Work starts</label><input id="hoursStart" type="time" value="09:00"></div><div class="f"><label for="hoursEnd">Work ends</label><input id="hoursEnd" type="time" value="19:00"></div></div>
+    <div class="grid" data-single="quiet">
+      <button class="opt r on" data-v="on"><b>Quiet nights</b><span>00:00–07:00 only urgent alerts</span></button>
+      <button class="opt r" data-v="off"><b>Always on</b><span>Notify me at any time</span></button>
+    </div>
+    <div class="grid" data-single="style" style="margin-top:12px">
+      <button class="opt r on" data-v="short and direct"><b>Short &amp; direct</b><span>Answers in a few lines</span></button>
+      <button class="opt r" data-v="detailed with reasoning"><b>Detailed</b><span>Explains the why</span></button>
+    </div>
+  </section>
+
+  <section class="step" data-s="5">
+    <div class="k">05 · YOUR TIME'S VALUE</div><h1>What is an hour of <em>your time</em> worth?</h1><p class="l">Mergen uses this for the value meter: how many hours and how much money its work saved you.</p>
+    <div class="row2"><div class="f"><label for="rate">Hourly value</label><input id="rate" type="number" min="0" value="250"></div><div class="f"><label for="currency">Currency</label><select id="currency"><option>TL</option><option>USD</option><option>EUR</option></select></div></div>
+  </section>
+
+  <section class="step" data-s="5f">
+    <div class="k">06 · FILES &amp; HELPER</div><h1>What may Mergen <em>look through</em>?</h1><p class="l">Mergen indexes documents (PDF, Word, Excel, text) in these folders on this PC so you can ask about their contents. Files are only read, never changed. The index stays on this computer; folders that look like passwords, bank or phone backups are skipped.</p>
+    <div class="f"><label for="folders">Folders to index (one per line)</label><textarea id="folders" rows="5" spellcheck="false" style="width:100%;font:inherit;color:inherit;background:transparent;border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));padding:10px;font-family:ui-monospace,monospace;letter-spacing:.06em"></textarea></div>
+    <div class="note" id="fMsg" style="color:var(--mu);font-size:13px"></div>
+    <div class="grid" data-single="companionOn" style="margin-top:12px">
+      <button class="opt r on" data-v="on"><b>Screen helper: on</b><span>Nixy, a small notch at the top of your screen: chat, note, reminder, read the screen.</span></button>
+      <button class="opt r" data-v="off"><b>Screen helper: off</b><span>Use Mergen only from its own window.</span></button>
+    </div>
+  </section>
+
+  <section class="step" data-s="5v">
+    <div class="k">07 · MERGEN'S VOICE</div><h1>Pick Mergen's <em>speaking voice</em>.</h1><p class="l">Tap a voice to hear it. Mergen uses the same voice for spoken replies, “Hey Mergen” and every video. All ten run on this PC and speak eleven languages. You can change it later by running this wizard again or by asking Mergen to change its voice.</p>
+    <div class="grid g3" id="voices" data-no-tr></div>
+    <div class="note" id="vMsg" style="color:var(--mu);font-size:13px;margin-top:10px" data-no-tr></div>
+  </section>
+
+  <section class="step" data-s="6k">
+    <div class="k">08 · AI BRAIN &amp; KEYS</div><h1>Choose your <em>language model</em>.</h1><p class="l">All providers are equal: you pick one and enter your own key. You can change this any time on the <a href="/llm" id="llmLink" style="color:var(--cy,rgb(var(--s-acc-22d7ea)))">Language models</a> page. With a cloud provider, what you write is sent to that provider. Keys are encrypted with Windows DPAPI on this PC and never shown to the AI.</p>
+    <div class="f"><label for="kProv">Language model</label><select id="kProv"><option value="">Decide later (default: Google Gemini)</option><option value="gemini">Google Gemini — free tier (aistudio.google.com)</option><option value="openai_compat">OpenRouter — free and paid models, one key (openrouter.ai)</option><option value="openai">OpenAI (platform.openai.com)</option><option value="anthropic">Anthropic Claude API (console.anthropic.com)</option><option value="ollama">Ollama — local, private, no key</option><option value="local">Local server (LM Studio, llama.cpp) — no key</option></select></div>
+    <div class="row2" id="kProvRow" style="display:none"><div class="f" id="kKeyBox"><label for="kProvKey">API key</label><input id="kProvKey" type="password" autocomplete="off" placeholder="paste your key (optional if already saved)"></div><div class="f"><label for="kProvModel">Model (optional)</label><input id="kProvModel" placeholder="provider default"></div></div>
+    <div class="note" id="kProvNote" style="color:var(--mu);font-size:13px;margin:-4px 0 12px" data-no-tr></div>
+    <div class="f"><label for="kComposio">Composio key — Gmail, Slack, Notion, GitHub + 1000 apps (composio.dev › API keys)</label><input id="kComposio" type="password" autocomplete="off" placeholder="optional"></div>
+    <div class="row2"><div class="f"><label for="kPexels">Pexels key — free stock video (pexels.com/api)</label><input id="kPexels" type="password" autocomplete="off" placeholder="optional"></div>
+    <div class="f"><label for="kTg">Telegram bot token (optional)</label><input id="kTg" type="password" autocomplete="off" placeholder="from @BotFather"></div></div>
+    <div class="note" id="kMsg" style="color:var(--mu);font-size:13px" data-no-tr></div>
+  </section>
+
+  <section class="step" data-s="6">
+    <div class="k">09 · LACE UP</div><h1>Mergen is ready to <em>get going</em>.</h1><p class="l">These keys unlock the rest. Skip them now and add them in Setup whenever you like — Mergen works in practice mode meanwhile.</p>
+    <div class="sum" id="sum" data-no-tr></div>
+    <div class="lace" id="lace" data-no-tr></div>
+  </section>
+</main>
+<div style="width:min(760px,100%);margin:0 auto 28px;padding:0 20px" data-i18n-skip><div class="nav"><button class="skip" id="back">Back</button><div style="display:flex;gap:10px"><button class="btn ghost" id="setupB" style="display:none">Open Setup</button><button class="btn" id="next" data-no-tr>Continue</button></div></div></div>
+<script>
+const $=id=>document.getElementById(id); const steps=[...document.querySelectorAll('.step')]; let i=0; const P={};
+// 12 dil (docs/LANSMAN-TASARIM-PLANI.md §1): sozluk welcome-i18n.js; sozlukte yoksa ana HUD katalogu (MergenI18n), o da yoksa Ingilizce.
+// Dil sirasi: HUD dil tercihi (mergen.hud.prefs.v1 -> lang) > tarayici/Windows dili > sunucunun sistem dili > Ingilizce. Sayfadaki secim HUD tercihine de yazilir.
+const LANGS=['en','tr','es','fr','de','it','pt','ru','ar','ja','ko','zh-CN'], PREF='mergen.hud.prefs.v1';
+const WMAP={}; ((window.MergenWelcomeI18n&&MergenWelcomeI18n.ROWS)||[]).forEach(r=>{ WMAP[r[0]]=r; });
+const EXTRA_W=[
+  ['Please type or say your name, and I will read it back to confirm.', 'Lütfen adınızı yazın ya da söyleyin, sizin için tekrar okuyup teyit edeceğim.', 'Por favor, escribe o di tu nombre, y te lo leeré para confirmar.', 'Veuillez écrire ou dire votre nom, et je le relirai pour confirmer.', 'Bitte tippe oder nenne deinen Namen, und ich lese ihn zur Bestätigung vor.', 'Per favore scrivi o pronuncia il tuo nome, e lo rileggerò per conferma.', 'Por favor, digite ou diga seu nome, e eu o lerei de volta para confirmar.', 'Пожалуйста, введите или назовите ваше имя, и я прочитаю его для подтверждения.', 'يرجى كتابة اسمك أو نطقه، وسأقرؤه لك للتأكيد.', 'お名前を入力するか声でお話しください。確認のために復唱します。', '이름을 입력하거나 말씀해 주세요. 확인을 위해 다시 읽어 드리겠습니다.', '请键入或说出你的名字，我会复读以向你确认。']
+];
+EXTRA_W.forEach(r=>{ WMAP[r[0]]=r; });
+function normLang(l){ l=String(l||''); if(LANGS.includes(l)) return l; const b=l.split('-')[0].toLowerCase(); if(b==='zh') return 'zh-CN'; return LANGS.includes(b)?b:null; }
+function hudLang(){ try{ return normLang((JSON.parse(localStorage.getItem(PREF)||'{}')||{}).lang); }catch(e){ return null; } }
+function browserLang(){ try{ for(const l of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language])){ const n=normLang(l); if(n) return n; } }catch(e){} return null; }
+let UI=hudLang()||browserLang()||'en', CHAT_TOUCHED=false;
+function W(s,...a){ const k=String(s).replace(/\s+/g,' ').trim(); const r=WMAP[k]; let v=r?(r[LANGS.indexOf(UI)]||r[0]):k; if(!r&&UI!=='en'&&window.MergenI18n){ try{ v=MergenI18n.t(k,UI); }catch(e){} } return v.replace(/\{(\d)\}/g,(m,n)=>a[n]!=null?a[n]:''); }
+const TATTR=['title','placeholder','aria-label','alt'];
+function tWalk(root){ const tw=document.createTreeWalker(root,5); let n=root; do{ if(n.nodeType===3){ const p=n.parentNode; if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)||p.closest('[data-no-tr]')) continue; if(n.__w==null) n.__w=n.nodeValue; const k=n.__w.trim(); if(k) n.nodeValue=n.__w.replace(k,W(k)); }
+  else if(n.nodeType===1&&!n.closest('[data-no-tr]')){ for(const a of TATTR){ if(!n.hasAttribute(a)) continue; const kk='__w_'+a; if(n[kk]==null) n[kk]=n.getAttribute(a); n.setAttribute(a,W(n[kk])); } } }while((n=tw.nextNode())); }
+function setLang(l,save){ UI=normLang(l)||'en'; const h=document.documentElement; h.lang=UI; h.dir=UI==='ar'?'rtl':'ltr'; document.title=W('Welcome to Mergen OS'); tWalk(document.body); $('uiLang').value=UI; if(!CHAT_TOUCHED) $('chatLang').value=UI; $('uiLang').setAttribute('aria-label',W('Language'));
+  if(save){ try{ const p=JSON.parse(localStorage.getItem(PREF)||'{}')||{}; p.lang=UI; localStorage.setItem(PREF,JSON.stringify(p)); }catch(e){} try{ if(window.MergenI18n&&window.MergenI18n.setUserLang) MergenI18n.setUserLang(UI); else if(window.MergenI18n) MergenI18n.apply(UI); }catch(e){} }
+  refreshDyn(); }
+// Ana HUD katalogu yuklenince dil secimi sayfanin dilini izler (hud-surface HUD tercihini uygular; burada secilen dil esastir)
+function hookI18n(n){ if(window.MergenI18n&&MergenI18n.apply&&!MergenI18n.__welcome){ const o=MergenI18n.apply; MergenI18n.apply=function(l,d){ return o.call(this,UI,d); }; MergenI18n.__welcome=1; setLang(UI); try{ MergenI18n.apply(UI); }catch(e){} return; } if(n<80) setTimeout(()=>hookI18n(n+1),75); }
+$('uiLang').onchange=()=>{ setLang($('uiLang').value,true); if(VON) vStep(); };
+$('chatLang').onchange=()=>{ CHAT_TOUCHED=true; };
+
+document.querySelectorAll('[data-multi] .opt').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
+document.querySelectorAll('[data-single]').forEach(g=>g.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ g.querySelectorAll('.opt').forEach(x=>x.classList.remove('on')); b.classList.add('on'); }));
+function collect(){ P.name=$('name').value.trim(); P.chatLang=$('chatLang').value; P.uiLang=UI; P.role=$('role').value.trim(); P.city=$('city').value.trim(); P.timeZone=$('tz').value.trim().slice(0,64); P.indexFolders=$('folders').value.split(/\n/).map(s=>s.trim()).filter(Boolean); P.niche=$('niche').value.trim(); P.hoursStart=$('hoursStart').value; P.hoursEnd=$('hoursEnd').value; P.rate=+$('rate').value||0; P.currency=$('currency').value;
+  document.querySelectorAll('[data-multi]').forEach(g=>P[g.dataset.multi]=[...g.querySelectorAll('.opt.on')].map(b=>b.dataset.v));
+  document.querySelectorAll('[data-single]').forEach(g=>{ const o=g.querySelector('.opt.on'); P[g.dataset.single]=o?o.dataset.v:null; }); P.quietNights=P.quiet!=='off'; P.companion=P.companionOn!=='off'; delete P.companionOn; }
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let SETUP=null;
+async function lace(){ if(!SETUP){ try{ SETUP=await (await fetch('/api/setup')).json(); }catch(e){ SETUP={}; } } const s=SETUP;
+  const yt=(s.youtube&&s.youtube.slots||[]).filter(x=>x.connected).length, k=s.keys||{}, ytn=(s.youtube&&s.youtube.slots||[]).length||4;
+  const L=[[W('AI brain'),k.LLM?W('Cloud model + local fallback'):W('Local model'),true],[W('Connected apps (Composio)'),k.COMPOSIO?W('Slack, Notion, GitHub… ready to link'):W('Add a Composio key'),k.COMPOSIO],[W('Google OAuth client'),W('YouTube + Gmail + Calendar'),s.youtube&&s.youtube.client],[W('YouTube channels'),W('{0}/{1} connected',yt,ytn),yt>0&&yt===ytn],[W('YouTube Analytics (optional)'),W('Where viewers leave each video; turn on in Activation Requests, then reconnect the channel'),!!(s.youtube&&s.youtube.analytics)],[W('Standing permissions'),W('Review what Mergen may do without asking (Permissions page)'),false],[W('Affiliate links'),W('Money from every video'),false],[W('Telegram (optional)'),W('Control Mergen from chat'),k.TELEGRAM]];
+  $('lace').innerHTML=L.map(([a,b,ok])=>`<div><span><b>${esc(a)}</b><br>${esc(b)}</span><b class="${ok?'ok':'no'}">${ok?W('DONE'):W('LATER')}</b></div>`).join('');
+  const A={careful:W('Careful'),balanced:W('Balanced'),bold:W('Bold')}; $('sum').innerHTML=`<b>${esc(P.name||W('You'))}</b> · ${esc(W('{0} goals',(P.goals||[]).length))} · ${esc(W('channels: {0}',(P.channels||[]).join(', ')||W('none')))} · ${esc(W('autonomy: {0}',A[P.autonomy]||''))} · ${esc(P.city||W('no city'))} · ${esc(P.hoursStart)}–${esc(P.hoursEnd)}`; }
+function show(n){ i=Math.max(0,Math.min(steps.length-1,n)); steps.forEach((s,k)=>s.classList.toggle('on',k===i)); $('pg').style.width=((i+1)/steps.length*100)+'%'; $('sn').textContent=(i+1)+' / '+steps.length;
+  $('back').style.visibility=i?'visible':'hidden'; $('next').textContent=i===steps.length-1?W('Start Mergen'):W('Continue'); $('setupB').style.display=i===steps.length-1?'':'none'; if(i===steps.length-1){ collect(); lace(); } if(VON) vStep(); }
+
+// Dil modeli secimi (kullanici paketi 2026-10-16, madde 2): saglayicilar esit; anahtari kullanici kendisi girer; secim kalici politika (/api/llm/configure).
+const PROV={ gemini:{key:'GEMINI_API_KEY',model:'gemini-2.5-flash'}, openai_compat:{key:'OPENAI_COMPAT_API_KEY',base:['OPENAI_COMPAT_BASE_URL','https://openrouter.ai/api/v1'],model:'openrouter/free'}, openai:{key:'OPENAI_API_KEY',model:'provider default'}, anthropic:{key:'ANTHROPIC_API_KEY',model:'provider default'}, ollama:{model:'qwen3.5:4b',note:'Install Ollama (ollama.com) and pull a model first.'}, local:{model:'qwen3.5-4b',note:'Start your local server first (default address 127.0.0.1:8081).'} };
+let CUR=null;
+function provUI(){ const v=$('kProv').value, p=PROV[v]; $('kProvRow').style.display=p?'':'none'; $('kKeyBox').style.display=p&&p.key?'':'none'; $('kProvModel').placeholder=p?W(p.model):'';
+  $('kProvNote').textContent=!p?W('Nothing changes now. Without a choice Mergen uses Google Gemini once its key is saved.'):(p.note?W(p.note):'')+(CUR&&CUR.provider===v?' '+W('Current choice.'):''); }
+$('kProv').onchange=provUI;
+const provName=()=>$('kProv').selectedOptions[0].text.split(' —')[0];
+async function postC(url,body,confirm){ const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-mergen-confirm':confirm},body:JSON.stringify(body)}); return r.ok?r.json().catch(()=>({})):Promise.reject(new Error(String(r.status))); }
+async function saveKeys(){ const put=(name,value)=>value?postC('/api/setup/key',{name,value},'SAVE_SECRET').then(()=>true,()=>false):Promise.resolve(true);
+  const pv=$('kProv').value, p=PROV[pv], key=$('kProvKey').value.trim(), model=$('kProvModel').value.trim(); let ok=true, n=0;
+  const extra=[['kComposio','COMPOSIO_API_KEY'],['kPexels','PEXELS_API_KEY'],['kTg','TELEGRAM_BOT_TOKEN']].filter(([id])=>$(id).value.trim());
+  if((p&&p.key&&key)||extra.length){ if(!(await MergenDialog.confirm(W('API keys/tokens will be saved to the encrypted vault on this PC. Continue?')))) return false;
+    if(p&&p.key&&key){ ok&=await put(p.key,key); n++; if(p.base) ok&=await put(p.base[0],p.base[1]); }
+    for(const [id,name] of extra){ ok&=await put(name,$(id).value.trim()); n++; } }
+  if(p&&(!CUR||CUR.provider!==pv||(model&&CUR.model!==model))){
+    if(!(await MergenDialog.confirm(W('Mergen will use {0} as its language model. With a cloud provider, what you write is sent to that provider. Continue?',provName())))) return false;
+    const sel={default:{provider:pv,model:model||(pv==='openai_compat'?'openrouter/free':null)},highReasoning:CUR&&CUR.highReasoning||null,sensitive:CUR&&CUR.sensitive||null,fallback:CUR&&CUR.fallback||[]};
+    try{ await postC('/api/llm/configure',sel,'SELECT_MODEL'); }catch(e){ try{ await postC('/api/llm/configure',{...sel,fallback:[]},'SELECT_MODEL'); }catch(e2){ ok=false; } }
+    if(ok) CUR={...sel.default,highReasoning:sel.highReasoning,sensitive:sel.sensitive,fallback:sel.fallback}; }
+  ['kProvKey','kComposio','kPexels','kTg'].forEach(i=>$(i).value='');
+  $('kMsg').textContent=ok?((n?W('{0} key(s) saved securely.',n)+' ':'')+(p?W('Language model: {0}. Change it later on the Language models page.',provName()):'')):W('Something could not be saved. You can finish this on the Language models page.'); return ok; }
+(async()=>{ try{ const j=await (await fetch('/api/llm/status')).json(); const sel=j.policy&&j.policy.selection; if(sel&&sel.default){ CUR={...sel.default,highReasoning:sel.highReasoning,sensitive:sel.sensitive,fallback:sel.fallback||[]}; if(PROV[CUR.provider]){ $('kProv').value=CUR.provider; if(CUR.model) $('kProvModel').value=CUR.model; } } }catch(e){} provUI(); })();
+$('llmLink').onclick=e=>{ if(window.top!==window){ e.preventDefault(); parent.postMessage({mergen:'open',url:'/llm',title:W('Language models')},location.origin); } };
+// Mergen'in sesi (kullanici karari 2026-10-17): paketteki on yerel ses; karta dokununca dinletilir (yalniz bu bilgisayarda), Devam'da kaydedilir.
+let VOICE=null, VPICK=null, VAUDIO=null, VLIST=null, VDEF=null;
+const VSAMPLE={tr:'Merhaba, ben Mergen. Sesim böyle duyulacak.',en:'Hi, I am Mergen. This is how I will sound.',de:'Hallo, ich bin Mergen. So klinge ich.',es:'Hola, soy Mergen. Así sonaré.',fr:'Bonjour, je suis Mergen. Voici ma voix.',it:'Ciao, sono Mergen. Questa è la mia voce.',pt:'Olá, eu sou o Mergen. Esta é a minha voz.',ru:'Привет, я Mergen. Так будет звучать мой голос.',ar:'مرحبًا، أنا Mergen. هكذا سيبدو صوتي.',ja:'こんにちは、Mergen です。この声で話します。',ko:'안녕하세요, Mergen입니다. 제 목소리는 이렇게 들려요.'};
+function vLang(){ const l=String(($('chatLang')&&$('chatLang').value)||'en').slice(0,2).toLowerCase(); return VSAMPLE[l]?l:'en'; }
+async function playVoice(v){ $('vMsg').textContent='…'; try{ const r=await fetch('/api/voice-tr/speak',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:VSAMPLE[vLang()],lang:vLang(),voice:v})}); if(!r.ok) throw 0;
+  const url=URL.createObjectURL(await r.blob()); if(VAUDIO){ try{ VAUDIO.pause(); }catch(e){} } VAUDIO=new Audio(url); VAUDIO.onended=()=>URL.revokeObjectURL(url); await VAUDIO.play(); $('vMsg').textContent=''; }
+  catch(e){ $('vMsg').textContent=W('Preview is available only on this PC while Mergen is running. You can still pick a voice.'); } }
+function renderVoices(){ const list=VLIST||[]; if(!list.length){ $('voices').innerHTML=''; $('vMsg').textContent=VLIST?W('The voice package is not installed yet; Mergen keeps its default voice.'):''; return; }
+  $('voices').innerHTML=list.map(v=>'<button class="opt r'+(v.id===VPICK?' on':'')+'" data-voice="'+esc(v.id)+'"'+(v.installed?'':' disabled')+'><b>'+esc(W(v.id[0]==='F'?'Female voice {0}':'Male voice {0}',v.n))+(v.id===VDEF?' · '+esc(W('default')):'')+'</b><span>'+esc(v.installed?W('Tap to listen'):W('Not installed'))+'</span></button>').join('');
+  $('voices').querySelectorAll('[data-voice]').forEach(b=>b.onclick=()=>{ VPICK=b.dataset.voice; $('voices').querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b)); playVoice(VPICK); }); }
+async function loadVoices(){ let s=null; try{ s=await (await fetch('/api/voice/style')).json(); }catch(e){} VLIST=(s&&s.voices)||[]; VOICE=s&&s.voice||'M5'; VDEF=s&&s.default; if(!VPICK) VPICK=VOICE; renderVoices(); }
+async function saveVoice(){ if(!VPICK||VPICK===VOICE) return true; try{ const r=await fetch('/api/voice/style',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({voice:VPICK})}); if(!r.ok) throw 0; VOICE=VPICK; return true; }
+  catch(e){ $('vMsg').textContent=W('The voice could not be saved here (only on this PC). You can change it later.'); return true; } }
+loadVoices();
+
+// Otomatik algilama (yalniz oneri): ad Windows hesabindan, saat dilimi Intl'den, dil yukarida. Ad/sehir yalniz kullanici "kullan" derse alana yazilir.
+let DET={};
+function cityFromTz(tz){ const m=String(tz||'').match(/^(?:Europe|Asia|America|Africa|Australia|Pacific|Atlantic|Indian)\/(?:[A-Za-z_]+\/)?([A-Za-z_]+)$/); return m?m[1].replace(/_/g,' '):null; }
+function chip(box,field,val){ const b=$(box); b.innerHTML=''; if(!val||$(field).value.trim()){ b.hidden=true; return; } b.hidden=false; const x=document.createElement('button'); x.type='button'; x.className='chip'; x.textContent=W('Use “{0}”',val); x.onclick=()=>{ $(field).value=val; sugRender(); $(field).focus(); }; b.appendChild(x); }
+function sugRender(){ chip('sugName','name',DET.name); chip('sugCity','city',cityFromTz($('tz').value)); }
+$('name').addEventListener('input',sugRender); $('city').addEventListener('input',sugRender); $('tz').addEventListener('input',sugRender);
+async function detect(){ if(!$('tz').value){ try{ $('tz').value=Intl.DateTimeFormat().resolvedOptions().timeZone||''; }catch(e){} }
+  try{ const r=await fetch('/api/onboarding/detect'); if(r.ok) DET=await r.json()||{}; }catch(e){}
+  if(!$('tz').value&&DET.timeZone) $('tz').value=DET.timeZone;
+  if(!hudLang()&&!browserLang()&&DET.locale){ const l=normLang(DET.locale); if(l&&l!==UI) setLang(l); }
+  sugRender(); }
+function refreshDyn(){ show0(); provUI(); renderVoices(); sugRender(); $('voiceBL').textContent=W(VON?'Stop voice':'Set up by voice'); if(i===steps.length-1) lace(); }
+function show0(){ $('next').textContent=i===steps.length-1?W('Start Mergen'):W('Continue'); }
+
+// Sesle kurulum (istege bagli): her adimi yerel ses okur (/api/voice-tr/speak), yanit yerel tanimayla alinir (/api/onboarding/listen; bulut yok),
+// modelsiz ayristirici anlar (/api/onboarding/understand). Her yanit geri okunur ("anladigim su, dogru mu?"). Anahtar adiminda mikrofon ACILMAZ.
+// Ses ya da mikrofon yoksa sessizce tiklamali akisa donulur. Tarayicinin konusma tanimasi kullanilmaz (sesi buluta gonderir).
+const SPEAK_LANGS=['en','tr','es','fr','de','it','pt','ru','ar','ja','ko'];
+let VON=false, VRUN=0, MIC=null, VAC=null, VINTRO=false;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function capt(t,on){ const c=$('vCap'); c.textContent=t||''; c.classList.toggle('on',!!on); }
+async function say(text){ if(!VON||!text) return; capt(text); let spoke=false;
+  if(SPEAK_LANGS.includes(UI)){ try{ const r=await fetch('/api/voice-tr/speak',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:String(text).slice(0,1400),lang:UI,voice:VPICK||undefined})}); if(!r.ok) throw 0;
+    const url=URL.createObjectURL(await r.blob()); await new Promise(ok=>{ if(VAUDIO){ try{ VAUDIO.pause(); }catch(e){} } const a=new Audio(url); VAUDIO=a; let d=false; const end=()=>{ if(d) return; d=true; URL.revokeObjectURL(url); ok(); }; a.onended=end; a.onerror=end; a.onpause=end; a.play().then(()=>{ spoke=true; },end); }); }catch(e){} }
+  if(!spoke&&VON) await wait(Math.min(8000,1200+String(text).length*45)); }   // ses yoksa yaziyi okumaya zaman
+async function hear(run){ if(!MIC) MIC=await navigator.mediaDevices.getUserMedia({audio:true});
+  const mime=['audio/webm','audio/ogg'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m)); if(!mime) throw new Error('rec');
+  const rec=new MediaRecorder(MIC,{mimeType:mime}), parts=[]; rec.ondataavailable=e=>{ if(e.data&&e.data.size) parts.push(e.data); };
+  if(!VAC) VAC=new (window.AudioContext||window.webkitAudioContext)(); const src=VAC.createMediaStreamSource(MIC), an=VAC.createAnalyser(); an.fftSize=1024; src.connect(an); const buf=new Uint8Array(an.fftSize);
+  capt(W('Listening…'),true); rec.start(200); const t0=Date.now(); let first=0, last=0;
+  await new Promise(done=>{ const tick=()=>{ if(run!==VRUN||!VON) return done(); an.getByteTimeDomainData(buf); let s=0; for(const x of buf){ const d=(x-128)/128; s+=d*d; } const now=Date.now();
+    if(Math.sqrt(s/buf.length)>0.035){ if(!first) first=now; last=now; }
+    if((first&&now-last>1300&&now-first>400)||(!first&&now-t0>8000)||now-t0>15000) return done(); setTimeout(tick,80); }; tick(); });
+  await new Promise(ok=>{ rec.onstop=ok; try{ rec.stop(); }catch(e){ ok(); } }); try{ src.disconnect(); }catch(e){} capt('');
+  if(run!==VRUN||!VON||!first||!parts.length) return '';
+  const r=await fetch('/api/onboarding/listen?lang='+encodeURIComponent(UI),{method:'POST',headers:{'Content-Type':mime},body:new Blob(parts,{type:mime})});
+  if(!r.ok) throw new Error('stt'); const j=await r.json(); return String(j.text||'').trim(); }
+async function grok(text,expect,options){ try{ const r=await fetch('/api/onboarding/understand',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,lang:UI,expect,options:options||[]})}); if(r.ok) return await r.json(); }catch(e){} return {control:null,value:null}; }
+// Bir soru: sor -> dinle -> anla -> geri oku ve onay al. Donus: ok | wait | skip | next | back | stop | abort
+async function ask(q,run){ let miss=0; const live=()=>run===VRUN&&VON;
+  while(miss<3){ await say(typeof q.prompt==='function'?q.prompt():q.prompt); if(!live()) return 'abort';
+    const text=await hear(run); if(!live()) return 'abort';
+    if(!text){ if(q.expect==='name'&&$('name').value.trim()){ return 'ok'; } miss++; await say(W('Sorry, I did not catch that.')); continue; }
+    capt(W('Heard: {0}',text)); const r=await grok(text,q.expect,q.options); if(!live()) return 'abort';
+    if(r.control==='repeat') continue; if(r.control) return r.control;
+    if(r.value==null){ miss++; await say(W('Sorry, I did not catch that.')); continue; }
+    if(q.expect==='yesno'){ const res=await q.apply(r.value); if(q.say) await say(W('Okay: {0}.',q.say(r.value))); return res==='wait'?'wait':'ok'; }
+    let agreed=null;
+    for(let k=0;k<3&&agreed===null;k++){ await say(W('I understood: {0}. Is that right?',q.say(r.value))); if(!live()) return 'abort';
+      const t2=await hear(run); if(!live()) return 'abort'; if(!t2) continue; capt(W('Heard: {0}',t2));
+      const c=await grok(t2,'yesno'); if(c.control==='repeat') continue; if(c.control==='next') agreed=true; else if(c.control) return c.control; else if(c.value!=null) agreed=c.value; }
+    if(agreed===true){ q.apply(r.value); return 'ok'; }
+    miss++; }
+  await say(W("Let's do this one by hand.")); return 'skip'; }
+function optsOf(sel){ return [...document.querySelectorAll(sel+' .opt')].map(b=>{ const bb=b.querySelector('b'), tn=bb&&bb.firstChild; return { value:b.dataset.v, labels:[bb?bb.textContent.trim():'', String(tn&&tn.__w||'').trim()].filter(Boolean) }; }); }
+const labelOf=(sel,v)=>{ const o=optsOf(sel).find(o=>o.value===v); return o?o.labels[0]:v; };
+const setSingle=(name,v)=>document.querySelectorAll(`[data-single="${name}"] .opt`).forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+const setMulti=(name,vals)=>document.querySelectorAll(`[data-multi="${name}"] .opt`).forEach(b=>b.classList.toggle('on',vals.includes(b.dataset.v)));
+const listSay=(sel,vals)=>vals.length?vals.map(v=>labelOf(sel,v)).join(', '):W('nothing');
+function multiQ(name,how){ const sel=`[data-multi="${name}"]`, o=optsOf(sel); return { expect:'multi', options:o, prompt:W('Options: {0}.',o.map(x=>x.labels[0]).join(', '))+' '+W(how), say:v=>listSay(sel,v), apply:v=>setMulti(name,v) }; }
+function singleQ(name){ const sel=`[data-single="${name}"]`, o=optsOf(sel); return { expect:'choice', options:o, prompt:W('Options: {0}.',o.map(x=>x.labels[0]).join(', '))+' '+W('Say one of them.'), say:v=>labelOf(sel,v), apply:v=>setSingle(name,v) }; }
+const QS={
+  '0':()=>{ const city=cityFromTz($('tz').value); let nameDeclined=false; return [
+    { when:()=>DET.name&&!$('name').value.trim(), expect:'yesno', prompt:W('Shall I call you {0}?',DET.name), apply:async v=>{ if(v){ $('name').value=DET.name; sugRender(); } else { $('name').focus(); nameDeclined=true; await say(W('Please type or say your name, and I will read it back to confirm.')); } } },
+    { when:()=>!$('name').value.trim(), expect:'name', prompt:()=>{ if(nameDeclined){ nameDeclined=false; return ''; } return W('What should I call you?'); }, say:v=>v, apply:v=>{ $('name').value=v; sugRender(); } },
+    { when:()=>city&&!$('city').value.trim(), expect:'yesno', prompt:W('Shall I use {0} as your city?',city), apply:v=>{ if(v){ $('city').value=city; sugRender(); } } },
+    { when:()=>!$('city').value.trim(), expect:'text', prompt:W('Which city do you live in? You can say skip.'), say:v=>v, apply:v=>{ $('city').value=v; sugRender(); } } ]; },
+  '1':()=>[multiQ('goals','Say the ones you want, or say all.')],
+  '2':()=>[multiQ('channels','Say the ones you want, or say all.')],
+  '3':()=>[singleQ('autonomy')],
+  '4':()=>[{ expect:'time', prompt:W('When does your work start?'), say:v=>v, apply:v=>{ $('hoursStart').value=v; } }, { expect:'time', prompt:W('When does your work end?'), say:v=>v, apply:v=>{ $('hoursEnd').value=v; } },
+    { expect:'yesno', prompt:W('Should Mergen keep nights quiet?'), say:v=>labelOf('[data-single="quiet"]',v?'on':'off'), apply:v=>setSingle('quiet',v?'on':'off') }],
+  '5':()=>[{ expect:'number', prompt:W('How much is one hour of your time worth? Say a number.'), say:v=>v+' '+$('currency').value, apply:v=>{ $('rate').value=v; } }],
+  '5f':()=>[{ expect:'yesno', prompt:W('Should the screen helper be on?'), say:v=>labelOf('[data-single="companionOn"]',v?'on':'off'), apply:v=>setSingle('companionOn',v?'on':'off') }],
+  '5v':()=>[{ expect:'yesno', prompt:W('Keep this voice and continue?'), apply:v=>{ if(!v){ say(W('Tap a voice to hear it, then press Continue.')); return 'wait'; } } }],
+  '6':()=>[{ expect:'yesno', prompt:W('Shall I start Mergen now?'), apply:v=>v?undefined:'wait' }],
+};
+async function vStep(){ const run=++VRUN; if(!VON) return; const live=()=>run===VRUN&&VON;
+  try{ const st=steps[i], s=st.dataset.s, h=st.querySelector('h1'), p=st.querySelector('p.l');
+    let intro=(!VINTRO?W("Hello, I am Mergen. Let's set things up together. You can say back, repeat or skip at any time.")+' ':'')+(h?h.textContent.trim()+' ':'')+(p&&s!=='6'?p.textContent.trim():''); VINTRO=true;
+    if(s==='6') intro+=' '+$('sum').textContent;
+    await say(intro); if(!live()) return;
+    if(s==='6k'){ await say(W('Keys are never taken by voice. If you have a key, paste it into its field, then press Continue. You can also skip this.')); return; }   // anahtar adimi: mikrofon acilmaz
+    for(const q of (QS[s]?QS[s]():[])){ if(q.when&&!q.when()) continue; const r=await ask(q,run); if(r==='abort'||r==='wait'||!live()) return;
+      if(r==='back'){ if(i>0) show(i-1); else vStep(); return; } if(r==='stop'){ voiceOff(); return; } if(r==='next') break; }
+    if(!live()) return; await $('next').onclick();
+  }catch(e){ if(live()) voiceFail(); } }
+function voiceOff(msg){ VON=false; VRUN++; try{ if(VAUDIO) VAUDIO.pause(); }catch(e){} if(MIC){ try{ MIC.getTracks().forEach(t=>t.stop()); }catch(e){} MIC=null; } $('voiceB').setAttribute('aria-pressed','false'); $('voiceBL').textContent=W('Set up by voice'); capt(msg||W('Voice setup is off.')); }
+function voiceFail(){ voiceOff(W('Voice is not available here. You can continue by clicking.')); }
+async function voiceOn(){ try{ if(!navigator.mediaDevices||!window.MediaRecorder) throw 0; MIC=await navigator.mediaDevices.getUserMedia({audio:true}); VAC=VAC||new (window.AudioContext||window.webkitAudioContext)(); try{ await VAC.resume(); }catch(e){} }catch(e){ voiceFail(); return; }
+  VON=true; $('voiceB').setAttribute('aria-pressed','true'); $('voiceBL').textContent=W('Stop voice'); if(!SPEAK_LANGS.includes(UI)) capt(W('Spoken prompts are not available in this language; read the text on screen and answer by voice.')); vStep(); }
+$('voiceB').onclick=()=>{ if(VON) voiceOff(); else voiceOn(); };
+
+$('back').onclick=()=>show(i-1);
+$('next').onclick=async()=>{ collect(); if(steps[i].dataset.s==='6k' && !(await saveKeys())) return; if(steps[i].dataset.s==='5v' && !(await saveVoice())) return; await fetch('/api/onboarding',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...P,finish:i===steps.length-1})}).catch(()=>{});
+  if(i<steps.length-1) return show(i+1);
+  if(VON) voiceOff('');
+  let seen=true; try{ seen=localStorage.getItem('mergen.tour.seen.v1')==='1'; }catch(e){}   // tanitim turu (tour.html) ilk kurulumda bir kez
+  if(!seen){ if(window.top!==window) parent.postMessage({mergen:'open',url:'/tour',title:W('Mergen tour')},location.origin); else location.href='/tour'; return; }
+  if(window.top!==window) parent.postMessage({mergen:'close'},location.origin); else location.href='/'; };
+$('setupB').onclick=async()=>{ collect(); if(VON) voiceOff(''); await fetch('/api/onboarding',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...P,finish:true})}); if(window.top!==window) parent.postMessage({mergen:'open',url:'/setup',title:W('Setup Center')},location.origin); else location.href='/setup'; };
+setLang(UI); hookI18n(0);
+(async()=>{ try{ const o=await (await fetch('/api/onboarding')).json(); const p=o.profile||{}; if(p.name) $('name').value=p.name; if(p.chatLang&&normLang(p.chatLang)){ $('chatLang').value=normLang(p.chatLang); CHAT_TOUCHED=true; } if(p.role) $('role').value=p.role; if(p.city) $('city').value=p.city; if(p.timeZone) $('tz').value=p.timeZone; try{ const fx=await (await fetch('/api/files-index')).json(); $('folders').value=(fx.folders||[]).join('\n'); }catch(e){} if(p.niche) $('niche').value=p.niche; if(p.rate) $('rate').value=p.rate; if(p.currency) $('currency').value=p.currency; if(p.hoursStart) $('hoursStart').value=p.hoursStart; if(p.hoursEnd) $('hoursEnd').value=p.hoursEnd;
+  for(const k of ['goals','channels']) if(p[k]) document.querySelectorAll(`[data-multi="${k}"] .opt`).forEach(b=>b.classList.toggle('on',p[k].includes(b.dataset.v)));
+  for(const k of ['autonomy','style']) if(p[k]) document.querySelectorAll(`[data-single="${k}"] .opt`).forEach(b=>b.classList.toggle('on',b.dataset.v===p[k])); }catch(e){} show(0); detect(); })();
+</script><script>(function(){ if(window.top===window) return; document.documentElement.classList.add('embed'); })();</script></body></html>

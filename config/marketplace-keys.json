@@ -1,0 +1,5 @@
+{
+  "format": "mergen-marketplace-keys/1",
+  "note": "Guvenilen katalog ACIK anahtarlari. Gizli anahtar asla buraya ya da depoya yazilmaz. Kayit eklemek icin: node scripts/catalog-keygen.js (birincil) ve --backup (yedek). Liste bossa Mergen katalogdan hicbir sey kurmaz.",
+  "keys": []
+}

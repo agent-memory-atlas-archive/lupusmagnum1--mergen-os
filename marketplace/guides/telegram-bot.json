@@ -1,0 +1,26 @@
+{
+  "id": "telegram-bot",
+  "area": "phone",
+  "connection": "telegram",
+  "minutes": 5,
+  "title": { "tr": "Telegram botunu kur", "en": "Set up the Telegram bot" },
+  "summary": { "tr": "Onayları telefondan vermek için kendi Telegram botunuzu açıp Mergen'e bağlarız.", "en": "We create your own Telegram bot and link it to Mergen so you can approve from your phone." },
+  "steps": [
+    { "say": { "tr": "Telegram botunu birlikte kuracağız; yaklaşık beş dakika sürer. Botu uzun süredir kullandığınız, gerçek telefon numaralı hesabınızla açın. Hazırsanız tamam deyin.",
+               "en": "We will set up the Telegram bot together; it takes about five minutes. Use the Telegram account you have had for a long time, with a real phone number. Say okay when you are ready." } },
+    { "say": { "tr": "Telegram'da BotFather sohbetini açıyorum. Telefonda açmak isterseniz kurulum sayfasındaki karekodu okutun. Açılınca tamam deyin.",
+               "en": "I am opening the BotFather chat in Telegram. To use your phone instead, scan the QR code on the setup page. Say okay when it is open." },
+      "open": "https://t.me/BotFather", "focus": "telegram" },
+    { "say": { "tr": "BotFather'a eğik çizgi newbot yazın. Bota bir ad verin, sonra sonu bot ile biten bir kullanıcı adı verin. Bu adımları siz yapıyorsunuz; bitince tamam deyin.",
+               "en": "Send slash newbot to BotFather. Give the bot a name, then a username that ends in bot. You do these steps yourself; say okay when done." },
+      "userOnly": true },
+    { "say": { "tr": "BotFather size uzun bir belirteç verdi. Onu kopyalayıp kurulum sayfasındaki Telegram kutusuna yapıştırın ve Kaydet'e basın. Belirteci bana söylemeyin, sohbete de yazmayın.",
+               "en": "BotFather gave you a long token. Copy it, paste it into the Telegram box on the setup page and press Save. Do not read the token to me or type it in chat." },
+      "userOnly": true, "focus": "telegram", "done": { "connection": "telegram", "status": ["partial", "connected"] } },
+    { "say": { "tr": "Kurulum sayfasında altı haneli bir eşleştirme kodu çıktı. Botunuzun sohbetini açın, önce eğik çizgi start, sonra bu kodu gönderin. Kutu reddetti diyorsa belirteç yanlıştır; BotFather'da mybots, botunuz, API Token yolundan yenisini alın.",
+               "en": "A six-digit pairing code appeared on the setup page. Open your bot's chat, send slash start, then send that code. If the box says rejected, the token is wrong; get a new one in BotFather under mybots, your bot, API Token." },
+      "userOnly": true, "focus": "telegram", "done": { "connection": "telegram", "status": ["connected"] } },
+    { "say": { "tr": "Telegram bağlandı. Artık onay isteklerini telefonunuzdan verebilirsiniz. Rehber bitti.",
+               "en": "Telegram is connected. You can now approve requests from your phone. The guide is finished." } }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "failure-rehearsal",
+  "version": "1.0.0",
+  "description": "Ag kopmasi, LLM hatasi, disk dolu gibi senaryolari sahte bagimliliklarla prova eder; gercek etki yaratmaz.",
+  "risk": "internal",
+  "defaultMode": "active",
+  "requiresApproval": false,
+  "externalEffects": false,
+  "allowedTools": [],
+  "blockedTools": [
+    "youtube_publish",
+    "trade_market",
+    "run_powershell"
+  ],
+  "inputs": [
+    "id"
+  ],
+  "outputs": [
+    "senaryo sonuclari"
+  ],
+  "evidence": [
+    "failure_rehearsals"
+  ],
+  "rollback": "Salt-okunur; geri alinacak etki yok.",
+  "testModeBehavior": "mock"
+}

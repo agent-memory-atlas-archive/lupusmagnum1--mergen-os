@@ -1,0 +1,54 @@
+{
+  "id": "lemo-whiteboard",
+  "name": {
+    "tr": "Beyaz tahta",
+    "en": "Whiteboard Explainer"
+  },
+  "family": "cinematic",
+  "category": "Hand-drawn & Painting",
+  "fitsTypes": [
+    "code_anim",
+    "diagram"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": {
+    "bg": "#23262C",
+    "fg": "#D97757",
+    "accent": [
+      "#2A5CB3",
+      "#2E8B57",
+      "#C8363A",
+      "#1F2A44"
+    ]
+  },
+  "motion": "Hand speed: every stroke follows a slow-fast-slow curve (u − sin(2πu)/2π × 0.8). Strokes are scheduled into a time window and the engine solves the speed, so writing always finishes on time. Pen hops between strokes lift in proportion to distance (shadow slides and blurs); long gaps send the pen off-frame to park and back shortly before its next stroke. Magnet: drop with a shrinking shadow; slide with a small lift; lift-off and sink possible.",
+  "camera": "A 2D camera over a large board (e.g. 8000 × 4500): position, zoom interpolated in 1/z so pushes feel like dollies, a little roll. A vocabulary, not a route. Opening and ending come from the topic.",
+  "typography": "Handwriting only: a single-line hand (e.g. EMS Tech, OFL) for all board text; titles large (~120–200 px cap height), labels 30–70 px. Title and end card are written on the board in the same hand.",
+  "do": [
+    "One physical whiteboard. Everything the viewer learns is drawn in dry-erase marker in front of them, in real handwriting order.",
+    "The board is a map: each idea lives in its own region; the camera travels between regions, often led by the pen. Distance on the board = distance in the argument.",
+    "No hands. Markers float with a real cast shadow that grows when they lift, park outside the frame between phrases and fly back in. Magnets and the eraser move on their own."
+  ],
+  "avoid": [
+    "Not Blueprint (no blue sheet, no drafting conventions), not Crayon Picture Book (no wax texture, no children's story), not a kinetic-type explainer (text is handwritten stroke by stroke, never…",
+    "One pen, too many jobs drifts later and later → give each drawing a deadline window and let overlapping jobs go to another pen.",
+    "Minimum stroke duration × many dashes makes a dashed line take seconds → dashes need their own floor.",
+    "A pooled-ink dot bigger than the stroke start leaves halos on every letter → keep it inside."
+  ],
+  "uses": [
+    "Explainers",
+    "Online courses",
+    "Science"
+  ],
+  "promptBlock": "An explainer drawn live on one glossy dry-erase board: single-line handwriting that is actually written stroke by stroke, floating markers with no hand, magnets that can move, an eraser that can rewind, and a camera that travels across the board instead of cutting. Look: One physical whiteboard. Everything the viewer learns is drawn in dry-erase marker in front of them, in real handwriting order. The board is a map: each idea lives in its own region; the camera travels between regions, often led by the pen. Distance on the board = distance in the argument. No hands. Markers float with a real cast shadow that grows when they lift, park outside the frame between phrases and fly back in. Magnets and the eraser move on their own. Colour: Three marker colours at most, each with a meaning held for the whole film: one dark ink for things and structure, one for signals / measurement / process, one accent for the thing that matters (one accent per region). Monochrome variant: everything in the dark ink, one element in the accent (the \"only colour\"). Motion: Hand speed: every stroke follows a slow-fast-slow curve (u − sin(2πu)/2π × 0.8).",
+  "source": {
+    "repo": "lemomo-ai/lemo-opuscar",
+    "path": "styles/whiteboard/STYLE.md",
+    "commit": "143f387ad774525dc9abc0ff05fb5f4bfbaa5f02",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 LemoLab"
+  }
+}

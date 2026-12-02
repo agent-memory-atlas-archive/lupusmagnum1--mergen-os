@@ -1,0 +1,11 @@
+{
+  "allowedModules": [
+    "services/core/proof-pack"
+  ],
+  "network": false,
+  "fsWrite": "data/proofs",
+  "cloudLLM": false,
+  "budgetUSD": 0,
+  "maxRunMs": 10000,
+  "scopes": []
+}

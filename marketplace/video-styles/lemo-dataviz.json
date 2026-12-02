@@ -1,0 +1,45 @@
+{
+  "id": "lemo-dataviz",
+  "name": {
+    "tr": "Veri görselleştirme",
+    "en": "Data Storytelling"
+  },
+  "family": "cinematic",
+  "category": "Information & Keynote",
+  "fitsTypes": [
+    "code_anim",
+    "chart"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": null,
+  "motion": "The rhythm of the data is the rhythm of the film. Pencil acting: lift before each tap, land with the shadow meeting the tip, a tiny rebound; hurry as data densifies, tremble like a seismograph needle at a peak. Rescale reads as ratchet clicks (stepped, each step eased); a calm rescale is smooth.",
+  "camera": "A 2D camera {x, y, zoom, roll} over one sheet of paper. A film is one take; a hard cut is rare and meaningful. The moves below are a vocabulary, not a route. Opening and ending come from the topic.",
+  "typography": "Hold ≥ max(1.8 s, speech + 0.6 s). The title is the chart's own headline (Newsreader), set in world space above the plot; it fades when the camera is close and returns with the full view.",
+  "do": [
+    "The chart is the film.",
+    "Every mark is a real number and every movement is a meaningful chart operation (a mark lands, an axis grows, the scale changes, a series morphs, a note is pinned).",
+    "You change the framing, never the numbers."
+  ],
+  "avoid": [
+    "Not a dashboard (one idea at a time), not a keynote with charts (no slides), never decoration.",
+    "Notes collide with later data → data-space pins, a memory zone.",
+    "A frame break rescaled too fast is invisible → hold the pierced state ≥ half a beat.",
+    "Right-aligned notes are still written left to right → the pencil hops to the first letter."
+  ],
+  "uses": [
+    "Data journalism",
+    "Reports",
+    "Climate & science"
+  ],
+  "promptBlock": "A chart that tells a story: real data, drawn mark by mark on cream paper by a red–blue pencil, with handwritten notes pinned to the numbers. The chart itself is the camera, the rhythm and the plot. Look: The chart is the film. Every mark is a real number and every movement is a meaningful chart operation (a mark lands, an axis grows, the scale changes, a series morphs, a note is pinned). You change the framing, never the numbers. Colour: Colour encodes one thing: the value. Diverging data uses a ramp (ColorBrewer RdBu family) centred on the mean of a meaningful reference period, with a symmetric span; data with no natural centre uses one sequential ramp. Honesty beats drama: pale values stay pale; never stretch a ramp to make a change look bigger. Motion: The rhythm of the data is the rhythm of the film. Pencil acting: lift before each tap, land with the shadow meeting the tip, a tiny rebound; hurry as data densifies, tremble like a seismograph needle at a peak. Rescale reads as ratchet clicks (stepped, each step eased); a calm rescale is smooth. Avoid: Not a dashboard (one idea at a time), not a keynote with charts (no slides), never decoration.",
+  "source": {
+    "repo": "lemomo-ai/lemo-opuscar",
+    "path": "styles/dataviz/STYLE.md",
+    "commit": "143f387ad774525dc9abc0ff05fb5f4bfbaa5f02",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 LemoLab"
+  }
+}

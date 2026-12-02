@@ -1,0 +1,35 @@
+{
+  "id": "mg-cel-boil",
+  "name": {
+    "tr": "Kare kare çizim",
+    "en": "Cel Animation / Frame-by-Frame & Line Boil"
+  },
+  "family": "motion",
+  "category": "Motion graphics",
+  "fitsTypes": [
+    "code_anim"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": null,
+  "motion": "Warm paper ground; ink linework that BOILS (lines redrawn with slight variation every 2 frames); fills slightly off-register like hand colouring. Story: a matchstick strikes (SMEAR frame, on 1s for the fast action) → a flame spirit character jumps out, anticipation + squash, dances (on 2s) → it bursts into cel FX: smoke puffs curling, sparks, star bursts, speed lines → the FX re-form into hand-let",
+  "camera": "",
+  "typography": "Story: a matchstick strikes (SMEAR frame, on 1s for the fast action) → a flame spirit character jumps out, anticipation + squash, dances (on 2s) → it bursts into cel FX: smoke puffs curling, sparks, star bursts, speed lines → the FX re-form into hand-lettered title (e.g. \"HAND MADE\" or ) that keeps ",
+  "do": [
+    "Warm paper ground; ink linework that BOILS (lines redrawn with slight variation every 2 frames); fills slightly off-register like hand colouring.",
+    "Story: a matchstick strikes (SMEAR frame, on 1s for the fast action) → a flame spirit character jumps out, anticipation + squash, dances (on 2s) → it bursts into cel FX: smoke puffs curling, sparks, star bursts, speed lines → the FX re-form into hand-lettered…",
+    "Palette 3–4 colours: ink black, tomato red, sunny yellow, cream paper; paper grain multiply 10–15%."
+  ],
+  "avoid": [],
+  "uses": [],
+  "promptBlock": "Cel Animation / Frame-by-Frame & Line Boil. Idea: Hand-made frame-by-frame magic, Giant-Ant hybrid (clean shapes + hand-drawn cel FX), animated on 2s at 24 fps. Look: Warm paper ground; ink linework that BOILS (lines redrawn with slight variation every 2 frames); fills slightly off-register like hand colouring. Story: a matchstick strikes (SMEAR frame, on 1s for the fast action) → a flame spirit character jumps out, anticipation + squash, dances (on 2s) → it bursts into cel FX: smoke puffs curling, sparks, star bursts, speed lines → the FX re-form into hand-lettered… Palette 3–4 colours: ink black, tomato red, sunny yellow, cream paper; paper grain multiply 10–15%. Route: HTML Canvas2D: custom variable-width brush renderer (centreline + pressure → outline polygon), boil = 3–4 jitter variants cycled every 2 frames; paper texture multiply.",
+  "source": {
+    "repo": "Vincentwei1021/mg-styles-15",
+    "path": "prompts/05-cel-boil.md",
+    "commit": "269f6ed788cf60aaf9c276b110c548d6e7d353e1",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 Vincentwei1021"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "hud-mockups",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["-e", "const h=require('http'),f=require('fs'),p=require('path');const R=p.resolve('docs/mockups');h.createServer((q,s)=>{const n=decodeURIComponent(q.url.split('?')[0].split('#')[0]);const t=p.join(R,n==='/'?'hud-v2.html':n);if(!t.startsWith(R)||!f.existsSync(t)){s.writeHead(404);return s.end('not found')}s.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});s.end(f.readFileSync(t))}).listen(3990,'127.0.0.1')"],
+      "port": 3990
+    },
+    {
+      "name": "hud-static",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["-e", "const h=require('http'),f=require('fs'),p=require('path');const R=p.resolve('apps/hud');const M={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.json':'application/json'};h.createServer((q,s)=>{let n=decodeURIComponent(q.url.split('?')[0].split('#')[0]);if(n==='/')n='/index.html';let t=p.join(R,n);if(!p.extname(t)&&f.existsSync(t+'.html'))t+='.html';if(!t.startsWith(R)||!f.existsSync(t)||f.statSync(t).isDirectory()){s.writeHead(404,{'Content-Type':'application/json'});return s.end('{}')}s.writeHead(200,{'Content-Type':M[p.extname(t)]||'application/octet-stream','Cache-Control':'no-store'});s.end(f.readFileSync(t))}).listen(3991,'127.0.0.1')"],
+      "port": 3991
+    }
+  ]
+}

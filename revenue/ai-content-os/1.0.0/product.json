@@ -1,0 +1,45 @@
+{
+  "productId": "ai-content-os",
+  "version": "1.0.0",
+  "title": "The Solo Creator AI Content OS",
+  "subtitle": "A prompt and workflow pack for planning, drafting, repurposing and reviewing content in one weekly routine",
+  "language": "en",
+  "category": "prompt_workflow_pack",
+  "audience": "English-speaking solo creators, freelancers and small-business owners who publish content themselves and already use an AI chat assistant",
+  "problem": "Content work is scattered: ideas, drafts, repurposing and review happen ad hoc, so publishing is inconsistent and each piece starts from a blank page.",
+  "shortDescription": "A weekly content routine with 32 copy-ready prompts, 5 fill-in templates and 4 checklists. Plan, draft, repurpose and review in one repeatable loop.",
+  "longDescription": "The Solo Creator AI Content OS is a small, practical system for people who make their own content. It gives you one weekly loop (plan, draft, repurpose, review) and the exact prompts, templates and checklists for each step. Everything is plain Markdown, so it works with any AI chat assistant and any notes or documents app. It does not promise growth or income. It gives you a routine you can run in a few focused sessions per week and adjust to your own voice.",
+  "priceRecommendation": 12,
+  "priceBand": [7, 15],
+  "currency": "USD",
+  "createdAt": "2026-10-04T13:00:00Z",
+  "provenance": {
+    "origin": "Written for Mergen OS in this repository on 2026-10-04 with AI assistance; no third-party text, images, fonts or datasets are included.",
+    "humanReview": "required before listing",
+    "thirdPartyAssets": []
+  },
+  "deliveryPolicy": {
+    "format": "ZIP archive of Markdown files",
+    "access": "Buyer download from the sales platform after a provider-verified payment",
+    "updates": "Free updates within the same major version",
+    "licenseRef": "LICENSE.md",
+    "disclaimerRef": "DISCLAIMER.md",
+    "supportRef": "SUPPORT.md"
+  },
+  "listingStatus": "draft",
+  "sourceLabel": "local_draft",
+  "allowedClaims": [
+    "Number and type of files included",
+    "That the files are plain Markdown and tool-agnostic",
+    "That the pack describes a weekly routine the buyer can follow",
+    "That the buyer may adapt the prompts and templates for their own work"
+  ],
+  "prohibitedClaims": [
+    "Income, revenue, follower, view or ranking outcomes",
+    "Time savings stated as measured numbers",
+    "Testimonials, reviews, customer counts or sales counts",
+    "Scarcity or deadline pressure",
+    "Endorsement by, or affiliation with, any platform or AI vendor",
+    "Financial, legal, medical or tax advice"
+  ]
+}

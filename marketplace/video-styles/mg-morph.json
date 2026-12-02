@@ -1,0 +1,35 @@
+{
+  "id": "mg-morph",
+  "name": {
+    "tr": "Şekil dönüşümü",
+    "en": "Morphing / Shape Morph"
+  },
+  "family": "motion",
+  "category": "Motion graphics",
+  "fitsTypes": [
+    "code_anim"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": null,
+  "motion": "Background color fields change with each morph (clean color-block wipes); ease cubic-bezier(0.7,0,0.3,1), 3-frame cushions at start/end; no knotting/tangling ever (check every morph mid-point stills).",
+  "camera": "",
+  "typography": "",
+  "do": [
+    "Chain example: coffee cup → (circle) → sun → sunset over sea → gull → paper plane → location pin → heart → invented brand logo \"morphe\" with wordmark.",
+    "Every A→B goes through a simple intermediate (circle/capsule) with rotation and 10–15% squash&stretch; sub-parts morph in sync (steam → sun rays → waves).",
+    "Background color fields change with each morph (clean color-block wipes); ease cubic-bezier(0.7,0,0.3,1), 3-frame cushions at start/end; no knotting/tangling ever (check every morph mid-point stills)."
+  ],
+  "avoid": [],
+  "uses": [],
+  "promptBlock": "Morphing / Shape Morph. Idea: keynote-grade morph chain: one hero shape continuously becomes 6–8 meaningful icons, on the beat. Look: Chain example: coffee cup → (circle) → sun → sunset over sea → gull → paper plane → location pin → heart → invented brand logo \"morphe\" with wordmark. Every A→B goes through a simple intermediate (circle/capsule) with rotation and 10–15% squash&stretch; sub-parts morph in sync (steam → sun rays → waves). Background color fields change with each morph (clean color-block wipes); ease cubic-bezier(0.7,0,0.3,1), 3-frame cushions at start/end; no knotting/tangling ever (check every morph mid-point stills).",
+  "source": {
+    "repo": "Vincentwei1021/mg-styles-15",
+    "path": "prompts/08-morph.md",
+    "commit": "269f6ed788cf60aaf9c276b110c548d6e7d353e1",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 Vincentwei1021"
+  }
+}

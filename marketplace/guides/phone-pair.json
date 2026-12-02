@@ -1,0 +1,21 @@
+{
+  "id": "phone-pair",
+  "area": "integrations",
+  "minutes": 4,
+  "title": { "tr": "Telefonu yerel ağdan eşleştir", "en": "Pair your phone over local network" },
+  "summary": { "tr": "Telefonunuzu yerel ağınız veya Tailscale üzerinden QR kod ile Mergen'e güvenle bağlarız.", "en": "We safely pair your phone with Mergen over your local network or Tailscale using a QR code." },
+  "steps": [
+    { "say": { "tr": "Mergen'e telefonunuzdan erişmek için cihazınızın bu bilgisayarla aynı yerel ağda (Wi-Fi) ya da Tailscale ağınızda olması gerekir. Bağlantı internete açılmaz. Hazırsanız tamam deyin.",
+               "en": "To access Mergen from your phone, your device must be on the same local network (Wi-Fi) or your Tailscale network. It is never exposed to the public internet. Say okay when ready." },
+      "go": "/remote#set-pair", "focus": "set-pair" },
+    { "say": { "tr": "Telefondan Erişim sayfasındayız. 'Eşleştirme kodu üret (QR Kod)' düğmesine basın. Ekranda 5 dakika geçerli tek kullanımlık bir QR kod ve 6 haneli kod belirecektir.",
+               "en": "We are on the Remote Access page. Click 'Generate pairing code (QR Code)'. A single-use QR code and a 6-digit code valid for 5 minutes will appear on screen." },
+      "go": "/remote#set-pair", "focus": "set-pair", "userOnly": true },
+    { "say": { "tr": "Telefonunuzun kamerasıyla ekrandaki QR kodu tarayın ya da telefonun tarayıcısında Mergen adresini açın; giriş ekranı kodu ister, ekrandaki kodu girin.",
+               "en": "Scan the QR code on screen with your phone's camera, or open the Mergen address in your phone's browser; the sign-in screen asks for the code, so enter the code shown here." },
+      "go": "/remote#set-pair", "focus": "set-pair", "userOnly": true },
+    { "say": { "tr": "Telefonunuz eşleştiğinde 'Güvenilir Cihazlar' listesinde görünecek ve telefondan onay verebileceksiniz. İstediğiniz zaman oturumu kapatabilirsiniz. Rehber bitti.",
+               "en": "Once paired, your phone appears in 'Trusted Devices' and you can approve actions from your phone. You can revoke access anytime. The guide is finished." },
+      "go": "/remote#set-sessions", "focus": "set-sessions" }
+  ]
+}

@@ -1,0 +1,112 @@
+name: Mergen OS CI
+
+on:
+  push:
+    branches: [main, public]
+  pull_request:
+    branches: [main, public]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Syntax, Privacy Guard & Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies (no lifecycle scripts)
+        run: npm ci --ignore-scripts
+
+      - name: JavaScript syntax check
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const { execFileSync } = require("child_process");
+            const dirs = ["services", "apps/hud/assets", "scripts"];
+            const files = ["app.js"];
+            function walk(d) {
+              if (!fs.existsSync(d)) return;
+              for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+                const p = path.join(d, e.name);
+                if (e.isDirectory()) walk(p);
+                else if (e.name.endsWith(".js")) files.push(p);
+              }
+            }
+            dirs.forEach(walk);
+            let failed = 0;
+            for (const f of files) {
+              try { execFileSync(process.execPath, ["--check", f], { stdio: "pipe" }); }
+              catch (err) { console.error("SYNTAX ERROR:", f, err.stderr.toString()); failed++; }
+            }
+            console.log(`Checked ${files.length} JS files (${failed} errors)`);
+            if (failed > 0) process.exit(1);
+          '
+
+      - name: Validate i18n JSON packs
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const dir = "apps/hud/assets/i18n";
+            const files = fs.readdirSync(dir).filter(f => f.endsWith(".json"));
+            if (files.length < 12) throw new Error("Expected 12 i18n JSON packs, found " + files.length);
+            for (const f of files) JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
+            console.log("Validated", files.length, "i18n JSON packs");
+          '
+
+      - name: Forbidden files & PII / secret leak guard
+        run: |
+          node -e '
+            const { execSync } = require("child_process");
+            const fs = require("fs");
+            const tracked = execSync("git ls-files", { encoding: "utf8" }).split(/\r?\n/).filter(Boolean);
+            const forbidden = tracked.filter(f =>
+              /(^|\/)(mergen\.db|mergen\.db-wal|mergen\.db-shm|\.env|GOREV-DEVIR-.*\.md|15_John_.*\.md|landing-pages-pack.*\.zip)$/i.test(f) ||
+              /^vault\/meetings\//i.test(f) ||
+              /^backups\//i.test(f) ||
+              /^config\/modules\.json$/i.test(f)
+            );
+            if (forbidden.length) {
+              console.error("FORBIDDEN TRACKED FILES:", forbidden);
+              process.exit(1);
+            }
+            const codeFiles = tracked.filter(f => /\.(js|ts|py|html|css|json|yml|yaml|ps1|cmd)$/i.test(f) && !f.startsWith("tests/"));
+            const patterns = [
+              /global@alfamax\.com\.tr/i,
+              /\+90\s*541\s*252\s*06\s*88/,
+              /AIzaSy[0-9A-Za-z_-]{30,}/,
+              /sk-[0-9A-Za-z]{32,}/,
+              /ghp_[0-9A-Za-z]{30,}/
+            ];
+            const hits = [];
+            for (const f of codeFiles) {
+              if (!fs.existsSync(f)) continue;
+              const txt = fs.readFileSync(f, "utf8");
+              for (const rx of patterns) {
+                if (rx.test(txt)) hits.push({ file: f, pattern: String(rx) });
+              }
+            }
+            if (hits.length) {
+              console.error("PRIVACY / SECRET LEAK DETECTED:", hits);
+              process.exit(1);
+            }
+            console.log("Privacy & forbidden-file guard passed across", codeFiles.length, "files");
+          '
+
+      - name: Run unit test suite
+        env:
+          MERGEN_TEST_MODE: '1'
+        run: npm test

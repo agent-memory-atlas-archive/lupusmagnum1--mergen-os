@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Settings</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:26px 16px 60px}h1{font-size:20px;margin:0 0 6px}a{color:var(--cy)}
+.muted{color:var(--mu)}
+button,input,select{font:inherit;color:inherit;background:transparent;border:1px solid var(--ln);border-radius:9px;padding:7px 12px;min-height:36px}button{cursor:pointer}
+button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+select option{background:rgb(var(--s-surf-0b0e14));color:rgb(var(--s-text-e8ecf2))}
+.ready{border:1px solid var(--ln);border-radius:14px;background:var(--p);padding:14px 16px;margin:14px 0 6px}
+.ready b{display:block;font-size:15px}.ready .bar{height:4px;border-radius:9px;background:color-mix(in srgb,var(--mu) 22%,transparent);overflow:hidden;margin:10px 0 8px}
+.ready .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--gr));transition:width .4s}
+.ready .act{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.find{width:100%;margin:12px 0 2px}
+.hx-row .hx-val.ok{color:var(--gr)}.hx-row .hx-val.bad{color:var(--rd)}.hx-row .hx-val.amb{color:var(--am)}
+@media (prefers-reduced-motion:reduce){.ready .bar i{transition:none}}
+</style><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>Settings</h1>
+<p class="hx-intro">Every setting in one place. Simple ones change right here; the rest open their own page. You can also just say it: "Hey Mergen, switch to light theme". <a href="/" class="hx-standalone-only">← HUD</a></p>
+<section class="ready" id="ready" aria-labelledby="readyT"><b id="readyT">Is Mergen ready?</b><div class="bar" aria-hidden="true"><i id="readyBar" style="width:0"></i></div><div class="muted" id="readyTx">Loading…</div><div class="act" id="readyAct"></div></section>
+<input type="search" class="find" id="find" placeholder="Search settings" aria-label="Search settings" autocomplete="off">
+<div id="groups" aria-live="polite"><div class="hx-empty">Loading…</div></div>
+<div class="hx-empty" id="none" hidden><b>No setting matches.</b>Try another word, or ask Mergen in the top box.</div>
+<p class="muted" id="msg" role="status"></p>
+</main>
+<script src="/assets/hud-prefs.js"></script>
+<script>
+// U3 (docs/ARAYUZ-SADELESTIRME-PLANI.md §5): tek Ayarlar sayfasi. Veri: /api/settings/catalog ve /api/setup/overview (salt-okunur, deger yok).
+// Degistirme yalniz /api/settings/set ile (katalogdaki izinli degerler; riskli olan onay penceresi ister; ekran-yalniz olan kendi sayfasini acar).
+// Gorunum tercihleri (tema, dil...) ana HUD'un tercih kaydina yazilir; bu sayfa yeni bir ayar ya da onay sistemi kurmaz.
+const $=id=>document.getElementById(id); const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Gorunum tercihleri ana HUD'un okuyucusuyla (varsayilanlar dahil) okunur ve yazilir; ikinci bir tercih kaydi yok
+const prefs=()=>{ try{ return MergenPrefs.load(); }catch(e){ return {}; } };
+const LANG=prefs().lang==='tr'?'tr':'en';
+const T=s=>{ try{ return window.MergenI18n?MergenI18n.t(s,MergenI18n.current()):s; }catch(e){ return s; } };
+const ORDER=['connections','models','safety','look','a11y','work'];
+const ERR={ SCREEN_ONLY:'For safety this setting only changes from its own screen.', NOT_CONFIGURED:'This model is not ready yet: enter its key first.', NOT_INSTALLED:'This voice is not installed yet.', INVALID_VALUE:'That value is not valid for this setting.', SET_FAILED:'Mergen could not change this setting right now.' };
+let ITEMS={};
+const RARE=new Set(['hud.view','hud.density','hud.motion','studio.cloudImages','api.openai_compat','connection.stock','media.autopause']);
+let lastId=null;
+const isBool=i=>(i.options||[]).length===2&&i.options.every(o=>typeof o.value==='boolean');
+const cur=i=>i.kind==='client'?prefs()[i.pref]:i.current;
+function row(i,n){
+  const id='r'+n, name=`<span class="hx-nm" id="${id}">${esc(i.label)}${i.note?`<small>${esc(i.note)}</small>`:''}</span>`;
+  if(isBool(i)){ const on=cur(i)===true; return `<li class="hx-row" data-k="${esc(i.label)}">${name}<button type="button" class="hx-toggle" role="switch" aria-checked="${on}" aria-labelledby="${id}" data-id="${esc(i.id)}"></button></li>`; }
+  if((i.options||[]).length){ const v=cur(i); return `<li class="hx-row hx-wrap" data-k="${esc(i.label)}">${name}<span class="hx-ctl"><select data-id="${esc(i.id)}" aria-labelledby="${id}">${v===undefined||v===null||!i.options.some(o=>o.value===v)?'<option value="">'+(i.kind==='client'&&v==null?'Follow system':'—')+'</option>':''}${i.options.map((o,k)=>`<option value="${k}" ${o.value===v?'selected':''}>${esc(o.label)}${o.risky?' ⚠':''}</option>`).join('')}</select></span></li>`; }
+  if(i.text) return `<li class="hx-row hx-wrap" data-k="${esc(i.label)}">${name}<span class="hx-val">${esc(i.currentLabel||'—')}</span><span class="hx-ctl"><button type="button" data-edit="${esc(i.id)}" aria-describedby="${id}">Change</button></span></li>`;
+  const st=i.current==='connected'?'ok':i.current==='partial'?'amb':i.kind==='status'&&i.id.startsWith('connection.')?'bad':'';
+  return `<li><a class="hx-row hx-go" href="${esc(i.go||'/')}" data-k="${esc(i.label)}">${name}<span class="hx-val ${st}">${esc(i.currentLabel||'')}</span></a></li>`;
+}
+// Her sayfaya tek yerden (kullanici karari 2026-10-25): sayfa girdileri (kind 'page') burada satir olmaz; sayfalar ana basliklarda ya da Sistem merkezinde.
+// Katalogda kalirlar: ust kutudaki arama ve sesli komut onlari yine bulur.
+function draw(groups){
+  let n=0; groups.sort((a,b)=>ORDER.indexOf(a.group)-ORDER.indexOf(b.group)); ITEMS={};
+  const rareItems=[];
+  const renderedSections=groups.filter(g=>g.items.some(i=>i.kind!=='index'&&i.kind!=='page')).map(g=>{
+    const normalItems=[];
+    g.items.forEach(i=>{
+      ITEMS[i.id]=i;
+      if(i.kind!=='index'&&i.kind!=='page'){
+        if(RARE.has(i.id)) rareItems.push(i);
+        else normalItems.push(i);
+      }
+    });
+    if(!normalItems.length) return '';
+    return `<section data-g="${esc(g.group)}"><h2 class="hx-list-h" id="g-${esc(g.group)}">${esc(g.label)}</h2><ul class="hx-list" aria-labelledby="g-${esc(g.group)}">${normalItems.map(i=>row(i,n++)).join('')}</ul></section>`;
+  }).filter(Boolean).join('');
+
+  let advSection='';
+  if(rareItems.length){
+    advSection=`<details class="card hx-adv" id="advSettings" style="margin-top:16px;border:1px solid var(--ln);border-radius:14px;padding:12px 16px;background:var(--p)"><summary class="hx-list-h" style="cursor:pointer;font-weight:600;font-size:15px;color:var(--cy);list-style:none;display:flex;justify-content:space-between;align-items:center"><b>${esc(T('Advanced'))}</b><small class="muted" style="font-weight:normal;font-size:12px">${esc(T('view, density, motion, endpoints, stock'))}</small></summary><ul class="hx-list" style="margin-top:10px" aria-label="${esc(T('Advanced settings'))}">${rareItems.map(i=>row(i,n++)).join('')}</ul></details>`;
+  }
+
+  $('groups').innerHTML=renderedSections+advSection;
+  filter();
+  if(lastId){
+    const el=document.querySelector(`[data-id="${lastId}"],[data-edit="${lastId}"]`);
+    if(el) el.focus();
+    lastId=null;
+  }
+}
+async function load(){ try{ const j=await (await fetch('/api/settings/catalog?lang='+LANG)).json(); draw(j.groups||[]); }catch(e){ $('groups').innerHTML='<div class="hx-empty">'+esc(T('Settings could not be read.'))+'</div>'; } }
+async function ready(){ try{ const o=await (await fetch('/api/setup/overview')).json(); const pct=o.total?Math.round(100*o.connected/o.total):0; $('readyBar').style.width=pct+'%';
+    const miss=(o.items||[]).filter(i=>(o.requiredMissing||[]).includes(i.id)).map(i=>i.label[LANG]||i.label.en);
+    // Her parca ayri dugum: ceviri katmani metni parca parca tanir
+    $('readyTx').innerHTML=`<span>${o.connected} / ${o.total}</span> <span>connections ready</span> · `+(miss.length?`<span>Required step missing:</span> <b>${esc(miss.join(', '))}</b>`:'<span>Everything required is connected.</span>');
+    $('readyAct').innerHTML=((o.requiredMissing||[]).includes('llm')?'<button type="button" data-guide="llm-openrouter">'+esc(T('Guide me'))+'</button>':'')+'<a class="hx-go" href="/setup">'+esc(T('Connections and setup'))+'</a>';
+    if(window.MergenGuide) MergenGuide.bind($('readyAct'));
+  }catch(e){ $('readyTx').textContent=T('Connection status could not be read.'); } }
+// Arama: satir adina gore suzer; bos grup gizlenir; arama eslesmesi varsa gelismis bolum acilir; sonuc sayisi durum satirina yazilir
+function filter(){
+  const q=$('find').value.trim().toLocaleLowerCase();
+  let any=false;
+  let totalVis=0;
+  document.querySelectorAll('#groups section').forEach(s=>{
+    let vis=0;
+    s.querySelectorAll('[data-k]').forEach(r=>{
+      const li=r.closest('li');
+      const hit=!q||r.textContent.toLocaleLowerCase().includes(q);
+      li.hidden=!hit;
+      if(hit){ vis++; totalVis++; }
+    });
+    s.hidden=!vis;
+    if(vis) any=true;
+  });
+  const adv=$('advSettings');
+  if(adv){
+    let advVis=0;
+    adv.querySelectorAll('[data-k]').forEach(r=>{
+      const li=r.closest('li');
+      const hit=!q||r.textContent.toLocaleLowerCase().includes(q);
+      li.hidden=!hit;
+      if(hit){ advVis++; totalVis++; }
+    });
+    adv.hidden=!advVis;
+    if(advVis) any=true;
+    if(q && advVis>0) adv.open=true;
+  }
+  $('none').hidden=any||!q;
+  $('msg').textContent=q?(totalVis+' '+(totalVis===1?'setting':'settings')):'';
+}
+$('find').addEventListener('input',filter);
+function post(id,value,confirmed){ return fetch('/api/settings/set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,value,confirmed:confirmed===true})}).then(r=>r.json().catch(()=>({ok:false}))); }
+// Riskli degisiklik: sunucu NEEDS_CONFIRM der; kullanici "evet" derse confirmed ile yeniden gonderilir
+async function change(i,value){
+  let r=await post(i.id,value);
+  if(r&&r.error==='NEEDS_CONFIRM'){ const s=r.summary?(r.summary[LANG]||r.summary.en):i.label; if(!(await MergenDialog.confirm(s+' — '+T('This change affects spending or where your data goes. Do you confirm?'),{danger:true}))) return {ok:false,cancelled:true}; r=await post(i.id,r.value!==undefined?r.value:value,true); }
+  if(r&&r.ok&&r.client){ try{ if(r.client.pref==='lang'&&window.MergenI18n&&window.MergenI18n.setUserLang) window.MergenI18n.setUserLang(r.client.value); const p=window.parent&&window.parent!==window&&window.parent.MergenHUD; if(p&&p.setPref) p.setPref(r.client.pref,r.client.value); else MergenPrefs.set(r.client.pref,r.client.value); }catch(e){} }
+  return r||{ok:false};
+}
+function done(i,r){
+  if(r.cancelled) return load();
+  if(r.ok){ $('msg').textContent=i.label+': '+(r.labels?(r.labels[LANG]||r.labels.en):T('Done')); if(i.pref==='lang'||i.pref==='theme') setTimeout(()=>location.reload(),300); else load(); return; }
+  MergenSurface.result({status:'failed',title:T('Could not change')+': '+i.label,text:T(ERR[r.error]||r.error||''),href:r.go||i.go||null,link:'Open'},$('groups').parentNode); load();
+}
+$('groups').addEventListener('click',async e=>{
+  const t=e.target.closest('.hx-toggle'); if(t){ const i=ITEMS[t.dataset.id]; lastId=i.id; t.disabled=true; done(i,await change(i,t.getAttribute('aria-checked')!=='true')); return; }
+  const b=e.target.closest('[data-edit]'); if(b){ const i=ITEMS[b.dataset.edit]; lastId=i.id; const v=await MergenDialog.prompt(i.label,{value:i.currentLabel&&i.currentLabel!=='—'?i.currentLabel:''}); if(typeof v!=='string'||!v.trim()) return; done(i,await change(i,v.trim())); }
+});
+$('groups').addEventListener('change',async e=>{ const s=e.target.closest('select[data-id]'); if(!s||s.value==='') return; const i=ITEMS[s.dataset.id]; lastId=i.id; const o=i.options[Number(s.value)]; s.disabled=true; done(i,await change(i,o.value)); });
+load(); ready();
+</script><script src="/assets/hud-guide.js"></script><script>if(window.MergenGuide){MergenGuide.bind(document);MergenGuide.resume();}</script></body></html>

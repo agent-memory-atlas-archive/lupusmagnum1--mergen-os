@@ -1,0 +1,26 @@
+{
+  "name": "workspace-isolation",
+  "version": "1.0.0",
+  "description": "Kisisel, demo ve gelecek musteri namespace lerini ve hafiza izolasyonunu raporlar; veri tasimaz.",
+  "risk": "read",
+  "defaultMode": "passive",
+  "requiresApproval": false,
+  "externalEffects": false,
+  "allowedTools": [],
+  "blockedTools": [
+    "youtube_publish",
+    "trade_market",
+    "run_powershell"
+  ],
+  "inputs": [],
+  "outputs": [
+    "namespace listesi",
+    "izolasyon raporu"
+  ],
+  "evidence": [
+    "skill_runs",
+    "trust_ledger"
+  ],
+  "rollback": "Salt-okunur; geri alinacak etki yok.",
+  "testModeBehavior": "run"
+}

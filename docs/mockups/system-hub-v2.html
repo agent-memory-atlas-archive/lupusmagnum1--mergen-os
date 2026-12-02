@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="tr" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mergen · Sistem merkezi v2 · Taslak</title>
+<!-- Taslak (docs/SISTEM-MERKEZI-SADELESTIRME-PLANI.md, B adimi): ornek veriyle, tiklanabilir. Canli HUD'a dokunmaz; hicbir uca istek atmaz.
+     Renkler canli HUD belirteclerinin degerleridir (hud-theme.css: koyu ve acik); yeni renk yok. -->
+<style>
+:root{--bg:#07080c;--p:#0d1016;--glass:rgba(13,16,22,.86);--row:rgba(12,14,19,.45);--ln:rgba(255,255,255,.09);--tx:#e8ecf2;--mu:#a3acba;--fa:#5c6575;--cy:#28d9ec;--rd:#ff3056;--gr:#35e0a1;--am:#ffb547;--shade:0,0,0;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace;--sans:Inter,system-ui,"Segoe UI",sans-serif}
+html[data-theme="light"]{--bg:#f4f5f8;--p:#ffffff;--glass:rgba(238,240,245,.92);--row:rgba(240,241,245,.7);--ln:rgba(15,23,42,.14);--tx:#1d2736;--mu:#566273;--fa:#7a8594;--cy:#077a91;--rd:#d61f45;--gr:#04805e;--am:#a85507;--shade:15,23,42}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.5 var(--sans);overflow:auto}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 18%,color-mix(in srgb,var(--rd) 12%,transparent),transparent 45%),radial-gradient(ellipse at 80% 90%,color-mix(in srgb,var(--cy) 8%,transparent),transparent 50%)}
+button{font:inherit;color:inherit;background:transparent;border:1px solid var(--ln);border-radius:10px;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;justify-content:center;padding:12px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(8px)}
+.bar button{padding:6px 12px;font-size:12px}.bar button[aria-pressed="true"]{border-color:var(--cy);color:var(--cy)}
+.bar .sep{width:1px;height:20px;background:var(--ln);margin:0 6px}
+.note{max-width:760px;margin:0 auto 10px;padding:0 16px;color:var(--mu);font-size:12px;text-align:center}
+/* Panel: canli .hx-modal ile ayni dil (yari saydam, kizil cerceve, yuvarlak kose, kose izleri) */
+.modal{position:relative;width:min(760px,calc(100% - 32px));margin:8px auto 40px;background:var(--glass);border:1px solid color-mix(in srgb,var(--rd) 35%,transparent);border-radius:16px;box-shadow:0 30px 80px rgba(var(--shade),.55);overflow:hidden}
+.modal:before,.modal:after{content:"";position:absolute;width:14px;height:14px;border:2px solid color-mix(in srgb,var(--rd) 62%,transparent);pointer-events:none}
+.modal:before{left:6px;top:6px;border-right:0;border-bottom:0;border-top-left-radius:6px}.modal:after{right:6px;bottom:6px;border-left:0;border-top:0;border-bottom-right-radius:6px}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--ln)}
+.mh h2{margin:0;font:600 11px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--rd)}
+.mh .x{width:30px;height:30px;font-size:16px;line-height:1}
+.mb{padding:16px 18px 18px;display:grid;gap:14px}
+/* Durum satiri */
+.status{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--am) 40%,var(--ln));background:color-mix(in srgb,var(--am) 7%,transparent)}
+.status.ok{border-color:color-mix(in srgb,var(--gr) 40%,var(--ln));background:color-mix(in srgb,var(--gr) 6%,transparent)}
+.led{width:8px;height:8px;border-radius:50%;background:var(--am);box-shadow:0 0 8px var(--am);flex:none}.status.ok .led{background:var(--gr);box-shadow:0 0 8px var(--gr)}
+.status b{font-weight:600}.status .items{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.status .items button{font-size:11.5px;padding:3px 9px;border-color:color-mix(in srgb,var(--am) 45%,var(--ln));color:var(--am)}
+/* Gorev kartlari */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.card{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start;align-content:start;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--ln);background:var(--row);min-height:96px;transition:border-color .2s,background .2s}
+.card:hover{border-color:color-mix(in srgb,var(--cy) 55%,var(--ln));background:color-mix(in srgb,var(--cy) 6%,var(--row))}
+.card svg{grid-row:span 2;width:22px;height:22px;stroke:var(--cy);fill:none;stroke-width:1.6;margin-top:2px}
+.card b{font-size:13.5px;font-weight:600}.card span{color:var(--mu);font-size:12px;line-height:1.4}
+.card .pill{grid-column:2;justify-self:start;margin-top:4px;font:600 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:7px;border:1px solid color-mix(in srgb,var(--am) 50%,transparent);color:var(--am)}
+/* Gelismis */
+details.adv{border-top:1px solid var(--ln);padding-top:10px}
+details.adv>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;color:var(--mu)}
+details.adv>summary::-webkit-details-marker{display:none}
+details.adv>summary:before{content:"›";display:inline-block;transition:transform .2s;color:var(--rd);font-size:16px}
+details.adv[open]>summary:before{transform:rotate(90deg)}
+details.adv>summary h3{margin:0;font:600 10px var(--mono);letter-spacing:.2em;text-transform:uppercase}
+details.adv>summary small{margin-left:auto;font-size:11.5px;color:var(--fa)}
+.advnote{margin:10px 0 6px;color:var(--fa);font-size:12px}
+.grp h4{margin:12px 0 6px;font:600 9.5px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--mu)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:44px;padding:7px 11px;border-radius:12px;border:1px solid var(--ln);background:var(--row);text-align:left;font-size:12.5px}
+.tile small{color:var(--fa);font:10px var(--mono);letter-spacing:.04em}
+.tile:hover{border-color:color-mix(in srgb,var(--cy) 50%,var(--ln))}
+/* Sayfa ornegi */
+.page{width:min(860px,calc(100% - 32px));margin:8px auto 40px}
+.ph{display:flex;align-items:baseline;gap:12px;margin:6px 0 4px}.ph h1{margin:0;font:600 13px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--rd)}
+.ph a{color:var(--cy);font-size:12px;text-decoration:none}
+.intro{margin:0 0 14px;color:var(--mu);font-size:13px;max-width:70ch}
+.sec{border:1px solid var(--ln);border-radius:14px;background:var(--glass);padding:6px 14px;margin-bottom:12px}
+.sec>h2{margin:10px 0 4px;font:600 10px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mu)}
+.set{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;padding:12px 0;border-top:1px solid var(--ln)}.sec>h2+.set{border-top:0}
+.set .nm{font-weight:600;font-size:13.5px}
+.set .ctl{grid-row:span 2;align-self:center;display:flex;gap:6px;align-items:center}
+.set select,.set input{background:var(--p);color:var(--tx);border:1px solid var(--ln);border-radius:9px;padding:6px 9px;font:inherit;font-size:12.5px}
+.set .btn{padding:6px 12px;font-size:12.5px}.set .btn.pri{border-color:color-mix(in srgb,var(--cy) 60%,transparent);color:var(--cy)}
+.ex{display:grid;gap:2px;font-size:12px;color:var(--mu)}
+.ex div{display:grid;grid-template-columns:118px 1fr;gap:8px}.ex dt{color:var(--fa);font:500 10.5px var(--mono);letter-spacing:.04em;text-transform:uppercase;padding-top:1px}
+.bdg{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.b{font:600 9.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:7px;border:1px solid}
+.b.loc{color:var(--cy);border-color:color-mix(in srgb,var(--cy) 45%,transparent)}
+.b.cloud{color:var(--am);border-color:color-mix(in srgb,var(--am) 50%,transparent)}
+.b.cost{color:var(--am);border-color:color-mix(in srgb,var(--am) 50%,transparent);background:color-mix(in srgb,var(--am) 8%,transparent)}
+.b.appr{color:var(--rd);border-color:color-mix(in srgb,var(--rd) 55%,transparent)}
+.b.rst{color:var(--mu);border-color:var(--ln)}
+.adv.pg{border:1px solid var(--ln);border-radius:14px;padding:10px 14px;background:var(--glass)}
+.adv.pg .advnote{margin-bottom:0}
+.list{margin:8px 0 4px;padding:0;list-style:none;display:grid;gap:6px}.list li{display:flex;justify-content:space-between;gap:12px;padding:8px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--row);font-size:12.5px}.list li small{color:var(--fa)}
+@media (max-width:700px){.cards,.tiles{grid-template-columns:1fr 1fr}.set{grid-template-columns:1fr}.set .ctl{grid-row:auto}.ex div{grid-template-columns:1fr}}
+</style></head><body>
+<div class="bar" role="toolbar" aria-label="Taslak görünümü">
+  <button type="button" data-view="hub" aria-pressed="true">Sistem merkezi</button>
+  <button type="button" data-view="page" aria-pressed="false">Örnek sayfa: Yapay zekâ modeli</button>
+  <span class="sep"></span>
+  <button type="button" data-th="dark" aria-pressed="true">Koyu</button>
+  <button type="button" data-th="light" aria-pressed="false">Açık</button>
+</div>
+<p class="note">Taslak · örnek veri · hiçbir düğme bir şey değiştirmez</p>
+
+<section id="v-hub">
+<div class="modal" role="dialog" aria-labelledby="hubT">
+  <div class="mh"><h2 id="hubT">Sistem merkezi</h2><button type="button" class="x" aria-label="Kapat">×</button></div>
+  <div class="mb">
+    <div class="status" role="status"><span class="led"></span><span><b>2 şey dikkatinizi istiyor</b></span>
+      <span class="items"><button type="button">Anahtar girilmemiş: Gemini</button><button type="button">Bugünkü harcama %80</button></span></div>
+    <div class="cards">
+      <button type="button" class="card" data-go="page"><svg viewBox="0 0 24 24"><path d="M9 3a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3h1V3z"/><path d="M15 3a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3h-1V3z"/></svg><b>Mergen'in beyni</b><span>Hangi yapay zekâ modeli çalışsın, ne kadar harcayabilsin</span><em class="pill">Dikkat</em></button>
+      <button type="button" class="card"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><b>Mergen neleri yapabilir</b><span>Verdiğiniz izinler, onay isteyen işler, bilgisayar kullanımı</span></button>
+      <button type="button" class="card"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg><b>Hesaplar ve bağlantılar</b><span>Google, sosyal medya ve diğer hesaplarınız</span></button>
+      <button type="button" class="card"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><b>Ses ve konuşma</b><span>"Hey Mergen", sesli yanıt, konuşma dili, sessiz saatler</span></button>
+      <button type="button" class="card"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><b>Gizlilik ve verilerim</b><span>Mergen'in hatırladıkları, bilgisayardan çıkan veriler, dışa aktarma</span></button>
+      <button type="button" class="card"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><b>Telefondan erişim</b><span>Telefonunuzu eşleştirin, açık oturumları görün</span></button>
+    </div>
+    <details class="adv">
+      <summary><h3>Gelişmiş</h3><small>10 sayfa · geliştirme, denetim, sorun giderme</small></summary>
+      <p class="advnote">Bu bölüm geliştirme, denetim ve sorun giderme içindir. Günlük kullanım için gerekmez.</p>
+      <div class="grp"><h4>Güvenlik ve işleyiş</h4><div class="tiles">
+        <button type="button" class="tile">Güvenlik ve denetim<small>/safety</small></button><button type="button" class="tile">Günlük işleyiş<small>/operator</small></button><button type="button" class="tile">Özetler ve sessiz saatler<small>/review</small></button></div></div>
+      <div class="grp"><h4>Beceriler ve otomasyon</h4><div class="tiles">
+        <button type="button" class="tile">Beceriler<small>/skills</small></button><button type="button" class="tile">Beceri atölyesi<small>/factory</small></button><button type="button" class="tile">Otomatikleştirilebilecek işler<small>/automation</small></button></div></div>
+      <div class="grp"><h4>Geliştirici ve kurulum</h4><div class="tiles">
+        <button type="button" class="tile">Geliştirici araçları<small>/devops</small></button><button type="button" class="tile">Mergen neler yapabiliyor<small>/capabilities</small></button><button type="button" class="tile">Ses paketleri<small>/voice-packs</small></button><button type="button" class="tile">Kurulum sihirbazı<small>/welcome</small></button></div></div>
+    </details>
+  </div>
+</div>
+</section>
+
+<section id="v-page" hidden>
+<div class="page">
+  <div class="ph"><h1>Yapay zekâ modeli</h1><a href="#" data-go="hub">← Sistem merkezi</a></div>
+  <p class="intro">Mergen'in düşünmek için kullandığı modeli buradan seçersiniz. Anahtarlar bilgisayarınızdaki kasada saklanır; hiçbir yerde görünmez.</p>
+  <div class="sec"><h2>Temel</h2>
+    <div class="set"><div class="nm">Etkin model</div>
+      <div class="ctl"><select aria-label="Etkin model"><option>OpenRouter · ücretsiz</option><option>Gemini 2.5 Flash</option><option>Yerel (Ollama)</option></select><button type="button" class="btn pri">Kalıcı kaydet</button></div>
+      <div><dl class="ex"><div><dt>Ne yapar</dt><dd>Sohbette hangi modelin yanıt vereceğini belirler.</dd></div><div><dt>Değiştirince</dt><dd>Yeni mesajlar seçilen modelle yanıtlanır. Bulut modelse yazdıklarınız o sağlayıcıya gider.</dd></div><div><dt>Geri alma</dt><dd>"Varsayılana dön" ile her an.</dd></div></dl>
+        <div class="bdg"><span class="b cloud">Buluta veri gider</span></div></div></div>
+    <div class="set"><div class="nm">Zor görev modeli</div>
+      <div class="ctl"><select aria-label="Zor görev modeli"><option>DeepSeek (ücretli)</option><option>Kapalı</option></select></div>
+      <div><dl class="ex"><div><dt>Ne yapar</dt><dd>Karmaşık işleri hangi modelin yapacağını belirler.</dd></div><div><dt>Değiştirince</dt><dd>Mergen karmaşık bulduğu isteği bu modele gönderir; harcama sınırları bunu durdurur.</dd></div><div><dt>Geri alma</dt><dd>"Kapalı" seçerek.</dd></div></dl>
+        <div class="bdg"><span class="b cost">Maliyet</span><span class="b cloud">Buluta veri gider</span></div></div></div>
+    <div class="set"><div class="nm">Anahtar girişi</div>
+      <div class="ctl"><select aria-label="Sağlayıcı"><option>Gemini</option><option>OpenAI</option><option>Anthropic</option></select><button type="button" class="btn">Kasaya kaydet</button></div>
+      <div><dl class="ex"><div><dt>Ne yapar</dt><dd>Sağlayıcının anahtarını güvenli kasaya yazar.</dd></div><div><dt>Kaydedince</dt><dd>O sağlayıcının modelleri seçilebilir olur. Anahtar ekranda ve günlüklerde görünmez.</dd></div><div><dt>Geri alma</dt><dd>Kasadan silerek.</dd></div></dl>
+        <div class="bdg"><span class="b loc">Yerel</span><span class="b appr">Onay ister</span></div></div></div>
+    <div class="set"><div class="nm">Harcama sınırı</div>
+      <div class="ctl"><input aria-label="Günlük sınır" value="$0.50 / gün" size="10"><button type="button" class="btn">Kaydet</button></div>
+      <div><dl class="ex"><div><dt>Ne yapar</dt><dd>Günlük, haftalık ve aylık harcama tavanı.</dd></div><div><dt>Dolunca</dt><dd>Ücretli istekler durur, Mergen size söyler. Ücretsiz ve yerel modeller çalışmaya devam eder.</dd></div><div><dt>Geri alma</dt><dd>Her an değiştirilebilir.</dd></div></dl>
+        <div class="bdg"><span class="b loc">Yerel</span></div></div></div>
+  </div>
+  <details class="adv pg"><summary><h3>Gelişmiş</h3><small>sağlayıcılar, fiyatlar, yerel sunucular, hassas veri kuralı</small></summary>
+    <p class="advnote">Model sağlayıcılarının ayrıntısı ve maliyet hesabı. Günlük kullanım için gerekmez.</p>
+    <ul class="list"><li>Sağlayıcı listesi ve durumu<small>6 sağlayıcı · 2 hazır</small></li><li>Fiyat tablosu<small>maliyet tahmini ve bütçe koruması için</small></li><li>Yerel model sunucuları<small>salt-okunur sağlık</small></li><li>Veri hassasiyeti kuralı<small>hassas içerik yalnız yerel modele</small></li></ul>
+  </details>
+</div>
+</section>
+<script>
+(function () {
+  var show = function (v) { document.getElementById('v-hub').hidden = v !== 'hub'; document.getElementById('v-page').hidden = v !== 'page';
+    document.querySelectorAll('[data-view]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === v)); }); };
+  document.querySelectorAll('[data-view]').forEach(function (b) { b.onclick = function () { show(b.getAttribute('data-view')); }; });
+  document.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); show(b.getAttribute('data-go')); }; });
+  document.querySelectorAll('[data-th]').forEach(function (b) { b.onclick = function () { var t = b.getAttribute('data-th'); document.documentElement.setAttribute('data-theme', t);
+    document.querySelectorAll('[data-th]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }; });
+  var q = new URLSearchParams(location.search); if (q.get('view')) show(q.get('view')); if (q.get('theme')) document.documentElement.setAttribute('data-theme', q.get('theme'));
+  if (q.get('adv')) document.querySelectorAll('details.adv').forEach(function (d) { d.open = true; });
+})();
+</script>
+</body></html>

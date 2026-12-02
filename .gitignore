@@ -1,0 +1,106 @@
+# Mergen OS - .gitignore
+
+# Environment variables
+.env
+.env.local
+
+# Node/Python artifacts
+node_modules/
+__pycache__/
+*.pyc
+
+# Cache ve gecici veriler
+data/cache/
+data/artifacts/
+studio/cache/
+*.log
+
+# Windows spesifik
+Thumbs.db
+desktop.ini
+
+# Uretilen medya
+media/exports/
+data/temp/
+hud-smoke.png
+archive/**/*.mp4
+# Yerel veri
+/data/*.db
+
+/data/
+/workspace/
+/logs/
+/data/videos/
+
+# Mergen OS yedek ciktilari (ops backup): kasa, lisans, push anahtari, DB ve git bundle icerir
+/backups/
+
+# Hassas anahtar dosyalari (konumdan bagimsiz; vault/ altindaki Markdown notlarini etkilemez)
+vault.json
+vapid.json
+license.key
+
+# Gizli/yerel calisma dosyalari (Core baseline)
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+client_secret*.json
+**/google-creds/
+studio/.venv/
+.venv/
+data/exports/
+data/pcuse/
+
+# Duz metin anahtar dosyalari depoya girmesin (2026-10-16)
+free openrouter API.txt
+
+# Derlenmis baslatici (kaynak: scripts/MergenLauncher.cs)
+/Mergen.exe
+
+# Yerel deneme/gelistirme betikleri ve kullanilmayan fixture (kullanici karari 2026-10-23: commit edilmez)
+/scripts/test_*.py
+/scripts/test_*_sim.js
+/scripts/inspect_lively_*.py
+/scripts/order_video.js
+/scripts/update-shortcuts.ps1
+/scripts/set-lively-wallpaper.ps1
+/tests/fixtures/temp-second-brain.json
+
+# e2e test kosucusunun ciktilari (tests/e2e/test-runner.js)
+tests/e2e/results/
+
+# Flutter mobile app data directory
+!apps/nixy_mobile/lib/data/**
+
+# Studio muzik ciktilari (yerelde uretilir; depoya girmez)
+/studio/music/output*.mp3
+# Ruh haline gore muzik klasorleri (2026-11-05): parcalar ve lisans dosyalari kullanicinin; yalniz klasor isaretleri depoda
+/studio/music/*/*
+!/studio/music/*/.gitkeep
+
+# Derleme ciktilari ve imza anahtarlari (depoya girmez)
+/dist/
+*.jks
+*.keystore
+key.properties
+
+# Claude Code kisisel izinleri (depoya girmez)
+.claude/settings.local.json
+
+# Tasinabilir Node (install.ps1 indirir; depoya girmez)
+/runtime/
+
+# Kisisel calisma & devir notlari, toplantı hafizasi, yerel modul ayarlari
+data/mergen.db*
+vault/meetings/
+backups/
+GOREV-DEVIR-*.md
+15_John_*.md
+landing-pages-pack*.zip
+config/modules.json

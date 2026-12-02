@@ -1,0 +1,44 @@
+{
+  "id": "mg-bauhaus",
+  "name": {
+    "tr": "Bauhaus geometrik",
+    "en": "Geometric / Bauhaus Motion"
+  },
+  "family": "motion",
+  "category": "Motion graphics",
+  "fitsTypes": [
+    "code_anim",
+    "kinetic"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": {
+    "bg": "#F1E9DA",
+    "fg": "#1E4FA3",
+    "accent": [
+      "#E03C31",
+      "#F2B705"
+    ]
+  },
+  "motion": "Cream paper (#F1E9DA), primaries red #E03C31, yellow #F2B705, blue #1E4FA3, black #111; strict modular grid (e.g. 240px modules); every move is an integer number of modules; every landing on a grid line. 120 BPM (0.5 s/beat): each beat a module acts — quarter circles rotate 90° about a corner pivot, semicircles slide one module, triangles flip, squares split; rotation pivots alternate (own centre ",
+  "camera": "",
+  "typography": "grid lines draw & the first red circle lands; 2–6s the composition assembles into a Bauhaus poster; 6–8s phase-shifted cascade wave across the grid on the drop; 8–10s freeze into a perfect poster with Swiss typography: \"BAUHAUS\" set vertically in heavy geometric sans + small caps \"FORM · FARBE · FUN",
+  "do": [
+    "Cream paper (#F1E9DA), primaries red #E03C31, yellow #F2B705, blue #1E4FA3, black #111; strict modular grid (e.g. 240px modules); every move is an integer number of modules; every landing on a grid line.",
+    "120 BPM (0.5 s/beat): each beat a module acts — quarter circles rotate 90° about a corner pivot, semicircles slide one module, triangles flip, squares split; rotation pivots alternate (own centre / corner / frame centre).",
+    "grid lines draw & the first red circle lands; 2–6s the composition assembles into a Bauhaus poster; 6–8s phase-shifted cascade wave across the grid on the drop; 8–10s freeze into a perfect poster with Swiss typography: \"BAUHAUS\" set vertically in heavy…",
+    "Easing: power2.inOut or linear — NO overshoot; subtle paper tooth + slight print misregistration allowed."
+  ],
+  "avoid": [],
+  "uses": [],
+  "promptBlock": "Geometric / Bauhaus Motion. Idea: Bauhaus 1919 kinetic poster — mechanical, rational, musical. Look: Cream paper (#F1E9DA), primaries red #E03C31, yellow #F2B705, blue #1E4FA3, black #111; strict modular grid (e.g. 240px modules); every move is an integer number of modules; every landing on a grid line. 120 BPM (0.5 s/beat): each beat a module acts — quarter circles rotate 90° about a corner pivot, semicircles slide one module, triangles flip, squares split; rotation pivots alternate (own centre / corner / frame centre). grid lines draw & the first red circle lands; 2–6s the composition assembles into a Bauhaus poster; 6–8s phase-shifted cascade wave across the grid on the drop; 8–10s freeze into a perfect poster with Swiss typography: \"BAUHAUS\" set vertically in heavy… Easing: power2.inOut or linear — NO overshoot; subtle paper tooth + slight print misregistration allowed.",
+  "source": {
+    "repo": "Vincentwei1021/mg-styles-15",
+    "path": "prompts/09-bauhaus.md",
+    "commit": "269f6ed788cf60aaf9c276b110c548d6e7d353e1",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 Vincentwei1021"
+  }
+}

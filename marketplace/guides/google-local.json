@@ -1,0 +1,28 @@
+{
+  "id": "google-local",
+  "area": "integrations",
+  "connection": "google",
+  "minutes": 8,
+  "title": { "tr": "Google yerel MCP bağlantısını kur", "en": "Set up Google local MCP connection" },
+  "summary": { "tr": "Google Cloud Console üzerinden OAuth Masaüstü istemcisi oluşturup Gmail, Takvim ve Drive'ı yerel olarak bağlarız.", "en": "We create an OAuth Desktop client in Google Cloud Console and link Gmail, Calendar and Drive locally." },
+  "steps": [
+    { "say": { "tr": "Google yerel bağlantısı ile Gmail, Takvim ve Drive doğrudan bilgisayarınız ile Google API arasında çalışır; verileriniz başka bir buluta gitmez. Hazırsanız tamam deyin.",
+               "en": "With Google local connection, Gmail, Calendar and Drive run directly between your computer and Google API; data never goes to another cloud. Say okay when ready." },
+      "go": "/integrations#set-connect", "focus": "set-connect" },
+    { "say": { "tr": "Google Cloud Console Kimlik Bilgileri sayfasını açıyorum. Giriş yapın, 'Kimlik Bilgisi Oluştur' > 'OAuth istemci kimliği' seçip uygulama türünü 'Masaüstü uygulaması' olarak belirleyin. Bitince tamam deyin.",
+               "en": "I am opening the Google Cloud Console Credentials page. Sign in, click 'Create Credentials' > 'OAuth client ID' and select 'Desktop app' as application type. Say okay when done." },
+      "open": "https://console.cloud.google.com/apis/credentials", "userOnly": true },
+    { "say": { "tr": "Google Cloud API Kitaplığı'nı açıyorum. Gmail API, Google Calendar API ve Google Drive API servislerini projenizde etkinleştirin. Bitince tamam deyin.",
+               "en": "I am opening the Google Cloud API Library. Enable Gmail API, Google Calendar API and Google Drive API in your project. Say okay when done." },
+      "open": "https://console.cloud.google.com/apis/library", "userOnly": true },
+    { "say": { "tr": "Kurulum sayfasının Google bölümündeyiz. İstemci Kimliği ve Gizli Anahtarı ilgili kutulara yapıştırıp 'Kaydet'e basın. Anahtarları bana söylemeyin. Bitince tamam deyin.",
+               "en": "We are at the Google section of the Setup page. Paste the Client ID and Secret into the boxes and click 'Save'. Do not read the keys to me. Say okay when done." },
+      "go": "/setup#c8", "focus": "c8", "userOnly": true },
+    { "say": { "tr": "Şimdi Bağlantılar sayfasına dönüyoruz. Gmail, Takvim veya Drive kartında 'Bağlan' düğmesine basın. Açılan onay ekranında hesabınızı seçip erişim iznini siz verin.",
+               "en": "Now returning to Connections page. Click 'Connect' on Gmail, Calendar or Drive card. In the consent window that opens, select your account and grant access yourself." },
+      "go": "/integrations#set-connect", "focus": "set-connect", "userOnly": true, "done": { "connection": "google", "status": ["connected"] } },
+    { "say": { "tr": "Google yerel MCP bağlantısı tamamlandı. Gmail, Takvim ve Drive araçları yerel olarak hazır. Rehber bitti.",
+               "en": "Google local MCP connection is complete. Gmail, Calendar and Drive tools are ready locally. The guide is finished." },
+      "go": "/integrations#set-connect", "focus": "set-connect" }
+  ]
+}

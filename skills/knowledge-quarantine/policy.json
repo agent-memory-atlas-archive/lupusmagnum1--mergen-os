@@ -1,0 +1,12 @@
+{
+  "allowedModules": [
+    "services/core/contextual-mind",
+    "services/core/secret-scanner"
+  ],
+  "network": false,
+  "fsWrite": false,
+  "cloudLLM": false,
+  "budgetUSD": 0,
+  "maxRunMs": 10000,
+  "scopes": []
+}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <script src="/assets/hud-dialog.js"></script>
+  <script src="/assets/hud-theme.js"></script>
+  <link rel="stylesheet" href="/assets/hud-theme.css">
+  <link rel="stylesheet" href="/assets/hud-surface.css">
+  <script src="/assets/hud-surface.js"></script>
+  <meta http-equiv="refresh" content="0; url=/?view=developer">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MERGEN OS · Developer Görünümü</title>
+  <style>
+    body {
+      margin: 0;
+      background: rgb(var(--s-surf-030508));
+      color: rgb(var(--s-cyan));
+      font-family: ui-monospace, Consolas, monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+      gap: 16px;
+    }
+    .neon-pill {
+      border: 1px solid rgba(var(--s-cyan), 0.4);
+      background: rgba(var(--s-cyan), 0.08);
+      padding: 12px 24px;
+      border-radius: 0;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+      box-shadow: 0 0 20px rgba(var(--s-cyan), 0.25);
+    }
+    h1 { margin: 0; font-size: inherit; font-weight: inherit; }
+    a { color: rgb(var(--s-green)); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main class="neon-pill">
+    <h1><b>MERGEN<i>::</i>CODE WORKBENCH</b></h1>
+    <p>Ana HUD içindeki birleşik Developer görünümüne aktarılıyor...</p>
+    <a href="/?view=developer">Hemen Geçin</a> · <a href="/">← HUD</a>
+  </main>
+  <script>
+    location.replace('/?view=developer');
+  </script>
+</body>
+</html>

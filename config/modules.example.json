@@ -1,0 +1,10 @@
+{
+  "onboarded": false,
+  "profile": "personal",
+  "modules": {
+    "personal": true,
+    "b2b_export": false,
+    "creator": false,
+    "developer": false
+  }
+}

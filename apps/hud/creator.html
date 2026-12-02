@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Creator &amp; Revenue</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,-apple-system,'Segoe UI',system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 60px}a{color:var(--cy)}
+h1{font:600 14px ui-monospace,monospace;letter-spacing:.3em;color:var(--cy);margin:0 0 6px}h2{font-size:15px;margin:0 0 10px}
+.card{border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));background:var(--p);padding:16px;margin:14px 0;font-family:ui-monospace,monospace}.muted{color:var(--mu);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:5px 4px;border-bottom:1px solid var(--ln);vertical-align:top}th{color:var(--mu)}
+.pass,.ok{color:var(--gr)}.review,.warn{color:var(--am)}.block{color:var(--rd);font-weight:700}.nodata{color:var(--am)}
+button{border-radius:0;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));border:1px solid rgba(var(--s-red),.55);background:linear-gradient(180deg,rgb(var(--s-surf-101722)),rgb(var(--s-surf-0a1018)));color:rgb(var(--s-acc-e8f7fa));padding:7px 12px;font:700 11px ui-monospace,monospace;letter-spacing:.08em;cursor:pointer;box-shadow:0 0 10px rgba(var(--s-red),.2),inset 0 0 10px rgba(var(--s-red),.08);transition:all .18s ease}
+button:hover:not(:disabled){border-color:rgb(var(--s-red));box-shadow:0 0 18px rgba(var(--s-red),.45),inset 0 0 14px rgba(var(--s-red),.16);transform:translateY(-1px)}
+input,textarea{background:rgb(var(--s-surf-0a0c12));border:1px solid var(--ln);color:var(--tx);border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));padding:7px 9px;font:13px ui-monospace,monospace}
+pre{white-space:pre-wrap;font-size:12.5px;color:var(--mu)}
+.opp-prep-btn{background:linear-gradient(180deg,rgb(var(--s-surf-0c1822)),rgb(var(--s-surf-061017)));color:rgb(var(--s-acc-e8f7fa));border:1px solid rgba(var(--s-cyan),.75);border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));padding:5px 12px;font-weight:700;font-size:11px;font-family:ui-monospace,monospace;letter-spacing:.08em;cursor:pointer;box-shadow:0 0 14px rgba(var(--s-cyan),.35),inset 0 0 10px rgba(var(--s-cyan),.12);transition:all .18s ease}
+.opp-prep-btn:hover:not(:disabled){border-color:rgb(var(--s-cyan));box-shadow:0 0 22px rgba(var(--s-cyan),.6),inset 0 0 14px rgba(var(--s-cyan),.22);transform:translateY(-1px)}
+.job-card{border:1px solid var(--ln);background:rgba(var(--s-ink),.02);padding:9px 12px;cursor:pointer;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));transition:all .18s ease;font-size:12px}
+.job-card:hover,.job-card.selected{border-color:var(--cy);background:rgba(var(--s-cyan),.08);box-shadow:0 0 12px rgba(var(--s-cyan),.25)}
+.job-card .id{font-weight:700;color:var(--cy)}
+@media (max-width:600px){
+  body{overflow-x:hidden}
+  main,.card{max-width:100%;overflow-wrap:anywhere}
+  table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  input,textarea,select,button{max-width:100%}
+  #qJob,#rJob,#rCid{min-width:0;width:100%}
+}
+</style><script src="/assets/mergen-edition.js" defer></script><script src="/assets/video-path.js" defer></script><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>CREATOR &amp; REVENUE</h1>
+<p class="muted">Her şey taslak veya salt-okunurdur: yayın, paylaşım, listeleme, ödeme veya emir yoktur. Gelir: <b>confirmed</b> (platform), <b>pending</b> (kullanıcı girişi), <b>estimated</b> (tahmin) ayrı gösterilir. <a href="/">← HUD</a> · <a href="/operations">Gelir &amp; Operasyon</a></p>
+<div class="card">
+  <h2>İçerik kalite kapısı</h2>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <label style="font-size:12px;color:var(--mu)">Video İşi:</label>
+    <select id="qJob" aria-label="Uzun video işi" style="min-width:240px;flex:1">
+      <option value="">İşler yükleniyor…</option>
+    </select>
+    <button id="qGo">Değerlendir</button>
+  </div>
+  <div id="qJobCards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px"></div>
+  <div id="qOut" style="margin-top:10px"></div>
+</div>
+<div class="card"><h2>Fırsat radarı</h2><div id="opp"></div></div>
+<div class="card">
+  <h2>İçerikten türev taslaklar</h2>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <label style="font-size:12px;color:var(--mu)">Video İşi:</label>
+    <select id="rJob" aria-label="İş #" style="min-width:200px">
+      <option value="">Seçiniz (Video İşi)…</option>
+    </select>
+    <span class="muted">veya İçerik / Türev:</span>
+    <select id="rCid" aria-label="İçerik #" style="min-width:200px">
+      <option value="">Seçiniz (Türev / Fikir)…</option>
+    </select>
+    <button id="rGo">Taslakları üret</button>
+  </div>
+  <div id="rCards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px"></div>
+  <div id="rOut" style="margin-top:10px"></div>
+</div>
+<details class="hx-adv" id="advanced"><summary><b>Gelişmiş</b><small>gelir atfı, teklif taslağı, araştırma, deneme işlemleri</small></summary>
+<div class="card"><h2>Gelir atfı</h2><div id="att"></div></div>
+<div class="card"><h2>Teklif taslağı</h2><p><input id="oNiche" placeholder="Niş"> <input id="oAud" placeholder="Hedef kitle"> <input id="oProb" placeholder="Çözülen sorun" style="width:240px"> <button id="oGo">Taslak oluştur</button></p><pre id="oOut"></pre></div>
+<div class="card"><h2>Araştırma manifestosu</h2><p><input id="resQ" placeholder="Araştırma sorusu" style="width:60%"></p><textarea id="resS" rows="3" style="width:100%" placeholder="Kaynak URL'leri (satır başına bir tane)"></textarea><p><button id="resGo">Manifest oluştur</button></p><div id="resOut" class="muted"></div></div>
+<div class="card" data-mergen-feature="trade"><h2>Paper trading analizi <span class="muted">(salt-okunur; emir yok)</span></h2><div id="pt"></div></div>
+</details>
+</main>
+<script>
+const $=id=>document.getElementById(id); const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function post(p,b){ const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||('HTTP '+r.status)); return j; }
+const get=p=>fetch(p).then(r=>r.json()); const nd=x=>`<span class="nodata">${esc(x||'veri bağlı değil')}</span>`;
+async function load(){
+  try{
+    const pl=await get('/api/pipeline');
+    const jobs=(pl&&pl.jobs)||[];
+    const der=await get('/api/creator/derivatives').catch(()=>[]);
+    const derivList=Array.isArray(der)?der:(der.items||[]);
+
+    if(jobs.length){
+      $('qJob').innerHTML='<option value="">-- Bir video işi seçin --</option>'+
+        jobs.map(j=>`<option value="${j.id}">#${j.id} · ${esc(j.title||j.topic||'Video')} (${esc(j.stage||'taslak')})</option>`).join('');
+      $('qJobCards').innerHTML=jobs.slice(0,6).map(j=>`
+        <div class="job-card" data-qid="${j.id}">
+          <div class="id">#${j.id} <span style="font-weight:normal;color:var(--mu)">${esc(j.stage||'')}</span></div>
+          <div style="margin-top:2px;font-weight:600">${esc(j.title||j.topic||'İsimsiz İş')}</div>
+        </div>
+      `).join('');
+      $('qJobCards').querySelectorAll('.job-card').forEach(c=>{
+        c.onclick=()=>{
+          $('qJob').value=c.dataset.qid;
+          $('qJobCards').querySelectorAll('.job-card').forEach(x=>x.classList.remove('selected'));
+          c.classList.add('selected');
+          $('qGo').click();
+        };
+      });
+    } else {
+      $('qJob').innerHTML='<option value="">Henüz video işi bulunmuyor</option>';
+      $('qJobCards').innerHTML='<div class="muted" style="grid-column:1/-1">Henüz video işi yok.</div>';
+    }
+
+    $('rJob').innerHTML='<option value="">-- Video İşi Seçin (İsteğe Bağlı) --</option>'+
+      jobs.map(j=>`<option value="${j.id}">#${j.id} · ${esc(j.title||j.topic||'Video')}</option>`).join('');
+
+    $('rCid').innerHTML='<option value="">-- Türev / Fikir Seçin (İsteğe Bağlı) --</option>'+
+      derivList.map(d=>`<option value="${d.id}">#${d.id} · ${esc(d.title||d.kind||'Türev')}</option>`).join('');
+
+    const allRep=[
+      ...jobs.slice(0,4).map(j=>({type:'job',id:j.id,label:j.title||j.topic,sub:'Video İşi'})),
+      ...derivList.slice(0,4).map(d=>({type:'cid',id:d.id,label:d.title||d.kind,sub:'Türev / Fikir'}))
+    ];
+    if(allRep.length){
+      $('rCards').innerHTML=allRep.map(r=>`
+        <div class="job-card" data-type="${r.type}" data-id="${r.id}">
+          <div class="id">#${r.id} <span style="font-weight:normal;color:var(--mu)">${esc(r.sub)}</span></div>
+          <div style="margin-top:2px;font-weight:600">${esc(r.label)}</div>
+        </div>
+      `).join('');
+      $('rCards').querySelectorAll('.job-card').forEach(c=>{
+        c.onclick=()=>{
+          $('rCards').querySelectorAll('.job-card').forEach(x=>x.classList.remove('selected'));
+          c.classList.add('selected');
+          if(c.dataset.type==='job'){
+            $('rJob').value=c.dataset.id;
+            $('rCid').value='';
+          } else {
+            $('rCid').value=c.dataset.id;
+            $('rJob').value='';
+          }
+        };
+      });
+    }
+  }catch(e){}
+  try{ const o=await get('/api/creator/opportunities'); $('opp').innerHTML=o.items.length?`<table><tr><th>Tür</th><th>Fırsat</th><th>Kanal</th><th>Puan</th><th>Neden</th><th>Eylem</th></tr>${o.items.map(x=>`<tr><td>${esc(x.kind)}</td><td>${esc(x.title)}</td><td>${esc(x.channel||'')}</td><td>${x.score}</td><td class="muted">${esc(x.why)}</td><td><button type="button" class="opp-prep-btn" data-title="${esc(x.title)}" data-channel="${esc(x.channel||'crypto')}" data-kind="${esc(x.kind)}">🎬 İçeriği Üret &amp; Yayına Hazırla</button></td></tr>`).join('')}</table><div class="muted">${esc(o.note)}</div>`:nd(o.note);
+   $('opp').querySelectorAll('.opp-prep-btn').forEach(btn=>{ btn.onclick=async()=>{ btn.disabled=true; btn.textContent='Kuyruğa alınıyor…'; try{ const res=await post('/api/creator/opportunities/produce',{title:btn.dataset.title,channel:btn.dataset.channel,kind:btn.dataset.kind}); await MergenDialog.alert(res.message||'İçerik üretim hattına aktarıldı ve onay kuyruğuna eklendi.'); load(); }catch(x){ await MergenDialog.alert('Hata: '+x.message); btn.disabled=false; btn.textContent='🎬 İçeriği Üret & Yayına Hazırla'; } }; }); }catch(e){}
+ try{ const a=await get('/api/creator/attribution'); $('att').innerHTML=`<div><b>confirmed:</b> ${a.confirmed.items?a.confirmed.items.map(x=>`${esc(x.title)} $${x.revenueUSD}`).join(' · '):nd(a.confirmed.data)}</div><div><b>pending:</b> ${a.pending.totals?a.pending.totals.map(t=>`${t.s} ${esc(t.currency)}`).join(' · ')+` <span class="muted">${esc(a.pending.note)}</span>`:nd(a.pending.data)}</div><div><b>estimated:</b> ${a.estimated.items?`<span class="muted">${esc(a.estimated.method)}</span><table><tr><th>İçerik</th><th>Tıklama</th><th>Pay</th><th>Tahmini</th></tr>${a.estimated.items.map(x=>`<tr><td>#${x.contentId} ${esc(x.title||'')}</td><td>${x.clicks}</td><td>${x.clickShare}</td><td>${x.estimated.map(e=>e.amount+' '+esc(e.currency)).join(' · ')}</td></tr>`).join('')}</table>`:nd(a.estimated.data)}</div>`; }catch(e){}
+ try{ const p=await get('/api/creator/paper-trading'); const r=p.report; $('pt').innerHTML=`<div class="warn">${esc(r.risk)}</div><div class="muted">Mod: ${esc(r.mode||'—')} · Motor: ${r.engineEnabled?'açık':'kapalı'} · Strateji: ${esc(r.strategy||'—')} · Verilen emir (bu analiz): ${r.ordersPlaced}</div>${r.analysis.trades!=null?`<div>İşlem: ${r.analysis.trades} · kapanan lot: ${r.analysis.closedLots} · gerçekleşen K/Z: ${r.analysis.realizedPnl} · kazanma oranı: ${r.analysis.winRate??'—'} · maks düşüş: ${r.analysis.maxDrawdown}</div><div class="muted">%${p.whatIf.feePct} komisyonla K/Z: ${p.whatIf.withFees.realizedPnl}</div>`:nd(r.analysis.data)}`; }catch(e){}
+}
+$('qGo').onclick=async()=>{ try{ const r=await get('/api/creator/quality/'+$('qJob').value); if(r.error) throw new Error(r.error); $('qOut').innerHTML=`<b class="${r.verdict}">${esc(r.verdict.toUpperCase())}</b> · puan ${r.score}<table>${r.checks.map(c=>`<tr><td>${esc(c.area)}</td><td class="${c.level==='ok'?'ok':c.level}">${esc(c.level)}</td><td>${esc(c.msg)}</td></tr>`).join('')}</table>`; }catch(x){ $('qOut').textContent=x.message; } };
+$('rGo').onclick=async()=>{ try{ const b=$('rJob').value?{pipelineJobId:+$('rJob').value}:{contentId:+$('rCid').value}; const r=await post('/api/creator/repurpose',b); $('rOut').innerHTML=`<div class="muted">${esc(r.note)}</div>${r.items.map(i=>`<div style="border-top:1px solid var(--ln);padding:6px 0"><b>${esc(i.kind)}</b> — ${esc(i.title)}<pre>${esc(i.body)}</pre></div>`).join('')}`; }catch(x){ $('rOut').textContent=x.message; } };
+$('oGo').onclick=async()=>{ try{ const r=await post('/api/creator/offer',{niche:$('oNiche').value,audience:$('oAud').value,problem:$('oProb').value}); $('oOut').textContent=JSON.stringify(r,null,2); }catch(x){ $('oOut').textContent=x.message; } };
+$('resGo').onclick=async()=>{ try{ const r=await post('/api/creator/research',{question:$('resQ').value,sources:$('resS').value.split(/\s+/).filter(Boolean)}); $('resOut').textContent=`Manifest: ${r.file} · ${r.sources} kaynak · SHA-256 ${r.sha256.slice(0,16)}…`; }catch(x){ $('resOut').textContent=x.message; } };
+load();
+</script><script src="/assets/hud-tabs.js" defer></script>
+</body></html>

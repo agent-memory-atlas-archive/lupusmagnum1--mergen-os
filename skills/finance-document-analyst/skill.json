@@ -1,0 +1,29 @@
+{
+  "name": "finance-document-analyst",
+  "version": "1.0.0",
+  "description": "Yapistirilan finans belgesinden tutar ve tarihleri cikarir; hesap numaralarini maskeler, yatirim tavsiyesi vermez.",
+  "risk": "read",
+  "defaultMode": "passive",
+  "requiresApproval": false,
+  "externalEffects": false,
+  "allowedTools": [],
+  "blockedTools": [
+    "youtube_publish",
+    "trade_market",
+    "run_powershell"
+  ],
+  "inputs": [
+    "text"
+  ],
+  "outputs": [
+    "tutarlar",
+    "tarihler",
+    "maskeli metin"
+  ],
+  "evidence": [
+    "skill_runs",
+    "trust_ledger"
+  ],
+  "rollback": "Salt-okunur; geri alinacak etki yok.",
+  "testModeBehavior": "run"
+}

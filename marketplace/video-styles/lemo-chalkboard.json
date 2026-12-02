@@ -1,0 +1,46 @@
+{
+  "id": "lemo-chalkboard",
+  "name": {
+    "tr": "Kara tahta",
+    "en": "Chalkboard"
+  },
+  "family": "cinematic",
+  "category": "Hand-drawn & Painting",
+  "fitsTypes": [
+    "code_anim",
+    "diagram"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": null,
+  "motion": "Chalk speed, measured on our demo: a big character takes about 0.1 s per stroke including the air between strokes (a ten-stroke character about 1 s), labels about 0.04 s per stroke. When reading time and chalk speed pinch in a short film, change the words, not the hand. Camera eases in and out (cubic), never bounces except a whip landing.",
+  "camera": "The camera always faces the board flat on (no perspective tilt).",
+  "typography": "Chinese is hand-authored stroke data (centre lines + stroke type per stroke) drawn by the chalk engine, never a font's outline. English on the board is a single-line OFL handwriting font (EMS family) drawn by the same engine; symbols missing from the font (arrows, plus) are drawn as strokes.",
+  "do": [
+    "A clean, freshly wiped board. One even deep ink green with its own fine grain and very slow mottling. No history on the slate: no old swirls, no ghost lessons, no floating dust, no bokeh.",
+    "Writing that grows like a hand writes.",
+    "Three chalks at most. White for structure, one accent chalk for the single part the lesson tracks, one pale chalk for a second hand (a pupil, a visitor).",
+    "A real object in a real room. Wooden frame, a tray with sticks of chalk, painted tian-zi grids, sliding panels, a wall and a clock around it."
+  ],
+  "avoid": [
+    "Not Whiteboard Explainer: that style is a bright glossy board, coloured markers, floating marker props and magnets, ghost marks of old lessons, and a camera travelling across a knowledge map of many…",
+    "Dirty boards (old swirls, ghosts, floating dust) read as \"messy\", not \"real\". Keep the slate clean and let the grain carry the realism.",
+    "Equal-width polylines look like a plotter and make characters misread. Use stroke-type width and pressure profiles.",
+    "Character data that is structurally wrong is caught at once by native readers: check every character against a reference before shooting."
+  ],
+  "uses": [
+    "Word origins",
+    "Myth-busting",
+    "Lessons"
+  ],
+  "promptBlock": "A real classroom blackboard on which chalk writes itself, stroke by stroke in true stroke order, with no hand, no chalk stick and no eraser in sight. One idea is taught the way a teacher does it: write what people think, wipe it with one pass, write what is true in the same place. Look: A clean, freshly wiped board. One even deep ink green with its own fine grain and very slow mottling. No history on the slate: no old swirls, no ghost lessons, no floating dust, no bokeh. Writing that grows like a hand writes. Three chalks at most. White for structure, one accent chalk for the single part the lesson tracks, one pale chalk for a second hand (a pupil, a visitor). Colour: Ground: deep ink green slate, wood frame, warm white wall and a coloured dado if the room is seen. White chalk carries every structure: characters, lines, labels, arrows. Motion: Chalk speed, measured on our demo: a big character takes about 0.1 s per stroke including the air between strokes (a ten-stroke character about 1 s), labels about 0.04 s per stroke. When reading time and chalk speed pinch in a short film, change the words, not the hand. Camera eases in and out (cubic), never bounces except a whip landing.",
+  "source": {
+    "repo": "lemomo-ai/lemo-opuscar",
+    "path": "styles/chalkboard/STYLE.md",
+    "commit": "143f387ad774525dc9abc0ff05fb5f4bfbaa5f02",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 LemoLab"
+  }
+}

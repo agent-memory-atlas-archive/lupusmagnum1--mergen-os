@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script>
+<link rel="stylesheet" href="/assets/hud-theme.css"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mergen · Video Studio &amp; Edit Timeline</title>
+<style>
+:root{
+  --bg:rgb(var(--s-surf-07080c));
+  --p:rgb(var(--s-surf-0c0f16));
+  --glass:rgba(var(--s-surf-0c0f16),.78);
+  --ln:rgba(var(--s-ink),.08);
+  --tx:rgb(var(--s-text-e9edf3));
+  --mu:rgb(var(--s-mute-8e97a6));
+  --faint:rgb(var(--s-mute-5b6474));
+  --cy:rgb(var(--s-cyan));
+  --am:rgb(var(--s-acc-f7a531));
+  --gr:rgb(var(--s-green-2));
+  --rd:rgb(var(--s-acc-ef4444));
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --sans:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:
+    radial-gradient(1000px 500px at 50% -10%,rgba(var(--s-surf-1e293b),.3),transparent 70%),
+    radial-gradient(800px 400px at 50% 110%,rgba(var(--s-surf-0f172a),.4),transparent 70%),
+    var(--bg);
+  color:var(--tx);
+  font:14px/1.55 var(--sans);
+  min-height:100vh;
+}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 24px 80px}
+
+/* HUD Ust Gezinti Cubugu */
+.hud-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 18px;margin-bottom:22px;border-radius:12px;
+  background:var(--glass);border:1px solid var(--ln);
+  backdrop-filter:blur(12px);
+}
+.hud-nav-left{display:flex;align-items:center;gap:14px}
+.hud-back{display:flex;align-items:center;gap:6px;color:var(--mu);text-decoration:none;font:600 12px var(--mono);letter-spacing:.08em;padding:5px 9px;border-radius:7px;border:1px solid transparent;transition:.18s}
+.hud-back:hover{color:var(--tx);background:rgba(var(--s-ink),.05);border-color:var(--ln)}
+.hud-brand{display:flex;align-items:center;gap:10px}
+.hud-brand img{width:20px;height:20px;filter:drop-shadow(0 0 6px rgba(var(--s-cyan),.4))}
+.hud-brand b{font:700 13px var(--mono);letter-spacing:.24em;color:var(--tx)}
+.hud-tag{font:700 9.5px var(--mono);letter-spacing:.12em;padding:3px 8px;border-radius:6px;background:rgba(var(--s-ink),.05);border:1px solid var(--ln);color:var(--mu)}
+.hud-links{display:flex;gap:14px;align-items:center}
+.hud-links a{color:var(--mu);text-decoration:none;font:500 12.5px var(--sans);transition:.18s}
+.hud-links a:hover{color:var(--cy)}
+/* HUD sayfasi icinde (sheet) ust seridi HUD'un kendi gezinmesi verir; dar ekranda tek basina acilinca serit sarar, harfler dikey ezilmez */
+html.hx-embed .hud-nav{display:none}
+@media(max-width:700px){.hud-nav{flex-wrap:wrap;gap:8px}.hud-links{flex-wrap:wrap;gap:6px 12px}.hud-links a,.hud-brand b,.hud-tag{white-space:nowrap}}
+
+h1{font:700 24px var(--sans);margin:0 0 4px;letter-spacing:-.01em;color:var(--tx)}
+.sub{color:var(--mu);margin:0 0 20px;font-size:13.5px}
+
+/* Bolum Basliklari (.k) - HUD sadeligi */
+.k{
+  font:600 11px var(--mono);
+  letter-spacing:.22em;
+  color:var(--mu);
+  text-transform:uppercase;
+  margin:26px 0 12px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.k::after{content:'';flex:1;height:1px;background:var(--ln)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{
+  border:1px solid var(--ln);
+  border-radius:0;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+  font-family:var(--mono);
+  letter-spacing:.06em;
+  background:var(--p);
+  backdrop-filter:blur(10px);
+  padding:16px;
+  box-shadow:0 4px 18px rgba(var(--s-shade),.25);
+}
+.card.sel{border-color:rgba(var(--s-cyan),.5);background:rgba(var(--s-cyan),.04)}
+.card b{display:block}.card small{color:var(--mu)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* Mergen HUD Dugme Tasarimi */
+button{
+  border:1px solid rgba(var(--s-ink),.14);
+  background:linear-gradient(180deg,rgb(var(--s-surf-101722)),rgb(var(--s-surf-0a1018)));
+  color:rgb(var(--s-acc-e8f7fa));
+  border-radius:0;
+  clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));
+  font-family:var(--mono);
+  letter-spacing:.08em;
+  padding:8px 16px;
+  font:700 11.5px var(--mono);
+  cursor:pointer;
+  transition:all .18s ease;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  box-shadow:0 0 10px rgba(var(--s-shade),.5),inset 0 0 8px rgba(var(--s-ink),.04);
+}
+button:hover:not(:disabled){background:linear-gradient(180deg,rgb(var(--s-surf-141d2b)),rgb(var(--s-surf-0d1520)));border-color:rgba(var(--s-ink),.35);box-shadow:0 0 14px rgba(var(--s-ink),.16)}
+button.pri{
+  background:linear-gradient(180deg,rgb(var(--s-surf-0c1822)),rgb(var(--s-surf-061017)));
+  border:1px solid rgba(var(--s-cyan),.75);
+  color:rgb(var(--s-acc-e8f7fa));
+  box-shadow:0 0 14px rgba(var(--s-cyan),.35),inset 0 0 10px rgba(var(--s-cyan),.12);
+}
+button.pri:hover:not(:disabled){
+  border-color:rgba(var(--s-cyan),.95);
+  box-shadow:0 0 20px rgba(var(--s-cyan),.55),inset 0 0 14px rgba(var(--s-cyan),.2);
+  color:rgb(var(--s-ink));
+}
+button.sec{
+  background:linear-gradient(180deg,rgb(var(--s-surf-101722)),rgb(var(--s-surf-0a1018)));
+  border:1px solid rgba(var(--s-ink),.14);
+  color:rgb(var(--s-acc-e8f7fa));
+  box-shadow:0 0 8px rgba(var(--s-shade),.4);
+}
+button.sec:hover:not(:disabled){
+  border-color:rgba(var(--s-ink),.35);
+  box-shadow:0 0 12px rgba(var(--s-ink),.15);
+}
+button:disabled{opacity:.35;cursor:default;pointer-events:none}
+
+.idea{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));font-family:var(--mono);letter-spacing:.06em;background:var(--p);margin-bottom:8px}
+.sc{width:40px;height:40px;border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));display:grid;place-items:center;font:700 14px var(--mono);background:rgba(var(--s-ink),.04);color:var(--tx);border:1px solid var(--ln)}
+.idea p{margin:2px 0 0;color:var(--mu);font-size:13px}
+.tag{font:600 10px var(--mono);letter-spacing:.1em;color:var(--am);margin-left:8px}
+
+.vid{display:grid;grid-template-columns:260px 1fr;gap:16px;padding:14px;border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));font-family:var(--mono);letter-spacing:.06em;background:var(--p);margin-bottom:12px;align-items:start}
+@media(max-width:700px){.vid{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:minmax(0,1fr)}}
+.vid-thumb-wrap{position:relative;width:260px;aspect-ratio:16/9;border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));overflow:hidden;background:rgb(var(--s-surf-090c12));cursor:pointer;border:1px solid var(--ln)}
+.vid-thumb-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.vid-thumb-wrap:hover .play-overlay{opacity:1}
+.play-overlay{position:absolute;inset:0;background:rgba(var(--s-shade),.5);display:grid;place-items:center;opacity:.7;transition:opacity .18s}
+.play-overlay svg{width:38px;height:38px;fill:var(--cy);filter:drop-shadow(0 0 8px rgba(var(--s-cyan),.5))}
+.st{font:600 11px var(--mono);letter-spacing:.08em;margin:3px 0 6px}
+.st.ready{color:var(--gr)}
+.st.rendering,.st.queued,.st.qc,.st.awaiting_approval{color:var(--am)}
+.st.failed{color:var(--rd)}
+.formula{color:rgb(var(--s-mute-c3cad5));font-size:13.5px}.formula li{margin:3px 0}
+.note{color:var(--mu);font-size:12.5px}
+
+/* Form kontrolleri */
+input:not([type=checkbox]),select,textarea{
+  background:rgb(var(--s-surf-090c12));
+  border:1px solid var(--ln);
+  color:var(--tx);
+  border-radius:0;
+  clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));
+  font-family:var(--mono);
+  letter-spacing:.08em;
+  padding:8px 12px;
+  font:13.5px var(--sans);
+  max-width:100%;
+}
+input[type=checkbox]{accent-color:var(--cy)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--cy);outline-offset:1px;border-color:rgba(var(--s-cyan),.5)}
+textarea{resize:vertical}
+
+/* Kurgu Hatti & Storyboard Timeline */
+.timeline-strip{display:flex;gap:12px;overflow-x:auto;padding:8px 4px 14px;scrollbar-width:thin;scrollbar-color:rgba(var(--s-ink),.18) transparent}
+.timeline-strip::-webkit-scrollbar{height:6px}
+.timeline-strip::-webkit-scrollbar-thumb{background:rgba(var(--s-ink),.15);border-radius:6px}
+.sc-card{
+  flex:0 0 210px;width:210px;
+  background:rgb(var(--s-surf-090c12));
+  border:1px solid var(--ln);
+  border-radius:10px;padding:10px;
+  display:flex;flex-direction:column;gap:8px;
+  cursor:pointer;transition:all .18s ease;text-align:left;
+}
+.sc-card:hover{border-color:rgba(var(--s-cyan),.4);transform:translateY(-2px);box-shadow:0 6px 16px rgba(var(--s-shade),.35)}
+.sc-card.active{border-color:var(--cy);background:rgba(var(--s-cyan),.04)}
+.sc-thumb{width:100%;height:110px;background:rgb(var(--s-surf-10141e));border-radius:6px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center}
+.sc-thumb img{width:100%;height:100%;object-fit:cover}
+.sc-badge{position:absolute;top:5px;left:5px;font:700 9px var(--mono);padding:2px 6px;border-radius:4px;backdrop-filter:blur(4px);letter-spacing:.05em}
+.badge-user{background:rgba(var(--s-cyan),.12);color:var(--cy);border:1px solid rgba(var(--s-cyan),.3)}
+.badge-flux{background:rgba(var(--s-acc-f7a531),.12);color:var(--am);border:1px solid rgba(var(--s-acc-f7a531),.3)}
+.badge-card{background:rgba(var(--s-ink),.06);color:var(--mu);border:1px solid rgba(var(--s-ink),.12)}
+.badge-kinetic{background:rgba(var(--s-cyan),.14);color:var(--cy);border:1px solid rgba(var(--s-cyan),.4)}
+.badge-chart{background:rgba(var(--s-green-2),.14);color:var(--gr);border:1px solid rgba(var(--s-green-2),.4)}
+.badge-diagram{background:rgba(var(--s-cyan),.12);color:var(--cy);border:1px solid rgba(var(--s-cyan),.3)}
+.badge-code{background:rgba(var(--s-acc-f7a531),.14);color:var(--am);border:1px solid rgba(var(--s-acc-f7a531),.4)}
+.badge-audio{background:rgba(var(--s-cyan),.14);color:var(--cy);border:1px solid rgba(var(--s-cyan),.4)}
+.badge-tutor{background:rgba(var(--s-green-2),.14);color:var(--gr);border:1px solid rgba(var(--s-green-2),.4)}
+.sc-time{position:absolute;bottom:5px;right:5px;font:700 9px var(--mono);padding:2px 5px;border-radius:4px;background:rgba(var(--s-shade),.8);color:rgb(var(--s-ink))}
+.sc-text{font-size:12px;line-height:1.4;color:var(--tx);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Video Player Modal */
+.vmodal{position:fixed;inset:0;z-index:9999;background:rgba(var(--s-surf-04060a),.88);backdrop-filter:blur(10px);display:none;place-items:center;padding:20px}
+.vmodal.open{display:grid}
+.vbox{width:min(1100px,94vw);max-height:92vh;background:rgb(var(--s-surf-0c0f16));border:1px solid var(--ln);border-radius:14px;box-shadow:0 14px 44px rgba(var(--s-shade),.6);display:flex;flex-direction:column;overflow:hidden}
+.vheader{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--ln)}
+.vheader b{font:700 14px var(--sans);color:var(--tx)}
+.vclose{width:30px;height:30px;border-radius:50%;border:1px solid var(--ln);background:rgba(var(--s-ink),.05);color:var(--mu);font:700 15px var(--sans);display:grid;place-items:center;cursor:pointer;padding:0}
+.vclose:hover{background:rgba(var(--s-ink),.1);color:var(--tx)}
+.vplayer-wrap{background:rgb(var(--s-shade));display:grid;place-items:center;width:100%;max-height:55vh}
+.vplayer-wrap video{width:100%;max-height:55vh;object-fit:contain}
+.vfooter{padding:12px 18px;overflow-y:auto;max-height:30vh;border-top:1px solid var(--ln);background:rgba(var(--s-shade),.35)}
+</style>
+<script src="/assets/hud-prefs.js"></script><script src="/assets/hud-i18n.js"></script><script src="/assets/video-path.js" defer></script><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body>
+<div class="wrap" role="main">
+
+<!-- HUD Navigasyon Seridi -->
+<header class="hud-nav">
+  <div class="hud-nav-left">
+    <a href="/" class="hud-back">
+      <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+      <span>HUD</span>
+    </a>
+    <div class="hud-brand">
+      <img src="/assets/mergen-signature.svg" alt="Mergen">
+      <b>MERGEN OS</b>
+      <span class="hud-tag">VIDEO STUDIO</span>
+    </div>
+  </div>
+  <nav class="hud-links">
+    <a href="/approvals">Approval Queue</a>
+    <a href="/operations">Operations &amp; Revenue</a>
+    <a href="/gallery">Media Gallery</a>
+    <a href="/creator">Creator Hub</a>
+  </nav>
+</header>
+
+<h1>Video Studio &amp; Edit Timeline</h1>
+<p class="sub">16:9 landscape YouTube and 9:16 vertical Shorts/Reels studio. Your own assets, custom voiceover and the local FLUX.1 diffusion model.</p>
+
+<div class="row">
+  <button class="pri" id="make">Make next video</button>
+  <label class="note"><span>Code animation style</span> <select id="vStyle" aria-label="Code animation style"><option value="">No style</option><option value="auto">Automatic style</option></select></label>
+  <button id="analyze">Analyze niche again</button>
+  <button class="sec" id="choose">Let Mergen pick the best niche</button>
+  <label class="note" style="margin-left:auto"><input type="checkbox" id="auto"> <span>Automatic scripts at 02:00 (render needs approval)</span></label>
+  <select id="sched" aria-label="Schedule"><option value="weekly1">1 per week (Saturday)</option><option value="weekly3">3 per week (Mon, Wed, Fri)</option></select>
+</div>
+<div class="note" id="msg" style="margin-top:8px"></div>
+
+<!-- Custom video studio form -->
+<div class="k">Custom video studio · 16:9 landscape &amp; 9:16 vertical (your media &amp; FLUX diffusion)</div>
+<div class="card lf-compose">
+  <div class="note">Edit a video from your own images, audio file and script. Your images come first; gaps between scenes are filled, if you choose, by the local FLUX.1 diffusion model.</div>
+  <div class="row" style="margin-top:10px">
+    <select id="cFormat" aria-label="Video format" style="font-weight:600">
+      <option value="horizontal">16:9 landscape (YouTube widescreen)</option>
+      <option value="vertical">9:16 vertical (Shorts / Reels / TikTok)</option>
+    </select>
+    <input id="cTitle" placeholder="Video title (e.g. AI Automation Blueprint)" aria-label="Video title" style="flex:2;min-width:220px">
+    <select id="cInfill" aria-label="Visual type and gap fill mode">
+      <option value="flux">Fill gaps with local FLUX.1 AI</option>
+      <option value="none">Use only uploaded images (no stock/AI)</option>
+      <option value="cards">Text card</option>
+      <option value="kinetic">Kinetic Text</option>
+      <option value="chart">Motion Infographic</option>
+      <option value="diagram">Diagram</option>
+      <option value="code_anim">Code Animation</option>
+      <option value="audiogram">Podcast Audiogram</option>
+      <option value="screen_tutorial">Screen Tutorial</option>
+    </select>
+    <select id="cVisualType" aria-label="Visual type">
+      <option value="auto">Auto (Autonomous selection)</option>
+      <option value="kinetic">Kinetic Text</option>
+      <option value="chart">Motion Infographic</option>
+      <option value="diagram">Diagram</option>
+      <option value="code_anim">Code Animation</option>
+      <option value="audiogram">Podcast Audiogram</option>
+      <option value="screen_tutorial">Screen Tutorial</option>
+      <option value="flux">FLUX.1 AI Image</option>
+      <option value="cards">Text card</option>
+    </select>
+  </div>
+  <!-- Audio & Visuals Storage Selector (Browse & Multi-select) -->
+  <div style="margin-top:12px;display:flex;flex-direction:column;gap:10px">
+    <!-- Audio file selector -->
+    <div style="background:rgb(var(--s-surf-090c12));border:1px solid var(--ln);padding:12px;border-radius:4px">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font:700 11px var(--mono);color:var(--cy);letter-spacing:.08em">🎵 AUDIO FILE</span>
+          <span class="note" style="font-size:11px">(Optional · MP3, WAV, M4A, OGG, FLAC, AAC)</span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <input type="file" id="cAudioFile" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.opus,.wma" hidden>
+          <label class="sec" id="cAudioBrowseBtn" for="cAudioFile" style="padding:4px 10px;font-size:11px;cursor:pointer">📁 Browse (Pick Audio)</label>
+          <button type="button" class="sec" id="cAudioExistingBtn" style="padding:4px 9px;font-size:11px">📋 From Existing</button>
+        </div>
+      </div>
+      <div id="cAudioTray" style="min-height:42px;padding:8px 12px;background:rgba(var(--s-ink),.02);border:1px dashed var(--ln);display:flex;align-items:center;gap:10px;flex-wrap:wrap;transition:border-color .18s">
+        <span class="note" id="cAudioEmptyNote">No audio file selected yet. Click "Browse" or drop audio file here.</span>
+      </div>
+      <input id="cAudio" placeholder="Custom audio file / attachment ID (.mp3)" aria-label="Audio file" style="display:none">
+    </div>
+
+    <!-- Visuals (Images & Videos) selector -->
+    <div style="background:rgb(var(--s-surf-090c12));border:1px solid var(--ln);padding:12px;border-radius:4px">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font:700 11px var(--mono);color:var(--gr);letter-spacing:.08em">🖼️ VISUALS &amp; CLIPS</span>
+          <span class="note" id="cImagesCount" style="font-size:11px;color:var(--mu)">(0 files selected)</span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <input type="file" id="cImagesFile" multiple accept="image/*,video/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.mp4,.mov,.mkv,.avi" hidden>
+          <label class="sec" id="cImagesBrowseBtn" for="cImagesFile" style="padding:4px 10px;font-size:11px;cursor:pointer">📁 Browse (Multi-select)</label>
+          <button type="button" class="sec" id="cImagesExistingBtn" style="padding:4px 9px;font-size:11px">📋 From Existing</button>
+          <button type="button" class="sec" id="cImagesClearBtn" style="padding:4px 9px;font-size:11px;display:none;color:var(--rd);border-color:rgba(var(--s-acc-ef4444),.35)">✕ Clear</button>
+        </div>
+      </div>
+      <div id="cImagesDropzone" style="min-height:90px;padding:10px;background:rgba(var(--s-ink),.02);border:1px dashed var(--ln);display:flex;flex-wrap:wrap;gap:10px;align-items:center;transition:border-color .18s">
+        <span class="note" id="cImagesEmptyNote">No visuals or clips added yet. Click "Browse" to multi-select or drop files here.</span>
+      </div>
+      <input id="cImages" placeholder="Image paths or attachment IDs (comma separated)" aria-label="Images" style="display:none">
+    </div>
+  </div>
+  <textarea id="cScript" placeholder="Script text or lines (optional; with an audio recording, lines become scene subtitles)" aria-label="Script" style="width:100%;margin-top:8px;min-height:70px"></textarea>
+  <div class="row" style="margin-top:10px">
+    <button class="pri" id="cCreate">Edit video (prepare storyboard)</button>
+    <span class="note" id="cMsg"></span>
+  </div>
+</div>
+
+<!-- Edit timeline & storyboard review -->
+<div class="k">Active timeline &amp; storyboard review</div>
+<div class="card" id="timelineBox" style="padding:14px">
+  <div class="row" style="justify-content:space-between;margin-bottom:8px">
+    <div>
+      <b id="tlTitle" style="font-size:15px;color:var(--tx)">No timeline selected</b>
+      <div class="note" id="tlMeta">Press "Timeline" on a video below to review its scene timings and images.</div>
+    </div>
+    <div class="row" id="tlActions"></div>
+  </div>
+  <div class="timeline-strip" id="tlStrip">
+    <div class="note" style="padding:16px 0">Select a video to review.</div>
+  </div>
+</div>
+
+<!-- Controlled pipeline / pilot -->
+<div class="k">Controlled pipeline (pilot) · research → sources → draft → script → APPROVAL → render → QC</div>
+<div class="card lf-compose"><div class="note">No step starts on its own. Rendering starts only after you approve; nothing is uploaded or published.</div>
+<div class="row" style="margin-top:10px"><input id="pTitle" placeholder="Topic / working title" aria-label="Topic / working title" style="flex:2;min-width:220px"><select id="pNiche" aria-label="Niche"></select><select id="pLang" aria-label="Language"><option value="en">English (render supported)</option><option value="tr">Turkish (script only)</option></select></div>
+<div class="row" style="margin-top:8px"><input id="pAud" placeholder="Target audience" aria-label="Target audience" style="flex:1;min-width:200px"><input id="pTone" placeholder="Tone" aria-label="Tone" style="flex:1;min-width:160px"><input id="pMin" type="number" min="6" max="12" value="9" style="width:80px" title="minutes"></div>
+<textarea id="pSrc" placeholder="Source URLs (one per line; optional)" aria-label="Source URLs" style="width:100%;margin-top:8px;min-height:60px"></textarea>
+<div class="row" style="margin-top:8px"><button class="pri" id="pCreate">Create draft job</button><span class="note" id="pMsg"></span></div></div>
+<div id="pJobs" style="margin-top:10px"></div>
+
+<div class="k">Niche analysis &amp; trends</div><div class="grid" id="niches"></div>
+<div class="k">Niche success formula</div><div class="card formula" id="formula"><span class="note">No analysis yet.</span></div>
+<div class="k">Original ideas</div><div id="ideas"></div>
+
+<div class="k">Generated videos &amp; render status</div>
+<div id="videos"><div class="note">No videos yet.</div></div>
+</div>
+
+<!-- Built-in video player modal (standard dark HUD modal) -->
+<div class="vmodal" id="vmodal" onclick="if(event.target===this)closePlayer()">
+  <div class="vbox">
+    <div class="vheader">
+      <div class="row">
+        <svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:var(--cy)"><path d="M8 5v14l11-7z"/></svg>
+        <b id="vpTitle">Video player</b>
+        <span class="sc-badge badge-user" id="vpFormat">16:9</span>
+      </div>
+      <button class="vclose" onclick="closePlayer()" aria-label="Close">×</button>
+    </div>
+    <div class="vplayer-wrap">
+      <video id="vplayer" controls playsinline></video>
+    </div>
+    <div class="vfooter">
+      <div style="font:600 11.5px var(--mono);color:var(--mu);margin-bottom:6px;letter-spacing:.12em">TIMELINE SCENES (click to jump to a scene):</div>
+      <div class="timeline-strip" id="vpStrip"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Attachment Selector Modal -->
+<div class="vmodal" id="attModal" onclick="if(event.target===this)closeAttModal()">
+  <div class="vbox" style="max-width:720px">
+    <div class="vheader">
+      <div class="row">
+        <svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:var(--cy)"><path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5a2.5 2.5 0 0 1 5 0v10.5c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5V6H9v9.5a3 3 0 0 0 6 0V5a4 4 0 0 0-8 0v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/></svg>
+        <b id="attModalTitle">Select from Existing Attachments</b>
+      </div>
+      <button class="vclose" onclick="closeAttModal()" aria-label="Close">×</button>
+    </div>
+    <div style="padding:14px;overflow-y:auto;max-height:60vh" id="attModalList">
+      <div class="note">Loading...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const LANG=(()=>{ try{ return window.MergenPrefs.load().lang||'en'; }catch(e){ return 'en'; } })(); const T=s=>{ try{ return window.MergenI18n.t(s,LANG); }catch(e){ return s; } };
+try{ if(window.MergenI18n) window.MergenI18n.apply(LANG); }catch(e){}
+const $=id=>document.getElementById(id); const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const post=b=>fetch('/api/longform',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+function msg(t){ $('msg').textContent=t; }
+const arr=v=>Array.isArray(v)?v:(v==null||v===''?[]:[v]);
+let currentVideoId = null;
+
+function closePlayer(){
+  const m=$('vmodal'); const v=$('vplayer');
+  if(v){ v.pause(); v.src=''; }
+  m.classList.remove('open');
+}
+
+function openPlayer(vidId, title, fmt){
+  currentVideoId = vidId;
+  $('vpTitle').textContent = '#' + vidId + ' ' + (title || 'Video');
+  $('vpFormat').textContent = fmt === 'vertical' ? '9:16 Shorts' : '16:9 Landscape';
+  const v=$('vplayer');
+  v.src = '/api/video/' + vidId + '/file';
+  $('vmodal').classList.add('open');
+  v.play().catch(()=>{});
+  loadStoryboard(vidId, true);
+}
+
+async function loadStoryboard(vidId, forPlayer = false){
+  try {
+    const res = await fetch('/api/video/' + vidId + '/storyboard');
+    if(!res.ok) return;
+    const data = await res.json();
+    const sb = data.storyboard || {};
+    const scenes = sb.scenes || (sb.chapters && sb.chapters[0] && sb.chapters[0].scenes) || [];
+    
+    const durPerScene = (sb.est_minutes ? (sb.est_minutes * 60) : 45) / Math.max(1, scenes.length);
+    
+    const cardsHtml = scenes.map((s, idx)=>{
+      const v = s.visual || {};
+      const typ = v.type || 'card';
+      const isUser = typ === 'user_image' || (typ === 'image' && v.path);
+      const isFlux = typ === 'ai_image' || typ === 'flux';
+      const isKinetic = typ === 'kinetic';
+      const isChart = typ === 'chart' || typ === 'stat';
+      const isDiagram = typ === 'diagram';
+      const isCode = typ === 'code_anim';
+      const isAudio = typ === 'audiogram';
+      const isTutor = typ === 'screen_tutorial';
+      
+      let badgeCls = 'badge-card';
+      let badgeTxt = T('Text card');
+      if (isUser) { badgeCls = 'badge-user'; badgeTxt = T('Your image'); }
+      else if (isFlux) { badgeCls = 'badge-flux'; badgeTxt = 'FLUX.1 AI'; }
+      else if (isKinetic) { badgeCls = 'badge-kinetic'; badgeTxt = T('Kinetic Text'); }
+      else if (isChart) { badgeCls = 'badge-chart'; badgeTxt = T('Motion Infographic'); }
+      else if (isDiagram) { badgeCls = 'badge-diagram'; badgeTxt = T('Diagram'); }
+      else if (isCode) { badgeCls = 'badge-code'; badgeTxt = T('Code Animation'); }
+      else if (isAudio) { badgeCls = 'badge-audio'; badgeTxt = T('Podcast Audiogram'); }
+      else if (isTutor) { badgeCls = 'badge-tutor'; badgeTxt = T('Screen Tutorial'); }
+      
+      const stSec = idx * durPerScene;
+      const endSec = (idx + 1) * durPerScene;
+      const fmtTime = sec => { const m = Math.floor(sec/60), s = Math.floor(sec%60); return `${m}:${s < 10 ? '0' : ''}${s}`; };
+      const timeTxt = `${fmtTime(stSec)} - ${fmtTime(endSec)}`;
+      const thumbSrc = `/api/video/${vidId}/thumb`;
+      
+      return `<div class="sc-card" data-time="${stSec.toFixed(1)}" role="button" tabindex="0" aria-label="${timeTxt}" onclick="seekScene(${stSec.toFixed(1)})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();seekScene(${stSec.toFixed(1)})}">
+        <div class="sc-thumb">
+          <img src="${thumbSrc}" alt="" onerror="this.style.display='none'">
+          <span class="sc-badge ${badgeCls}">${badgeTxt}</span>
+          <span class="sc-time">${timeTxt}</span>
+        </div>
+        <div style="font:700 11px var(--mono);color:var(--tx)">${esc(T('Scene'))} #${idx + 1}</div>
+        <div class="sc-text">${esc(s.say || v.text || v.prompt || '')}</div>
+      </div>`;
+    }).join('');
+
+    if(forPlayer){
+      $('vpStrip').innerHTML = cardsHtml || '<div class="note">' + esc(T('Storyboard scenes could not be parsed.')) + '</div>';
+    } else {
+      $('tlTitle').textContent = `#${data.id} ${esc(data.title || 'Video')}`;
+      $('tlMeta').textContent = `${scenes.length} ${T('scenes')} · ${T('Status')}: ${data.status.toUpperCase()} · ${T(sb.format === 'long' ? '16:9 landscape YouTube' : '9:16 vertical Shorts')}`;
+      $('tlActions').innerHTML = `<button class="pri" onclick="openPlayer(${data.id}, '${esc(data.title)}', '${sb.format==='long'?'horizontal':'vertical'}')">▶ ${esc(T('Open in built-in player'))}</button>`;
+      $('tlStrip').innerHTML = cardsHtml || '<div class="note">' + esc(T('No scene storyboard found for this video.')) + '</div>';
+    }
+  } catch(e) {
+    console.error('Storyboard yuklenemedi:', e);
+  }
+}
+
+function seekScene(sec){
+  const v = $('vplayer');
+  if(v && $('vmodal').classList.contains('open')){
+    v.currentTime = Number(sec);
+    v.play().catch(()=>{});
+  } else if(currentVideoId) {
+    openPlayer(currentVideoId, '', 'horizontal');
+    setTimeout(()=>{
+      const v = $('vplayer');
+      if(v) { v.currentTime = Number(sec); v.play().catch(()=>{}); }
+    }, 400);
+  }
+}
+
+async function load(){
+  const j=await (await fetch('/api/longform')).json();
+  $('auto').checked=!!j.cfg.auto;
+  if(Array.isArray(j.styles)&&$('vStyle').options.length<=2){ for(const st of j.styles){ const o=document.createElement('option'); o.value=st.id; o.textContent=(st.name&&(LANG==='tr'?st.name.tr:st.name.en))||st.id; $('vStyle').appendChild(o); } }
+  if(j.schedule&&j.schedule.key!=='custom') $('sched').value=j.schedule.key;
+  const rk=Object.fromEntries((j.ranking||[]).map(r=>[r.key,r]));
+  $('niches').innerHTML=j.niches.map(n=>`<div class="card ${n.selected?'sel':''}" data-k="${n.key}" style="cursor:pointer"><b>${esc(n.label)}</b><small>channel: ${n.channel}${rk[n.key]?` · ~${rk[n.key].median_views_per_day.toLocaleString()} views/day`:''}</small></div>`).join('');
+  $('niches').querySelectorAll('.card').forEach(c=>c.onclick=async()=>{ await post({cfg:{niche:c.dataset.k}}); load(); });
+  
+  const f=j.report&&j.report.formula;
+  if(f){ const st=j.report.stats||{}; $('formula').innerHTML=`<div class="note">${st.sampled||0} videos studied · median ${st.median_minutes||'?'} min · ${Number(st.median_views_per_day||0).toLocaleString()} views/day</div>
+    <ul>${arr(f.title_patterns).slice(0,4).map(x=>`<li><b style="display:inline">Title:</b> ${esc(x)}</li>`).join('')}${arr(f.structure).slice(0,5).map(x=>`<li>${esc(x)}</li>`).join('')}${arr(f.gaps).slice(0,3).map(x=>`<li><b style="display:inline;color:var(--gr)">Gap:</b> ${esc(x)}</li>`).join('')}</ul>`; }
+  
+  $('ideas').innerHTML=j.ideas.length?j.ideas.map(i=>`<div class="idea"><div class="sc">${i.score||'-'}</div><div><b>${esc(i.title)}</b>${i.status!=='new'?'<span class="tag">'+i.status.toUpperCase()+'</span>':''}<p>${esc(i.angle)}</p></div><button data-id="${i.id}" ${i.status!=='new'?'disabled':''}>Make this</button></div>`).join(''):'<div class="note">No ideas yet — press "Analyze niche again".</div>';
+  $('ideas').querySelectorAll('button[data-id]').forEach(b=>b.onclick=async()=>{ b.disabled=true; await post({create:1,ideaId:+b.dataset.id,style:$('vStyle').value||undefined}); msg(T('The script is being written section by section; rendering will wait for your approval.')); setTimeout(load,4000); });
+  
+  $('videos').innerHTML=j.videos.length?j.videos.map(v=>{
+    const q=v.qc||{};
+    return `<div class="vid">
+      <div class="vid-thumb-wrap" role="button" tabindex="0" aria-label="${esc(v.title)}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPlayer(${v.id}, '${esc(v.title)}', 'horizontal')}" onclick="openPlayer(${v.id}, '${esc(v.title)}', 'horizontal')">
+        <img src="/api/video/${v.id}/thumb" alt="" onerror="this.style.visibility='hidden'">
+        <div class="play-overlay">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+      </div>
+      <div>
+        <b style="font-size:15px">#${v.id} ${esc(v.title)}</b>
+        <div class="st ${v.status}">${v.status.toUpperCase()}${q.minutes?' · '+q.minutes+' min':''}${q.score!=null?' · QC '+q.score+'/10':''}${q.verdict?' · '+q.verdict:''}</div>
+        ${q.chapters?`<pre class="note" style="white-space:pre-wrap;margin:6px 0 0">${esc(q.chapters)}</pre>`:''}
+        ${(q.issues||[]).slice(0,3).map(x=>`<div class="note">• ${esc(x.problem)}</div>`).join('')}
+        <div class="row" style="margin-top:10px">
+          <button class="pri" onclick="openPlayer(${v.id}, '${esc(v.title)}', 'horizontal')">▶ ${esc(T('Built-in player'))}</button>
+          <button onclick="loadStoryboard(${v.id})">🔍 ${esc(T('Timeline'))}</button>
+          ${v.status==='awaiting_approval'?`<button class="pri" data-appr="${v.id}">${T('Approve render')}</button>`:''}
+          ${v.status==='ready'?`<button class="sec" onclick="quickExtractAudio(${v.id})">🎵 ${T('Extract Audio')}</button><button class="sec" onclick="quickCropShorts(${v.id})">📱 ${T('Crop 9:16 Shorts')}</button>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join(''):'<div class="note">' + esc(T('No videos yet.')) + '</div>';
+  
+  $('videos').querySelectorAll('button[data-appr]').forEach(b=>b.onclick=async()=>{
+    if(!await MergenDialog.confirm(T('Start rendering this video? The computer will work hard for 15–40 min. Nothing is uploaded to YouTube.'))) return;
+    const r=await post({approve:+b.dataset.appr});
+    msg(r.error||T('Queued for render.'));
+    load();
+  });
+
+  if(j.videos.length && !currentVideoId){
+    loadStoryboard(j.videos[0].id);
+  }
+
+  loadJobs();
+}
+
+// Controlled Pipeline Jobs
+const PST={draft:'Draft',queued:'Queued',running:'Running',awaiting_approval:'AWAITING APPROVAL',rendering:'Render/QC',done:'Done',failed:'Failed',cancelled:'Cancelled'};
+async function papi(p,b){ const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||('HTTP '+r.status)); return j; }
+async function loadJobs(){ try{ const j=await (await fetch('/api/pipeline')).json(); if(!$('pNiche').options.length) $('pNiche').innerHTML=j.niches.map(n=>`<option value="${n.key}">${esc(n.label)}</option>`).join('');
+  const det=await Promise.all(j.jobs.slice(0,8).map(x=>fetch('/api/pipeline/'+x.id).then(r=>r.json())));
+  $('pJobs').innerHTML=det.map(d=>{ const e=d.estimates||{}; const sc=(d.data&&d.data.scriptSummary)||null; const meta=d.data&&d.data.metadata; const src=(d.data&&d.data.sources)||[];
+   return `<div class="card" style="margin-bottom:8px"><b>#${d.id} ${esc(d.title)}</b><div class="st ${d.status}">${esc(T(PST[d.status]||d.status))} · ${esc(T('stage'))}: ${esc(d.stage)}${d.content_id?' · '+esc(T('content'))+' #'+d.content_id:''}</div>
+   ${d.error?`<div class="note" style="color:var(--rd)">${esc(d.error)}</div>`:''}${sc?`<div class="note">${esc(T('Script: '+sc.words+' words · ~'+sc.estMinutes+' min · '+sc.chapters+' chapters · '+sc.scenes+' scenes'))}</div>`:''}
+   ${src.length?`<details><summary class="note">${esc(T(src.length+' sources (reference only)'))}</summary>${src.map(s=>`<div class="note">[${esc(s.id)}] ${esc(s.title)} — <i>${esc(s.license)}</i></div>`).join('')}</details>`:''}
+   ${d.status==='awaiting_approval'?`<div class="note">${esc(T('Estimate'))}: ${e.renderMinutes?e.renderMinutes+' '+esc(T('min render')):esc(e.renderBasis)} · disk ~${e.needGB} GB (${esc(T('free'))} ${e.freeGB??'?'} GB)${e.langOk===false?' · <b style="color:var(--rd)">'+esc(T('rendering is not supported in this language'))+'</b>':''}</div>`:''}
+   ${meta?`<details><summary class="note">${esc(T('Draft metadata (not uploaded)'))}</summary><div class="note">${(meta.titles||[]).map(esc).join('<br>')}</div><pre class="note" style="white-space:pre-wrap">${esc(meta.description)}</pre></details>`:''}
+   <div class="row" style="margin-top:8px">${d.status==='draft'?`<button data-a="start" data-id="${d.id}">${esc(T('Start research'))}</button>`:''}${d.status==='awaiting_approval'?`<button class="pri" data-a="approve-render" data-id="${d.id}">${esc(T('Approve render'))}</button>`:''}${['failed','cancelled'].includes(d.status)?`<button data-a="retry" data-id="${d.id}">${esc(T('Retry'))}</button>`:''}${!['done','cancelled'].includes(d.status)?`<button class="sec" data-a="cancel" data-id="${d.id}">${esc(T('Cancel'))}</button>`:''}</div></div>`; }).join('')||'<div class="note">'+esc(T('No jobs yet.'))+'</div>';
+  $('pJobs').querySelectorAll('button[data-a]').forEach(b=>b.onclick=async()=>{ try{ if(b.dataset.a==='cancel'&&!await MergenDialog.confirm(T('Cancel this job?'))) return; await papi(`/api/pipeline/${b.dataset.id}/${b.dataset.a}`); loadJobs(); }catch(x){ $('pMsg').textContent=x.message; } }); }catch(e){} }
+
+$('pCreate').onclick=async()=>{ try{ const r=await papi('/api/pipeline',{title:$('pTitle').value,niche:$('pNiche').value,lang:$('pLang').value,audience:$('pAud').value,tone:$('pTone').value,minutes:+$('pMin').value,sourceUrls:$('pSrc').value.split(/\s+/).filter(Boolean)}); $('pMsg').textContent=T('Draft #'+r.id+' created. Press "Start research" to begin.'); loadJobs(); }catch(x){ $('pMsg').textContent=x.message; } };
+
+// --- Custom Studio Media Selection (Audio & Visuals) ---
+let selectedAudio = null;
+let selectedImages = [];
+let attModalTarget = null;
+
+function formatSize(b) {
+  if (!b) return '';
+  return b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
+}
+
+async function handleAudioUpload(file) {
+  if (!file) return;
+  const tray = $('cAudioTray');
+  const emptyNote = $('cAudioEmptyNote');
+  if (emptyNote) emptyNote.style.display = 'none';
+
+  const loading = document.createElement('div');
+  loading.className = 'sc-card';
+  loading.style.cssText = 'flex:0 0 auto;width:auto;padding:6px 12px;background:rgba(40,217,236,.1);border:1px solid var(--cy);color:var(--cy);font-size:12px;display:flex;align-items:center;gap:6px';
+  loading.textContent = '⏳ ' + file.name + ' ' + T('uploading...');
+  tray.appendChild(loading);
+
+  try {
+    const res = await fetch('/api/attach', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/octet-stream',
+        'X-File-Name': encodeURIComponent(file.name)
+      },
+      body: file
+    });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.code || 'ATTACH_FAILED');
+    setAudioAttachment(j, file);
+  } catch (err) {
+    if (window.MergenDialog) MergenDialog.alert(T('Could not attach audio') + ': ' + err.message); else msg(T('Could not attach audio') + ': ' + err.message);
+    if (loading.parentNode) loading.parentNode.removeChild(loading);
+    if (!selectedAudio && emptyNote) emptyNote.style.display = '';
+  }
+}
+
+function setAudioAttachment(att, fileObj = null) {
+  selectedAudio = att;
+  $('cAudio').value = att.id;
+  const tray = $('cAudioTray');
+  tray.innerHTML = '';
+
+  const chip = document.createElement('div');
+  chip.style.cssText = 'display:flex;align-items:center;gap:12px;width:100%;flex-wrap:wrap;background:rgba(12,15,22,.9);padding:8px 12px;border-radius:4px;border:1px solid rgba(40,217,236,.4)';
+
+  const icon = document.createElement('span');
+  icon.textContent = '🎵';
+  icon.style.cssText = 'font-size:20px';
+  chip.appendChild(icon);
+
+  const info = document.createElement('div');
+  info.style.cssText = 'flex:1;min-width:180px';
+  const nameEl = document.createElement('div');
+  nameEl.style.cssText = 'font:700 12.5px var(--mono);color:var(--tx)';
+  nameEl.textContent = att.name;
+  const metaEl = document.createElement('div');
+  metaEl.className = 'note';
+  metaEl.style.cssText = 'font-size:11px;color:var(--cy);margin-top:2px';
+  metaEl.textContent = (att.bytes ? formatSize(att.bytes) + ' · ' : '') + 'ID: ' + att.id;
+  info.appendChild(nameEl);
+  info.appendChild(metaEl);
+  chip.appendChild(info);
+
+  if (fileObj && window.URL && window.URL.createObjectURL) {
+    try {
+      const aud = document.createElement('audio');
+      aud.controls = true;
+      aud.src = window.URL.createObjectURL(fileObj);
+      aud.style.cssText = 'height:30px;max-width:240px';
+      chip.appendChild(aud);
+    } catch (_) {}
+  }
+
+  const delBtn = document.createElement('button');
+  delBtn.type = 'button';
+  delBtn.className = 'sec';
+  delBtn.textContent = '✕ ' + T('Remove');
+  delBtn.style.cssText = 'padding:4px 10px;font-size:11px;color:var(--rd);border-color:rgba(239,68,68,.3)';
+  delBtn.onclick = () => {
+    selectedAudio = null;
+    $('cAudio').value = '';
+    tray.innerHTML = '';
+    const empty = document.createElement('span');
+    empty.className = 'note';
+    empty.id = 'cAudioEmptyNote';
+    empty.textContent = T('No audio file selected yet. Click "Browse" or drop audio here.');
+    tray.appendChild(empty);
+  };
+  chip.appendChild(delBtn);
+
+  tray.appendChild(chip);
+}
+
+async function handleImagesUpload(files) {
+  if (!files || !files.length) return;
+  const arr = Array.from(files);
+  const dropzone = $('cImagesDropzone');
+  const emptyNote = $('cImagesEmptyNote');
+  if (emptyNote) emptyNote.style.display = 'none';
+
+  for (const file of arr) {
+    const loadingCard = document.createElement('div');
+    loadingCard.className = 'sc-card';
+    loadingCard.style.cssText = 'flex:0 0 140px;width:140px;height:95px;display:flex;align-items:center;justify-content:center;background:#090c12;border:1px dashed var(--gr);font-size:11px;color:var(--gr);text-align:center;padding:6px';
+    loadingCard.textContent = '⏳ ' + (file.name.length > 14 ? file.name.slice(0, 12) + '…' : file.name);
+    dropzone.appendChild(loadingCard);
+
+    try {
+      const res = await fetch('/api/attach', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/octet-stream',
+          'X-File-Name': encodeURIComponent(file.name)
+        },
+        body: file
+      });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.code || 'ATTACH_FAILED');
+      if (loadingCard.parentNode) loadingCard.parentNode.removeChild(loadingCard);
+      addImageAttachment(j, file);
+    } catch (err) {
+      if (loadingCard.parentNode) loadingCard.parentNode.removeChild(loadingCard);
+      if (window.MergenDialog) MergenDialog.alert(T('Could not attach file') + ' (' + file.name + '): ' + err.message); else msg(T('Could not attach file') + ' (' + file.name + '): ' + err.message);
+    }
+  }
+  updateImagesUI();
+}
+
+function addImageAttachment(att, fileObj = null) {
+  if (selectedImages.some(x => x.id === att.id)) return;
+  let thumbUrl = '';
+  if (fileObj && window.URL && window.URL.createObjectURL) {
+    try { thumbUrl = window.URL.createObjectURL(fileObj); } catch (_) {}
+  }
+  selectedImages.push({
+    id: att.id,
+    name: att.name,
+    bytes: att.bytes,
+    fileObj,
+    thumbUrl
+  });
+  updateImagesUI();
+}
+
+function removeImageAttachment(id) {
+  selectedImages = selectedImages.filter(x => x.id !== id);
+  updateImagesUI();
+}
+
+function updateImagesUI() {
+  const dropzone = $('cImagesDropzone');
+  dropzone.innerHTML = '';
+  $('cImages').value = selectedImages.map(x => x.id).join(',');
+  $('cImagesCount').textContent = '(' + selectedImages.length + ' ' + T('files selected') + ')';
+  $('cImagesClearBtn').style.display = selectedImages.length ? 'inline-flex' : 'none';
+
+  if (!selectedImages.length) {
+    const empty = document.createElement('span');
+    empty.className = 'note';
+    empty.id = 'cImagesEmptyNote';
+    empty.textContent = T('No visuals or clips added yet. Click "Browse" to multi-select from storage or drop files here.');
+    dropzone.appendChild(empty);
+    return;
+  }
+
+  selectedImages.forEach((img, idx) => {
+    const card = document.createElement('div');
+    card.className = 'sc-card';
+    card.style.cssText = 'flex:0 0 160px;width:160px;background:#090c12;border:1px solid var(--ln);border-radius:6px;padding:6px;position:relative;display:flex;flex-direction:column;gap:6px';
+
+    const sceneBadge = document.createElement('span');
+    sceneBadge.className = 'sc-badge badge-user';
+    sceneBadge.style.cssText = 'position:absolute;top:8px;left:8px;z-index:2;font-weight:700';
+    sceneBadge.textContent = '#' + (idx + 1);
+    card.appendChild(sceneBadge);
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.title = T('Remove');
+    delBtn.textContent = '✕';
+    delBtn.style.cssText = 'position:absolute;top:8px;right:8px;z-index:2;width:22px;height:22px;padding:0;background:rgba(0,0,0,.75);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:50%;display:grid;place-items:center;cursor:pointer;font-size:12px';
+    delBtn.onclick = e => {
+      e.stopPropagation();
+      removeImageAttachment(img.id);
+    };
+    card.appendChild(delBtn);
+
+    const thumbWrap = document.createElement('div');
+    thumbWrap.style.cssText = 'width:100%;height:85px;background:#10141e;border-radius:4px;overflow:hidden;display:flex;align-items:center;justify-content:center';
+
+    const isVideo = /\.(mp4|mov|mkv|avi|webm)$/i.test(img.name);
+    if (img.thumbUrl && !isVideo) {
+      const imgEl = document.createElement('img');
+      imgEl.src = img.thumbUrl;
+      imgEl.alt = img.name;
+      imgEl.style.cssText = 'width:100%;height:100%;object-fit:cover';
+      thumbWrap.appendChild(imgEl);
+    } else {
+      const placeholder = document.createElement('span');
+      placeholder.textContent = isVideo ? '🎬 VIDEO' : '🖼️ ' + (img.name.slice(-4).toUpperCase());
+      placeholder.style.cssText = 'font:700 11px var(--mono);color:' + (isVideo ? 'var(--cy)' : 'var(--mu)');
+      thumbWrap.appendChild(placeholder);
+    }
+    card.appendChild(thumbWrap);
+
+    const lbl = document.createElement('div');
+    lbl.style.cssText = 'font:600 11px var(--mono);color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+    lbl.textContent = img.name;
+    card.appendChild(lbl);
+
+    dropzone.appendChild(card);
+  });
+}
+
+$('cAudioFile').onchange = () => {
+  const f = $('cAudioFile').files[0];
+  $('cAudioFile').value = '';
+  if (f) handleAudioUpload(f);
+};
+
+$('cImagesFile').onchange = () => {
+  const files = Array.from($('cImagesFile').files || []);
+  $('cImagesFile').value = '';
+  if (files.length) handleImagesUpload(files);
+};
+
+$('cImagesClearBtn').onclick = () => {
+  selectedImages = [];
+  updateImagesUI();
+};
+
+const cAudioTrayEl = $('cAudioTray');
+cAudioTrayEl.ondragover = e => { e.preventDefault(); cAudioTrayEl.style.borderColor = 'var(--cy)'; };
+cAudioTrayEl.ondragleave = () => { cAudioTrayEl.style.borderColor = 'var(--ln)'; };
+cAudioTrayEl.ondrop = e => {
+  e.preventDefault();
+  cAudioTrayEl.style.borderColor = 'var(--ln)';
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) handleAudioUpload(e.dataTransfer.files[0]);
+};
+
+const cImgDropzoneEl = $('cImagesDropzone');
+cImgDropzoneEl.ondragover = e => { e.preventDefault(); cImgDropzoneEl.style.borderColor = 'var(--gr)'; };
+cImgDropzoneEl.ondragleave = () => { cImgDropzoneEl.style.borderColor = 'var(--ln)'; };
+cImgDropzoneEl.ondrop = e => {
+  e.preventDefault();
+  cImgDropzoneEl.style.borderColor = 'var(--ln)';
+  if (e.dataTransfer.files && e.dataTransfer.files.length) handleImagesUpload(e.dataTransfer.files);
+};
+
+async function openAttModal(target) {
+  attModalTarget = target;
+  const modal = $('attModal');
+  const title = $('attModalTitle');
+  const list = $('attModalList');
+  title.textContent = target === 'audio'
+    ? T('Pick from Existing Audio Attachments')
+    : T('Pick from Existing Visual Attachments');
+  list.innerHTML = '<div class="note">' + T('Loading...') + '</div>';
+  modal.classList.add('open');
+
+  try {
+    const res = await fetch('/api/attachments');
+    const data = await res.json();
+    const items = (data.attachments || []).filter(a => {
+      if (target === 'audio') return a.kind === 'audio';
+      return a.kind === 'image' || a.kind === 'video';
+    });
+
+    if (!items.length) {
+      list.innerHTML = '<div class="note">' + (target === 'audio'
+        ? T('No audio attachments found. Use "Browse" to add from disk.')
+        : T('No visual attachments found. Use "Browse" to add from disk.')) + '</div>';
+      return;
+    }
+
+    list.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px">' + items.map(a => {
+      const isAud = a.kind === 'audio';
+      const isSelected = target === 'audio' ? (selectedAudio && selectedAudio.id === a.id) : selectedImages.some(x => x.id === a.id);
+      return `<div class="card" style="padding:10px;cursor:pointer;border-color:${isSelected?'var(--cy)':'var(--ln)'};background:${isSelected?'rgba(40,217,236,.08)':'var(--p)'}" onclick="toggleAttachmentPick('${a.id}','${esc(a.name)}',${a.bytes||0},'${a.kind}')">
+        <div style="font:700 12px var(--mono);color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${isAud?'🎵 ':'🖼️ '}${esc(a.name)}</div>
+        <div class="note" style="font-size:11px;margin-top:4px">${formatSize(a.bytes)} · ID: ${a.id.slice(0,8)}…</div>
+        <button type="button" class="sec" style="margin-top:8px;width:100%;font-size:10.5px">${isSelected ? '✓ ' + T('Selected') : '+ ' + T('Add')}</button>
+      </div>`;
+    }).join('') + '</div>';
+  } catch (err) {
+    list.innerHTML = `<div class="note" style="color:var(--rd)">${esc(err.message)}</div>`;
+  }
+}
+
+function closeAttModal() {
+  $('attModal').classList.remove('open');
+}
+
+function toggleAttachmentPick(id, name, bytes, kind) {
+  if (attModalTarget === 'audio') {
+    setAudioAttachment({ id, name, bytes, kind });
+    closeAttModal();
+  } else {
+    const exists = selectedImages.some(x => x.id === id);
+    if (exists) {
+      removeImageAttachment(id);
+    } else {
+      addImageAttachment({ id, name, bytes, kind });
+    }
+    openAttModal('images');
+  }
+}
+
+async function quickExtractAudio(vidId) {
+  msg(T('Extracting audio from video...'));
+  try {
+    const res = await fetch('/api/tools/convert', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ file: 'data/videos/' + vidId + '/video.mp4', action: 'extract_audio' })
+    });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error || 'Audio extraction failed');
+    msg(T('Audio extracted successfully!'));
+    if (window.MergenDialog) MergenDialog.alert(T('Audio extracted!') + '\n' + (j.outPath || ''));
+  } catch (e) {
+    msg(T('Error:') + ' ' + e.message);
+  }
+}
+
+async function quickCropShorts(vidId) {
+  msg(T('Cropping video to 9:16 Shorts...'));
+  try {
+    const res = await fetch('/api/tools/convert', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ file: 'data/videos/' + vidId + '/video.mp4', action: 'crop_9_16' })
+    });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error || 'Cropping failed');
+    msg(T('9:16 Shorts cropped successfully!'));
+    if (window.MergenDialog) MergenDialog.alert(T('9:16 Shorts produced!') + '\n' + (j.outPath || ''));
+  } catch (e) {
+    msg(T('Error:') + ' ' + e.message);
+  }
+}
+
+$('cAudioExistingBtn').onclick = () => openAttModal('audio');
+$('cImagesExistingBtn').onclick = () => openAttModal('images');
+
+$('cCreate').onclick=async()=>{
+  try{
+    $('cCreate').disabled=true;
+    $('cMsg').textContent=T('Preparing the video storyboard and edit...');
+    const imgs=$('cImages').value.split(',').map(s=>s.trim()).filter(Boolean);
+    const r=await post({
+      create: 1,
+      format: $('cFormat').value,
+      title: $('cTitle').value,
+      script: $('cScript').value,
+      audio: $('cAudio').value,
+      images: imgs,
+      infill: $('cInfill').value
+    });
+    $('cMsg').textContent=T('Video edit ready') + (r.id ? ' (#' + r.id + ')' : '') + '. ' + T('Review and approve it in the timeline.');
+    setTimeout(()=>{ $('cCreate').disabled=false; load(); }, 2000);
+  }catch(x){
+    $('cCreate').disabled=false;
+    $('cMsg').textContent=T('Error')+': '+x.message;
+  }
+};
+
+$('make').onclick=async()=>{ $('make').disabled=true; await post({create:1,style:$('vStyle').value||undefined}); msg(T('The script is being written. To render, use the "Approve render" button on the videos below.')); setTimeout(()=>{ $('make').disabled=false; load(); },5000); };
+$('analyze').onclick=async()=>{ await post({analyze:1}); msg('Studying the niche on YouTube… ideas appear in about a minute.'); setTimeout(load,45000); };
+$('choose').onclick=async()=>{ await post({choose:1}); msg('Measuring all niches, then analyzing the winner… about 2 minutes.'); setTimeout(load,90000); };
+$('auto').onchange=()=>post({cfg:{auto:$('auto').checked}}); $('sched').onchange=()=>post({cfg:{schedule:$('sched').value}});
+load(); setInterval(load,30000);
+</script></body></html>

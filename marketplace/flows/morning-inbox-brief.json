@@ -1,0 +1,26 @@
+{
+  "name": "morning-inbox-brief",
+  "title": "Morning inbox brief",
+  "description": "Weekday morning: reads new Gmail (reply drafts go to Approvals), finds unanswered threads and sends you a short brief.",
+  "schedule": "weekdays 08:00",
+  "steps": [
+    {
+      "id": "triage",
+      "tool": "inbox_triage_auto",
+      "args": {
+        "max": 5
+      }
+    },
+    {
+      "id": "waiting",
+      "tool": "mail_insights_scan",
+      "args": {
+        "kind": "unanswered"
+      }
+    },
+    {
+      "id": "brief",
+      "ai": "Write a morning email brief of at most 8 lines from the two results below: first what needs a reply today, then reply drafts waiting for approval, then threads still waiting for an answer.\n\nNew mail:\n{{triage}}\n\nUnanswered:\n{{waiting}}"
+    }
+  ]
+}

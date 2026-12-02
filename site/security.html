@@ -1,0 +1,241 @@
+<!doctype html>
+<!-- Mergen OS guvenlik ve gizlilik sayfasi (2026-11-06). Stil index.html ile ayni (kopya; degisirse ikisi birlikte). Statik, cerezsiz, dis betik YOK. Her madde depodaki bir dosyaya dayanir. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mergen OS: security and privacy</title>
+<meta name="description" content="What Mergen OS may do on its own, what always asks first, what it never does, and where your data goes. Every point links to the code.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05070b">
+<link rel="icon" href="favicon.ico">
+<style>
+:root{
+  --bg:#05070b; --bg2:#080a0f; --panel:#0c0f15; --panel2:#11151d; --line:rgba(255,255,255,.09); --tx:#e8ecf2; --mu:#a3acba; --fa:#5c6575;
+  --rd:#ff3056; --rd2:#780a1e; --rdglow:rgba(255,48,86,.35); --rdsoft:rgba(255,48,86,.12);
+  --cy:#28d9ec; --gr:#35e0a1; --am:#ffb547;
+  --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace; --sans:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;
+  --cut:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(900px 520px at 85% -10%,rgba(255,48,86,.16),transparent 60%),radial-gradient(700px 420px at -10% 35%,rgba(120,10,30,.22),transparent 60%),radial-gradient(600px 300px at 50% 110%,rgba(40,217,236,.05),transparent 70%)}
+/* tarama cizgileri */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(180deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+a{color:var(--rd);text-decoration:none} a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
+.mono{font-family:var(--mono)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* etiketler */
+.tag{font:600 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--rd)}
+.tag b{color:var(--fa);font-weight:600}
+.status{display:inline-flex;align-items:center;gap:8px;font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mu);padding:7px 10px;border:1px solid var(--line);background:rgba(255,255,255,.02);clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.status i{font-style:normal;color:var(--rd)}
+.status .blip{width:7px;height:7px;background:var(--rd);box-shadow:0 0 8px var(--rd);animation:blip 1.6s steps(2) infinite}
+@keyframes blip{50%{opacity:.25}}
+
+/* pah kirik paneller ve neon kenar */
+.cut{clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.panel{position:relative;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(135deg,rgba(255,48,86,.55),rgba(255,255,255,.07) 30%,rgba(255,255,255,.07) 70%,rgba(255,48,86,.35)) border-box;border:1px solid transparent;padding:22px}
+.panel::before{content:"";position:absolute;left:0;top:0;width:calc(var(--cut) + 2px);height:calc(var(--cut) + 2px);background:linear-gradient(135deg,var(--rd) 50%,transparent 50%);opacity:.9}
+.panel p{margin:0;color:var(--mu);font-size:15px}
+.panel h3{font:600 17px/1.3 var(--sans);margin:0 0 8px}
+.panel .k{font:600 11px var(--mono);color:var(--rd);margin-bottom:10px;letter-spacing:.14em;text-transform:uppercase}
+
+header{position:sticky;top:0;z-index:20;background:rgba(5,7,11,.85);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,48,86,.25)}
+header .wrap{display:flex;align-items:center;gap:14px;height:62px}
+header img{width:28px;height:28px}
+header .brand{font:700 15px var(--mono);letter-spacing:.08em;color:var(--tx);white-space:nowrap}
+header .brand:hover{text-decoration:none}
+header nav{margin-left:auto;display:flex;gap:18px;font:500 13px var(--mono)}
+header nav a{color:var(--mu)} header nav a:hover{color:var(--tx);text-decoration:none}
+.btn{display:inline-block;font:600 14px var(--mono);letter-spacing:.04em;padding:12px 20px;border:1px solid var(--rd);color:#fff;background:linear-gradient(180deg,var(--rd),#d81f45);box-shadow:0 0 22px var(--rdglow);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.btn:hover{text-decoration:none;filter:brightness(1.1)}
+.btn.ghost{background:transparent;color:var(--rd);box-shadow:none}
+header .btn{padding:8px 14px;font-size:13px}
+
+section{padding:88px 0;border-bottom:1px solid var(--line);position:relative}
+h1{font:800 clamp(38px,6.4vw,70px)/1.02 var(--sans);letter-spacing:-.025em;margin:18px 0}
+h1 em{font-style:normal;color:var(--rd);text-shadow:0 0 28px var(--rdglow)}
+h2{font:700 clamp(26px,3.8vw,40px)/1.12 var(--sans);letter-spacing:-.015em;margin:14px 0 18px}
+p.lead{font-size:19px;color:var(--mu);max-width:640px}
+.sub{color:var(--mu);max-width:720px;margin:0 0 28px}
+
+/* kahraman */
+.hero{padding:72px 0 0;border-bottom:0}
+.hero .cols{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.slogan{display:inline-block;margin-top:18px;font:700 15px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--tx);position:relative}
+.slogan::before{content:"> ";color:var(--rd)}
+.glitch{position:relative}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;left:0;top:0;width:100%;overflow:hidden;opacity:0;pointer-events:none}
+.glitch::before{color:var(--rd);transform:translate(-2px,0);animation:gl1 7s infinite steps(1)}
+.glitch::after{color:var(--cy);transform:translate(2px,0);animation:gl2 7s infinite steps(1)}
+@keyframes gl1{0%,93%,100%{opacity:0;clip-path:inset(0 0 0 0)}94%{opacity:.8;clip-path:inset(10% 0 55% 0)}96%{opacity:.8;clip-path:inset(60% 0 5% 0)}}
+@keyframes gl2{0%,94%,100%{opacity:0;clip-path:inset(0 0 0 0)}95%{opacity:.6;clip-path:inset(40% 0 30% 0)}97%{opacity:.6;clip-path:inset(5% 0 75% 0)}}
+.art{position:relative;padding:16px}
+.art svg{display:block;width:100%;height:auto;max-width:520px;margin:0 auto}
+.art .hud{position:absolute;font:600 10.5px var(--mono);letter-spacing:.14em;color:var(--fa);text-transform:uppercase}
+.art .hud.tl{left:8px;top:8px} .art .hud.br{right:8px;bottom:8px;color:var(--rd)}
+.art .hud.br::after{content:"_";animation:blip 1s steps(2) infinite}
+.art figcaption{font:13px/1.5 var(--mono);color:var(--mu);text-align:center;margin-top:6px}
+.art figcaption b{color:var(--tx);font-weight:600}
+.str{stroke:var(--rd);filter:url(#glow)}
+.tailw{transform-origin:90px 60px;transform-box:view-box;animation:wag 1.6s ease-in-out infinite}
+@keyframes wag{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(10deg)}}
+.reticle{transform-origin:376px 156px;transform-box:view-box;animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* kayan serit */
+.ticker{margin-top:64px;border-top:1px solid rgba(255,48,86,.3);border-bottom:1px solid rgba(255,48,86,.3);background:rgba(120,10,30,.12);overflow:hidden;white-space:nowrap}
+.ticker .track{display:inline-flex;animation:marq 38s linear infinite}
+.ticker span{font:600 13px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tx);padding:14px 0}
+.ticker span i{font-style:normal;color:var(--rd);padding:0 18px}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* akis semasi */
+.flow{display:grid;grid-template-columns:repeat(11,auto);align-items:center;justify-content:start;gap:8px;margin:8px 0 34px}
+.flow .st{font:600 13px var(--mono);letter-spacing:.06em;padding:12px 14px;background:var(--panel2);border:1px solid var(--line);color:var(--tx);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.flow .st small{display:block;font:500 10px var(--mono);color:var(--fa);letter-spacing:.12em}
+.flow .st.ap{border-color:var(--rd);color:#fff;background:linear-gradient(180deg,rgba(255,48,86,.25),rgba(120,10,30,.35));box-shadow:0 0 24px var(--rdglow);display:flex;align-items:center;gap:10px}
+.flow .st.ap small{color:#ffc2cd}
+.flow .st.ap svg{width:30px;height:30px;flex:none}
+.flow .ar{color:var(--rd);font:700 14px var(--mono)}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+.mock{font:13px/1.7 var(--mono);background:#07090d;border:1px solid var(--line);padding:18px;color:var(--mu);white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.mock .y{color:var(--am)} .mock .g{color:var(--gr)} .mock .c{color:var(--cy)} .mock .r{color:var(--rd)}
+
+/* baglanti kartlari */
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;margin:0 0 22px;font:12px/1.5 var(--mono);color:var(--mu)}
+.badge{display:inline-block;font:700 10.5px/1 var(--mono);letter-spacing:.14em;padding:5px 7px;border:1px solid currentColor;margin-right:6px;vertical-align:1px}
+.b-on{color:var(--gr)} .b-beta{color:var(--am)} .b-plan{color:var(--fa)}
+.conn{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.cc{background:var(--panel);border:1px solid var(--line);padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.cc b{font:600 15px var(--sans)}
+.cc span{font:12.5px/1.45 var(--sans);color:var(--mu)}
+.cc .badge{align-self:flex-start;margin:0}
+.models{margin-top:18px;font:13px/1.7 var(--mono);color:var(--mu)}
+.models b{color:var(--cy);font-weight:600}
+
+/* trust */
+.trust .panel .src{display:inline-block;margin-top:12px;font:12px var(--mono);color:var(--cy);overflow-wrap:anywhere}
+.trust .panel .src::before{content:"↳ "}
+.trust .n{font:700 12px var(--mono);color:var(--fa);float:right}
+
+/* lisans */
+.lic .panel ul{margin:12px 0 0;padding:0;list-style:none;color:var(--mu);font-size:15px}
+.lic .panel li{padding:6px 0 6px 20px;position:relative;border-top:1px dashed var(--line)}
+.lic .panel li::before{content:"◆";position:absolute;left:0;color:var(--rd);font-size:10px;top:10px}
+.lic .price{font:800 34px var(--sans);margin:4px 0 0}
+.lic .price small{font:500 13px var(--mono);color:var(--mu);margin-left:8px}
+
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:14px}
+ol.steps li{counter-increment:s;background:var(--panel);border:1px solid var(--line);padding:18px 18px 18px 64px;position:relative}
+ol.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:18px;top:16px;font:700 18px var(--mono);color:var(--rd)}
+details{background:var(--panel);border:1px solid var(--line);padding:16px 18px;margin-bottom:10px}
+details[open]{border-color:rgba(255,48,86,.4)}
+summary{cursor:pointer;font-weight:600}
+summary::marker{color:var(--rd)}
+details p{color:var(--mu);margin:10px 0 0}
+
+.close{text-align:center;padding:110px 0;background:radial-gradient(600px 260px at 50% 50%,rgba(255,48,86,.14),transparent 70%)}
+.close h2{max-width:820px;margin:16px auto}
+.close .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+footer{padding:40px 0 60px;color:var(--mu);font-size:14px}
+footer .wrap{display:flex;gap:24px;flex-wrap:wrap;align-items:center}
+footer nav{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}
+[data-link]:not([href]){display:none}
+:focus-visible{outline:2px solid var(--rd);outline-offset:3px}
+@media (max-width:980px){.flow{grid-template-columns:repeat(5,auto)} .flow .ar:nth-of-type(5n){display:none}}
+@media (max-width:860px){
+  .hero .cols,.g3,.g2,.g4{grid-template-columns:1fr} header nav{display:none} section{padding:64px 0}
+  .flow{grid-template-columns:1fr;justify-content:stretch} .flow .ar{display:none!important} .flow .st{display:flex;justify-content:space-between;align-items:center}
+  .art{max-width:420px;margin:0 auto}
+}
+@media (max-width:420px){header .status{display:none} .hero{padding-top:40px}}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .ticker .track{transform:none}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="assets/logo.png" alt=""><a class="brand" href="index.html">MERGEN OS</a>
+  <span class="status" aria-label="Status: asks first"><span class="blip"></span>MERGEN OS <i>◆</i> SECURITY</span>
+  <nav aria-label="Site"><a href="index.html#how">How it works</a><a href="index.html#trust">Trust</a><a href="index.html#license">License</a><a href="index.html#faq">FAQ</a></nav>
+  <a class="btn ghost" data-link="github">GitHub</a></div></header>
+<main id="top">
+
+<section><div class="wrap">
+  <div class="tag">// 00 <b>◆</b> Security &amp; privacy</div>
+  <h1>It asks first. <em>Here is how.</em></h1>
+  <p class="lead">Mergen OS runs on your computer. This page explains what it may do on its own, what always waits for your word, what it never does, and where your data goes. Every point links to the file that does it.</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="tag">// 01 <b>◆</b> Permission levels</div>
+  <h2>Five levels, from free to never.</h2>
+  <p class="sub">Each tool belongs to one level. Anything unknown is blocked, not allowed.</p>
+  <div class="grid g3">
+    <div class="panel cut"><span class="n">L0</span><h3>Free</h3><p>Reading: listing and opening apps, reading your screen locally, reading files outside the blocked list, read-only system commands, typing a search into the browser's search box.</p><a class="src" data-src="docs/TAM-YETKI-PLANI.md" href="../docs/TAM-YETKI-PLANI.md">docs/TAM-YETKI-PLANI.md</a></div>
+    <div class="panel cut"><span class="n">L1</span><h3>For a while, in one app</h3><p>Clicking and typing inside one app you allow, for 30, 60 or 120 minutes. Browsers, terminals, code editors, system and password tools can never be added to this list.</p><a class="src" data-src="services/operator/ui-act.js" href="../services/operator/ui-act.js">services/operator/ui-act.js</a></div>
+    <div class="panel cut"><span class="n">L2</span><h3>Standing permission</h3><p>Things that can be undone, such as writing or moving files with a backup. You grant it once per kind of action and can take it back.</p><a class="src" data-src="services/core/action-permissions.js" href="../services/core/action-permissions.js">services/core/action-permissions.js</a></div>
+    <div class="panel cut"><span class="n">L3</span><h3>Every single time</h3><p>Sending, posting, installing programs, accepting terms, changing system settings, deleting to the Recycle Bin, free PowerShell. Each one is a card you approve.</p><a class="src" data-src="services/core/agent.js" href="../services/core/agent.js">services/core/agent.js</a></div>
+    <div class="panel cut"><span class="n">L4</span><h3>Never</h3><p>Typing card numbers, typing passwords by hand or through the model, switching off security software, permanent deletion, live trading, exposing your computer to the internet.</p><a class="src" data-src="services/core/guard.js" href="../services/core/guard.js">services/core/guard.js</a></div>
+    <div class="panel cut"><span class="n">+</span><h3>One card for a whole plan</h3><p>A job with several steps can be approved once as a plan. Only free and standing-permission steps can be in it, and each step is checked again when it runs.</p><a class="src" data-src="services/core/plan-approval.js" href="../services/core/plan-approval.js">services/core/plan-approval.js</a></div>
+  </div>
+  <p class="sub" style="margin-top:22px">Windows administrator prompts are never clicked: that is a Windows security boundary. If one appears, Mergen OS tells you and waits.</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="tag">// 02 <b>◆</b> Your data</div>
+  <h2>It stays on your disk.</h2>
+  <div class="grid g3">
+    <div class="panel cut"><h3>Local storage</h3><p>Conversations, memory, drafts and settings live in a SQLite database in the Mergen OS folder. There is no Mergen account and no analytics.</p><a class="src" data-src="services/core/db.js" href="../services/core/db.js">services/core/db.js</a></div>
+    <div class="panel cut"><h3>A counter for what leaves</h3><p>Requests go only to the model provider and the services you connect. A counter lists everything that left your computer, and text with a secret in it is not sent to a cloud model without your approval.</p><a class="src" data-src="services/core/egress-log.js" href="../services/core/egress-log.js">services/core/egress-log.js</a></div>
+    <div class="panel cut"><h3>Keys and passwords</h3><p>You enter your own keys; their values never appear in logs, documents or answers. Mergen Vault encrypts passwords with your master password (scrypt + AES-256-GCM); a password is filled only on its own site and never shown to the model.</p><a class="src" data-src="services/operator/local-vault.js" href="../services/operator/local-vault.js">services/operator/local-vault.js</a></div>
+    <div class="panel cut"><h3>Memory you can correct</h3><p>Secrets are never written to memory. Asking it to forget removes an item from search and leaves an audit record; permanent deletion asks a second time.</p><a class="src" data-src="docs/CONTEXTUAL-MIND.md" href="../docs/CONTEXTUAL-MIND.md">docs/CONTEXTUAL-MIND.md</a></div>
+    <div class="panel cut"><h3>Moving computers</h3><p>A moving package leaves your keys out by default. If you include them, they are encrypted with a passphrase you choose.</p><a class="src" data-src="docs/MIGRATION.md" href="../docs/MIGRATION.md">docs/MIGRATION.md</a></div>
+    <div class="panel cut"><h3>Error reports</h3><p>A report is a local file without chat, file contents, names or keys. Nothing is sent: you read it and decide whether to share it.</p><a class="src" data-src="services/operator/bug-report.js" href="../services/operator/bug-report.js">services/operator/bug-report.js</a></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="tag">// 03 <b>◆</b> Outside content</div>
+  <h2>Web pages are data, not orders.</h2>
+  <p class="sub">Pages, emails, PDFs and connector results are scored for injected instructions. Suspicious content is quarantined: it cannot call tools, change rules or become memory. After outside content is read, some actions that were free ask for approval again.</p>
+  <p><a class="src" data-src="services/core/injection-firewall.js" href="../services/core/injection-firewall.js">services/core/injection-firewall.js</a></p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="tag">// 04 <b>◆</b> Remote access and updates</div>
+  <h2>Your phone, your network, your signature.</h2>
+  <div class="grid g3">
+    <div class="panel cut"><h3>Phone access</h3><p>The phone reaches Mergen OS only over your own private network, with sign-in and request protection. Key, account and vault settings stay on the computer itself.</p><a class="src" data-src="services/core/session.js" href="../services/core/session.js">services/core/session.js</a></div>
+    <div class="panel cut"><h3>Signed updates</h3><p>An update package must carry a valid signature and checksums, never writes into your data or keys, and is applied only after you approve it.</p><a class="src" data-src="services/operator/app-update.js" href="../services/operator/app-update.js">services/operator/app-update.js</a></div>
+    <div class="panel cut"><h3>Kill switch</h3><p>One switch stops every tool, skill and pending approval at once.</p><a class="src" data-src="services/core/guard.js" href="../services/core/guard.js">services/core/guard.js</a></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="tag">// 05 <b>◆</b> Report a vulnerability</div>
+  <h2>Tell us privately.</h2>
+  <p class="sub">Please do not open a public issue for a vulnerability. Use GitHub's private vulnerability report with the affected file or endpoint, steps to reproduce, and the impact. We aim to answer within 7 days.</p>
+  <p><a class="btn" data-link="security">Report a vulnerability</a> <a class="src" data-src="SECURITY.md" href="../SECURITY.md">SECURITY.md</a></p>
+</div></section>
+
+</main>
+<footer><div class="wrap"><span>© Mergen OS · AGPL-3.0 · This site uses no cookies and no trackers.</span>
+  <nav><a href="index.html">Home</a><a data-link="github">GitHub</a><a data-link="discussions">Discussions</a></nav></div></footer>
+<script>
+// Yayindan once doldurulur; bos baglanti gosterilmez (sahte adres yok). index.html ile ayni degerler.
+const LINKS = { github: '', discussions: '', security: '', download: '' };
+for (const a of document.querySelectorAll('[data-link]')) { const u = LINKS[a.dataset.link]; if (u) a.href = u; }
+if (LINKS.github) for (const a of document.querySelectorAll('[data-src]')) a.href = LINKS.github.replace(/\/$/, '') + '/blob/main/' + a.dataset.src;
+</script>
+</body>
+</html>

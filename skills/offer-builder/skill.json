@@ -1,0 +1,29 @@
+{
+  "name": "offer-builder",
+  "version": "1.0.0",
+  "description": "Nis, hedef kitle ve sorundan teklif TASLAGI olusturur; fiyat yalnizca oneri araligidir, listeleme veya odeme yoktur.",
+  "risk": "internal",
+  "defaultMode": "passive",
+  "requiresApproval": false,
+  "externalEffects": false,
+  "allowedTools": [],
+  "blockedTools": [
+    "youtube_publish",
+    "trade_market",
+    "run_powershell"
+  ],
+  "inputs": [
+    "niche",
+    "audience",
+    "problem",
+    "productId"
+  ],
+  "outputs": [
+    "teklif taslagi"
+  ],
+  "evidence": [
+    "content_derivatives"
+  ],
+  "rollback": "Taslak kaydi yok sayilabilir; yayin yok.",
+  "testModeBehavior": "mock"
+}

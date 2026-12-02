@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><script src="/assets/hud-qr.js"></script><link rel="stylesheet" href="/assets/hud-theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Telefondan Erişim</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,-apple-system,'Segoe UI',system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 60px}a{color:var(--cy)}
+h1{font:600 14px ui-monospace,monospace;letter-spacing:.3em;color:var(--cy);margin:0 0 6px}h2{font-size:15px;margin:0 0 10px}
+.card{border:1px solid var(--ln);border-radius:14px;background:var(--p);padding:16px;margin:14px 0}
+.muted{color:var(--mu);font-size:13.5px}.warn{border-color:rgba(var(--s-red),.6);background:rgba(var(--s-red),.08)}.ok{color:var(--gr)}.bad{color:var(--rd)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--ln)}
+code{background:rgb(var(--s-surf-0a0c12));border:1px solid var(--ln);border-radius:6px;padding:2px 6px;font-size:13px}
+.cmd{display:flex;gap:8px;align-items:center;margin:6px 0}.cmd code{flex:1;overflow-x:auto;white-space:nowrap;padding:8px}
+button{border-radius:0;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));border:1px solid rgba(var(--s-ink),.14);background:linear-gradient(180deg,rgb(var(--s-surf-101722)),rgb(var(--s-surf-0a1018)));color:rgb(var(--s-acc-e8f7fa));padding:9px 16px;font:700 11.5px ui-monospace,monospace;letter-spacing:.08em;cursor:pointer;box-shadow:0 0 10px rgba(var(--s-shade),.5);transition:all .18s ease}
+button:hover:not(:disabled){border-color:rgba(var(--s-ink),.3);box-shadow:0 0 12px rgba(var(--s-ink),.15)}
+button.primary{background:linear-gradient(180deg,rgb(var(--s-surf-0c1822)),rgb(var(--s-surf-061017)));border:1px solid rgba(var(--s-cyan),.75);color:rgb(var(--s-acc-e8f7fa));box-shadow:0 0 14px rgba(var(--s-cyan),.35),inset 0 0 10px rgba(var(--s-cyan),.12)}
+button.primary:hover:not(:disabled){border-color:rgba(var(--s-cyan),.95);box-shadow:0 0 20px rgba(var(--s-cyan),.55),inset 0 0 14px rgba(var(--s-cyan),.2)}
+button.danger{background:linear-gradient(180deg,rgb(var(--s-surf-1f0d13)),rgb(var(--s-surf-12070a)));border:1px solid rgba(var(--s-red),.75);color:rgb(var(--s-acc-e8f7fa));box-shadow:0 0 14px rgba(var(--s-red),.35),inset 0 0 10px rgba(var(--s-red),.12)}
+button.danger:hover:not(:disabled){border-color:rgba(var(--s-red),.95);box-shadow:0 0 20px rgba(var(--s-red),.55),inset 0 0 14px rgba(var(--s-red),.2)}
+.code{font:700 34px ui-monospace,monospace;letter-spacing:.3em;color:var(--cy);margin:10px 0}
+</style><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>TELEFONDAN ERİŞİM</h1>
+<p class="hx-intro">Mergen'e telefonunuzdan güvenli bağlantıyla ulaşın. Bağlantı yalnız sizin özel ağınızdan çalışır; internete açılmaz.</p>
+<p class="muted">Bu sayfa yalnızca bu bilgisayardan açılabilir. Mergen hiçbir Tailscale ayarını kendiliğinden değiştirmez; aşağıdaki komutları siz çalıştırırsınız. <a href="/">← HUD</a></p>
+<div id="warn"></div>
+<div class="card" id="set-pair"><h2>Telefonu eşleştir</h2>
+<p class="muted">Telefon Tailscale'e bağlıyken HUD adresini açın; giriş ekranı kod ister. Kod 5 dakika geçerlidir ve bir kez kullanılır.</p>
+<button class="primary" id="pair">Eşleştirme kodu üret (QR Kod)</button>
+<div id="qrBox" style="display:none;margin:18px 0;padding:20px;background:rgb(var(--s-surf-060a10));border:1px solid rgba(var(--s-cyan),.4);border-radius:14px;max-width:340px;box-shadow:0 0 24px rgba(var(--s-cyan),.18)">
+  <div style="font:700 12px ui-monospace,monospace;letter-spacing:.15em;color:var(--cy);margin-bottom:12px;text-align:center">📱 NIXY MOBILE İLE TARA</div>
+  <div id="qrSvg" style="width:220px;height:220px;margin:0 auto;background:rgb(var(--s-ink));padding:10px;border-radius:10px;display:flex;align-items:center;justify-content:center"></div>
+  <div class="code" id="code" style="text-align:center;margin:14px 0 6px"></div>
+  <div class="muted" id="codeHint" style="text-align:center;font-size:12px"></div>
+  <div id="ipHint" class="muted" style="text-align:center;font-size:11.5px;margin-top:10px;font-family:monospace;background:rgba(var(--s-ink),.04);padding:6px;border-radius:6px"></div>
+</div>
+<dl class="hx-ex"><dt>Ne yapar</dt><dd>Telefonu tanıtmak için 5 dakika geçerli, tek kullanımlık bir kod verir.</dd><dt>Kodu girince</dt><dd>O telefon Mergen'de oturum açabilir.</dd><dt>Geri almak için</dt><dd>Oturumu kapatarak.</dd></dl>
+<p class="hx-bdg"><span class="hx-b loc">Yerel</span></p></div>
+<div class="card" id="trustedCard"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Güvenilir Cihazlar (En fazla 10)</h2><span class="muted" id="trustedCount">0 / 10</span></div>
+<p class="muted">Bir kez eşleştirildikten sonra listeden elle silinene kadar tekrar kod istemeyen telefon ve tabletler. Güvenilen cihazlar güvenli belirteçle doğrudan bağlanır.</p>
+<div id="trustedList" class="muted">—</div>
+</div>
+<div class="card" id="set-sessions"><h2>Açık uzak oturumlar</h2><div id="sessions" class="muted">—</div>
+<p><button class="danger" id="revoke">Tüm uzak oturumları kapat</button></p>
+<dl class="hx-ex"><dt>Ne yapar</dt><dd>Bağlı telefonları gösterir ve hepsinin oturumunu kapatır.</dd><dt>Kapatınca</dt><dd>Kapatılan cihaz yeniden eşleştirme kodu ister.</dd><dt>Geri almak için</dt><dd>Telefonu yeniden eşleştirerek.</dd></dl>
+<p class="hx-bdg"><span class="hx-b loc">Yerel</span></p></div>
+<details class="hx-adv" id="advanced"><summary><b>Gelişmiş</b><small>ayrıntılı durum, kurulum ve geri alma komutları</small></summary>
+<p class="hx-advnote">Tailscale bağlantısının ayrıntısı ve elle çalıştıracağınız komutlar. Mergen hiçbir ağ ayarını kendiliğinden değiştirmez.</p>
+<div class="card"><h2>Durum</h2><div id="status" class="muted">Yükleniyor…</div></div>
+<div class="card"><h2>Kurulum ve geri alma komutları</h2><div id="guide"></div></div>
+</details>
+</main>
+<script>
+const $=id=>document.getElementById(id); const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function load(){ try{ const j=await (await fetch('/api/remote/status')).json(); const t=j.tailscale||{};
+  $('warn').innerHTML=t.funnel?`<div class="card warn"><b class="bad">Tailscale Funnel AÇIK</b><p>${esc(t.warning)}</p></div>`:'';
+  const rows=(t.entries||[]).map(e=>`<tr><td>:${e.port}${esc(e.path)}</td><td>${esc(e.target)}</td><td>${e.funnel?'<b class="bad">HERKESE AÇIK (Funnel)</b>':'<span class="ok">yalnızca tailnet</span>'}</td><td>${e.hud?'HUD':''}</td></tr>`).join('');
+  $('status').innerHTML=!t.installed?'Tailscale bulunamadı.':(t.error?esc(t.error):`<table><tr><th>Giriş</th><th>Hedef</th><th>Erişim</th><th></th></tr>${rows||'<tr><td colspan=4>Serve yapılandırması yok</td></tr>'}</table>
+   <p>HUD tailnet üzerinden: ${t.hudExposedTailnet?'<span class="ok">açık</span>':'kapalı'} · Funnel: ${t.funnel?'<b class="bad">AÇIK</b>':'<span class="ok">kapalı</span>'} · Oturum koruması: ${j.session.enabled?'<span class="ok">açık</span> (güvenilir cihazlarda süre sınırı yok, diğerlerinde 15 dk)':'<b class="bad">KAPALI (MERGEN_HUD_SESSION=0)</b>'}</p>`);
+  $('sessions').innerHTML=(j.session.active||[]).length?`<table><tr><th>#</th><th>Açılış</th><th>Boşta</th><th>Cihaz</th></tr>${j.session.active.map(s=>`<tr><td>${s.n}</td><td>${s.createdMinAgo} dk önce</td><td>${s.idleMin} dk</td><td>${esc(s.ua)}</td></tr>`).join('')}</table>`:'Açık uzak oturum yok.';
+  const g=t.guide||{}; $('guide').innerHTML=[['HUD\'yi tailnet\'e aç',g.enable],['Durumu gör',g.status],['Geri al (kapat)',g.rollback],['Funnel kontrolü',g.funnelCheck],['Funnel\'ı kapat',g.funnelOff]].map(([l,c])=>`<div class="muted">${l}</div><div class="cmd"><code>${esc(c)}</code><button onclick="navigator.clipboard.writeText(${esc(JSON.stringify(c))})">Kopyala</button></div>`).join('')+`<ul class="muted">${(g.rules||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`;
+  await loadTrusted();
+ }catch(e){ $('status').textContent='Durum okunamadı.'; } }
+
+async function loadTrusted() {
+  try {
+    const res = await fetch('/api/remote/trusted');
+    if (!res.ok) return;
+    const j = await res.json();
+    const list = j.trusted || [];
+    $('trustedCount').textContent = `${list.length} / ${j.max || 10}`;
+    if (!list.length) {
+      $('trustedList').innerHTML = 'Henüz güvenilir cihaz eklenmedi.';
+      return;
+    }
+    $('trustedList').innerHTML = `<table>
+      <tr><th>Cihaz</th><th>Eklenme</th><th>Son Kullanım</th><th>İşlem</th></tr>
+      ${list.map(d => `<tr>
+        <td><b>${esc(d.name || 'Telefon')}</b><div class="muted" style="font-size:11px">${esc(d.ua)}</div></td>
+        <td>${esc(d.created_at || '—')}</td>
+        <td>${esc(d.last_used || '—')}</td>
+        <td><button type="button" class="danger" style="padding:4px 8px;font-size:12px" data-del-trust="${esc(d.id)}">Güveni Kaldır</button></td>
+      </tr>`).join('')}
+    </table>`;
+    $('trustedList').querySelectorAll('[data-del-trust]').forEach(btn => {
+      btn.onclick = async () => {
+        if (!await MergenDialog.confirm('Bu cihaz güvenilir listeden çıkarılsın mı? Tekrar bağlanırken yeni kod isteyecek.', { danger: true })) return;
+        await fetch('/api/remote/trusted/revoke', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: btn.dataset.delTrust })
+        });
+        loadTrusted();
+      };
+    });
+  } catch(e) {}
+}
+$('pair').onclick=async()=>{
+  const r=await fetch('/api/remote/pairing',{method:'POST'});
+  const j=await r.json();
+  if(!r.ok){
+    $('code').textContent='';
+    $('codeHint').textContent=j.error||'Kod üretilemedi.';
+    $('qrBox').style.display='none';
+    return;
+  }
+  $('code').textContent=j.code;
+  $('codeHint').textContent='5 dakika geçerli, tek kullanımlık.';
+  const host = j.host || location.hostname;
+  const port = j.port || (location.port ? parseInt(location.port, 10) : 3000);
+  const payload = JSON.stringify({ code: j.code, host: host, port: port, trust: true });
+  if (window.MergenQR) {
+    try {
+      $('qrSvg').innerHTML = window.MergenQR.svg(payload, { label: 'Nixy Pairing' });
+      $('qrBox').style.display = 'block';
+    } catch(e) {
+      console.error(e);
+    }
+  }
+  const ips = [];
+  if (j.host && j.host !== '127.0.0.1') ips.push(`Yerel: ${j.host}:${port}`);
+  if (j.tailscaleIp) ips.push(`Tailscale: ${j.tailscaleIp}:${port}`);
+  $('ipHint').innerHTML = ips.length ? ips.join(' · ') : `Host: ${host}:${port}`;
+  setTimeout(()=>{
+    $('code').textContent='';
+    $('codeHint').textContent='Kodun süresi doldu.';
+    $('qrBox').style.display='none';
+  }, (j.expiresInSec || 300)*1000);
+};
+$('revoke').onclick=async()=>{ if(!await MergenDialog.confirm('Tüm uzak (telefon) oturumları kapatılsın mı?')) return; const j=await (await fetch('/api/remote/revoke',{method:'POST'})).json(); await MergenDialog.alert(j.revoked+' oturum kapatıldı.'); load(); };
+load(); setInterval(load, 30000);
+</script></body></html>

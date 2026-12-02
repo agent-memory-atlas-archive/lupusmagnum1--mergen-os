@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!--
+      Mergen HUD yerel agda / Tailscale'de sifresiz HTTP ile calisir ve adresi kullanicidan (QR) gelir.
+      Android bu dosyada joker IP kabul etmez ("192.168.*" hicbir adresle eslesmez); bu yuzden
+      sifresiz trafik genel olarak acik, uygulama ise yalniz eslestirilen yerel/Tailscale adrese baglanir
+      (adres denetimi uygulama kodunda: PairingPayload.isLocalHost, pairing_repository).
+    -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

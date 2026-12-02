@@ -1,0 +1,27 @@
+{
+  "name": "digital-twin-sandbox",
+  "version": "1.0.0",
+  "description": "Bir eylem planini (arac + arguman listesi) politika simulatorunde calistirarak olasi sonucu tahmin eder; hicbir eylemi yurutmez.",
+  "risk": "read",
+  "defaultMode": "passive",
+  "requiresApproval": false,
+  "externalEffects": false,
+  "allowedTools": [],
+  "blockedTools": [
+    "youtube_publish",
+    "trade_market",
+    "run_powershell"
+  ],
+  "inputs": [
+    "plan[]: tool, args, channel"
+  ],
+  "outputs": [
+    "adim bazli tahmin"
+  ],
+  "evidence": [
+    "skill_runs",
+    "trust_ledger"
+  ],
+  "rollback": "Salt-okunur; geri alinacak etki yok.",
+  "testModeBehavior": "run"
+}

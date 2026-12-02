@@ -1,0 +1,45 @@
+{
+  "id": "lemo-pixel-rpg",
+  "name": {
+    "tr": "Piksel oyun",
+    "en": "16-bit Pixel RPG"
+  },
+  "family": "cinematic",
+  "category": "Games",
+  "fitsTypes": [
+    "code_anim"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": null,
+  "motion": "Transitions: thumbnail expand + mosaic, mosaic cross with a palette switch at the peak, the encounter swirl (polar twist + mosaic + Bayer dissolve to white), screen shake (3–2–1 px over 8 frames),…",
+  "camera": "A vocabulary, not a route. Game cameras are simple and legible. Opening and ending come from the topic.",
+  "typography": "Skins follow the era (light box for 4-colour, black box with white frame for 8-bit, blue for 16-bit). Battle and system messages go in a thin top window. Every box stays ≥ max(1.8 s, speech + 0.6 s); the next box cuts the previous one.",
+  "do": [
+    "320×180 native pixels, scaled ×6 nearest-neighbour to 1080p; everything, text included, lives in the framebuffer.",
+    "A limited, indexed palette; gradients are ordered dither, never blends.",
+    "Sprites around 20–34 px tall animating in a handful of frames; faces act in portraits.",
+    "Story told the way a game tells it: dialog boxes with portraits, menus, status bars, battle messages, save files, item fanfares."
+  ],
+  "avoid": [
+    "Not HD-2D (no depth of field, bloom or real-time light), not CRT nostalgia (no scanlines, no grain), not a parody.",
+    "Rank-based palette mapping crushes a scene to black → map by luminance with a gamma.",
+    "Reduced subsets without warm hues turn a sunset solid red → keep warm hues.",
+    "An 8-bit set without dark green or brown turns night grass blue; generic brightening near fire turns grass neon → warm remap."
+  ],
+  "uses": [
+    "Game trailers",
+    "Recaps",
+    "Nostalgia"
+  ],
+  "promptBlock": "A short film that looks, sounds and behaves like a mid-90s console role-playing game: 320×180 pixels, a limited indexed palette, text boxes that type, menus, save files, chip music with echo. Look: 320×180 native pixels, scaled ×6 nearest-neighbour to 1080p; everything, text included, lives in the framebuffer. A limited, indexed palette; gradients are ordered dither, never blends. Sprites around 20–34 px tall animating in a handful of frames; faces act in portraits. Colour: Palette = feeling. Colour depth, fades and swaps are story tools; change the whole palette by table, never by alpha. Colour depth can stand for time: older = fewer colours, lower resolution. Motion: Transitions: thumbnail expand + mosaic, mosaic cross with a palette switch at the peak, the encounter swirl (polar twist + mosaic + Bayer dissolve to white), screen shake (3–2–1 px over 8 frames),… Avoid: Not HD-2D (no depth of field, bloom or real-time light), not CRT nostalgia (no scanlines, no grain), not a parody. Rank-based palette mapping crushes a scene to black → map by luminance with a gamma.",
+  "source": {
+    "repo": "lemomo-ai/lemo-opuscar",
+    "path": "styles/pixel-rpg/STYLE.md",
+    "commit": "143f387ad774525dc9abc0ff05fb5f4bfbaa5f02",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 LemoLab"
+  }
+}

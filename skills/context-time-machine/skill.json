@@ -1,0 +1,29 @@
+{
+  "name": "context-time-machine",
+  "version": "1.0.0",
+  "description": "Belirli zaman araligi veya ana gore gecerli olan hafiza zaman cizelgesini gosterir (gecmis/simdiki gecerlilik).",
+  "risk": "read",
+  "defaultMode": "active",
+  "requiresApproval": false,
+  "externalEffects": false,
+  "allowedTools": [],
+  "blockedTools": [
+    "youtube_publish",
+    "trade_market",
+    "run_powershell"
+  ],
+  "inputs": [
+    "from",
+    "to",
+    "asOf"
+  ],
+  "outputs": [
+    "zaman cizelgesi"
+  ],
+  "evidence": [
+    "skill_runs",
+    "trust_ledger"
+  ],
+  "rollback": "Salt-okunur; geri alinacak etki yok.",
+  "testModeBehavior": "run"
+}

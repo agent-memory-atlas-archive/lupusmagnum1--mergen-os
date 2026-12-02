@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Mergen Ne Hatırlıyor</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,-apple-system,'Segoe UI',system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 60px}a{color:var(--cy)}
+h1{font:600 14px ui-monospace,monospace;letter-spacing:.3em;color:var(--cy);margin:0 0 6px}h2{font-size:15px;margin:0 0 10px}
+.card{border:1px solid var(--ln);border-radius:14px;background:var(--p);padding:16px;margin:14px 0}.muted{color:var(--mu);font-size:13px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.tabs button.on{border-color:var(--cy);color:var(--cy)}
+button{border-radius:10px;border:1px solid var(--ln);background:rgba(var(--s-ink),.04);color:var(--tx);padding:7px 11px;font:600 13px Inter,sans-serif;cursor:pointer}
+input,textarea,select{background:rgb(var(--s-surf-0a0c12));border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:8px 10px;font:14px Inter,sans-serif}
+.mem{border-top:1px solid var(--ln);padding:8px 0}.tag{font:700 10px ui-monospace,monospace;border:1px solid var(--ln);border-radius:99px;padding:1px 7px;margin-right:4px;color:var(--mu)}.tag.ok{color:var(--gr)}.tag.sen{color:var(--am)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:5px 4px;border-bottom:1px solid var(--ln);vertical-align:top}th{color:var(--mu)}
+.view{display:none}.view.on{display:block}
+.dropzone{border:2px dashed rgba(var(--s-cyan),.4);background:rgba(var(--s-cyan),.03);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));padding:18px 20px;text-align:center;cursor:pointer;margin:10px 0;transition:all .2s ease}
+.dropzone.dragover{border-color:var(--gr);background:rgba(var(--s-green),.1);box-shadow:0 0 18px rgba(var(--s-green),.3)}
+</style><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>MERGEN NE HATIRLIYOR</h1>
+<p class="hx-intro">Mergen'in sizin hakkınızda bildikleri. Her bilgiyi düzeltebilir ya da unutturabilirsiniz; parola ve anahtar gibi gizli değerler hiç hatırlanmaz.</p>
+<p class="muted">Bağlamsal zihin: Mergen'in sizin hakkınızda tuttuğu bilgiler, kaynakları ve sınırları. Gizli değerler hiç kaydedilmez; hassas bilgiler bulut modeline gönderilmez; "unut" kalıcı silme değildir. <a href="/">← HUD</a> · <span id="store"></span></p>
+<section id="vKnows"><div class="card" id="set-add"><h2>Yeni bilgi ekle (sizin onayınızla)</h2><p><input id="nContent" placeholder="Ör. Yanıtları kısa ve Türkçe isterim" style="width:70%"> <select id="nType" aria-label="Bilgi türü"><option value="semantic">bilgi/tercih</option><option value="procedural">kural</option><option value="project">proje</option></select> <button id="nAdd">Ekle</button></p><div class="muted" id="nMsg"></div>
+<dl class="hx-ex"><dt>Ne yapar</dt><dd>Mergen'e bir şey öğretir; bilgi onayınızla hafızaya girer.</dd><dt>Geri almak için</dt><dd>"Unut" ile her an.</dd></dl>
+<p class="hx-bdg"><span class="hx-b loc">Yerel</span><span class="hx-b appr">Onay ister</span></p></div>
+<div class="card" id="card-doc-drop">
+  <h2>Belge ile Toplu Bilgi / Kural Öğret (.pdf, .txt, .md, .docx)</h2>
+  <p class="muted">Proje kılavuzlarını, teknik kuralları ve standartları sürükleyip bırakarak Mergen'in hafızasına topluca ekleyin.</p>
+  <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+    <label style="font-size:13px;color:var(--mu)">Hedef Kategori:</label>
+    <select id="docType" aria-label="Belge hafıza türü">
+      <option value="project" selected>proje (proje yönergeleri ve mimari)</option>
+      <option value="procedural">kural (prosedürler ve kodlama kuralları)</option>
+      <option value="semantic">bilgi/tercih (genel bilgiler)</option>
+    </select>
+    <input type="file" id="docFileInput" accept=".pdf,.txt,.md,.docx" aria-label="Belge hafıza dosyası" style="display:none">
+    <button type="button" id="btnSelectDoc" style="border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));border:1px solid rgba(var(--s-cyan),.6);background:rgba(var(--s-cyan),.1);color:var(--cy)">📄 Dosya Seç</button>
+  </div>
+  <div id="mindDropzone" class="dropzone">
+    <div style="font-size:13px;font-weight:700;color:var(--cy);font-family:ui-monospace,monospace">📄 Belgeyi buraya sürükleyip bırakın (.pdf, .txt, .md, .docx) veya tıklayın</div>
+    <div class="muted" style="font-size:11.5px;margin-top:4px">Belge ayrıştırılır, maddeler çıkarılır ve onaylı hafıza olarak kaydedilir.</div>
+  </div>
+  <div id="docIngestMsg" class="muted" style="margin-top:8px;font-family:ui-monospace,monospace"></div>
+</div>
+ <div class="card" id="set-knows"><dl class="hx-ex" style="margin:0 0 10px"><dt>Doğru / Düzelt</dt><dd>Bir bilgiyi onaylar ya da düzeltir. Eski bilgi silinmez, "geçersiz" olarak saklanır; Mergen bundan sonra düzeltilmiş hâli kullanır.</dd><dt>Unut</dt><dd>Bilgiyi aramalardan çıkarır; Mergen onu artık kullanmaz. Kayıt silinmez, işaretlenir ve geri getirilebilir.</dd></dl><p class="hx-bdg" style="margin:0 0 10px"><span class="hx-b loc">Yerel</span></p>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--ln)">
+  <label class="muted"><input type="checkbox" id="showSens"> Hassas öğeleri göster (yalnızca bu bilgisayarda)</label>
+  <div id="batchBar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+    <label style="display:inline-flex;align-items:center;gap:5px;font-size:13px;cursor:pointer"><input type="checkbox" id="chkSelectAll"> <b>Tümünü Seç</b></label>
+    <span class="muted" id="batchCount" style="margin:0 4px">(0 seçili)</span>
+    <button type="button" id="btnBatchConfirm" style="color:var(--gr)">Seçilenleri Onayla</button>
+    <button type="button" id="btnBatchForget" style="color:var(--rd)">Seçilenleri Unut</button>
+    <button type="button" id="btnBatchCorrect">Seçilenleri Düzelt</button>
+  </div>
+</div>
+<div id="knows"></div></div></section>
+<details class="hx-adv" id="advanced"><summary><b>Gelişmiş</b><small>zaman çizelgesi, karantina, veri sınırları, bağlam hata ayıklama</small></summary>
+<p class="hx-advnote">Hafızanın geçmişi, dış kaynaklardan gelip bekleyen içerik ve teknik sınırlar. Günlük kullanım için gerekmez.</p>
+<div class="tabs"><button data-v="vTime">Zaman çizelgesi</button><button data-v="vQ">Karantina</button><button data-v="vB">Veri sınırları</button><button data-v="vD">Bağlam hata ayıklama</button></div>
+<section class="view" id="vTime"><div class="card"><p><input id="asOf" type="datetime-local" aria-label="Tarih ve saat"> <button id="tLoad">Bu tarihte geçerli olanlar</button></p><div id="validAt"></div><h2>Olaylar</h2><div id="events"></div></div></section>
+<section class="view" id="vQ"><div class="card"><p class="muted">Dış kaynaklardan (web, e-posta, bağlayıcı…) gelen içerik burada bekler. Araç çağıramaz, politikayı değiştiremez, kalıcı bilgiye dönüşemez. Serbest bırakılırsa yalnızca düşük güvenli "olay" hafızası olur.</p><div id="quar"></div></div></section>
+<section class="view" id="vB"><div class="card"><div id="bound"></div><p><button id="ret">Saklama süresini uygula (süresi dolanları "eskimiş" yap; silmez)</button></p></div></section>
+<section class="view" id="vD"><div class="card"><p><input id="dq" placeholder="Bir soru yazın; hangi hafızaların seçileceğini görün" style="width:70%"> <label class="muted"><input type="checkbox" id="dCloud" checked> bulut modeli</label> <button id="dGo">Göster</button></p><pre id="dOut" class="muted" style="white-space:pre-wrap"></pre></div></section>
+</details>
+</main>
+<script>
+const $=id=>document.getElementById(id); const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function post(p,b){ const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||('HTTP '+r.status)); return j; }
+const TN={semantic:'Bilgiler ve tercihler',procedural:'Kurallar',project:'Projeler',episodic:'Olaylar',working:'Çalışma notları',connector:'Bağlayıcı verisi'};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b)); document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===b.dataset.v)); ({vKnows:loadKnows,vTime:loadTime,vQ:loadQ,vB:loadB})[b.dataset.v]?.(); });
+async function loadKnows(){ const j=await (await fetch('/api/mind/knows'+($('showSens').checked?'?sensitive=1':''))).json(); $('store').textContent='Depo: '+j.store+(j.legacyCount?` · eski hafıza: ${j.legacyCount} (salt-okunur)`:'');
+ const by=j.byType||{}; $('knows').innerHTML=Object.keys(TN).filter(t=>by[t]&&by[t].length).map(t=>`<h2 style="margin-top:12px">${TN[t]}</h2>${by[t].map(m=>`<div class="mem" data-id="${m.id}" style="display:flex;align-items:flex-start;gap:10px">
+  <input type="checkbox" aria-label="Bu hafızayı seç" class="mem-chk" data-id="${m.id}" style="margin-top:5px;cursor:pointer">
+  <div style="flex:1">
+    <div>${esc(m.content)}</div>
+    <div style="margin-top:4px"><span class="tag ${m.userConfirmed?'ok':''}">${m.userConfirmed?'onaylı':'güven '+m.confidence}</span><span class="tag">${esc(m.source)}</span>${m.sensitivity==='sensitive'?'<span class="tag sen">hassas</span>':''}<span class="muted"> ${esc(m.updated||'')}</span></div>
+    <div style="margin-top:6px">${m.userConfirmed?'':'<button data-a="confirm">Doğru</button> '}<button data-a="correct">Düzelt</button> <button data-a="forget">Unut</button></div>
+  </div>
+</div>`).join('')}`).join('')+(by._sensitiveHidden?`<p class="muted">${by._sensitiveHidden} hassas öğe gizli.</p>`:'')||'<p class="muted">Henüz bilgi yok.</p>';
+ $('chkSelectAll').checked = false;
+ updateBatchState();
+ $('knows').querySelectorAll('.mem-chk').forEach(c=>c.onchange=updateBatchState);
+ $('knows').querySelectorAll('.mem button').forEach(b=>b.onclick=async()=>{ const id=b.closest('.mem').dataset.id; try{
+  if(b.dataset.a==='confirm') await post(`/api/mind/${id}/confirm`);
+  if(b.dataset.a==='correct'){ const v=await MergenDialog.prompt('Doğru bilgi nedir? (eski bilgi silinmez, "geçersiz" olarak saklanır)'); if(!v) return; await post(`/api/mind/${id}/correct`,{content:v}); }
+  if(b.dataset.a==='forget'){ if(!await MergenDialog.confirm('Bu bilgi aktif kullanımdan çıkarılsın mı? (Kalıcı silme değildir; tombstone kalır.)')) return; await post(`/api/mind/${id}/forget`,{reason:'HUD'}); }
+  loadKnows(); }catch(x){ await MergenDialog.alert(x.message); } }); }
+
+function getSelectedIds(){
+  return Array.from(document.querySelectorAll('.mem-chk:checked')).map(c=>c.dataset.id);
+}
+
+function updateBatchState(){
+  const chks = Array.from(document.querySelectorAll('.mem-chk'));
+  const selected = chks.filter(c=>c.checked);
+  $('batchCount').textContent = `(${selected.length} seçili)`;
+  $('chkSelectAll').checked = chks.length > 0 && selected.length === chks.length;
+  $('btnBatchConfirm').disabled = selected.length === 0;
+  $('btnBatchForget').disabled = selected.length === 0;
+  $('btnBatchCorrect').disabled = selected.length === 0;
+  $('btnBatchConfirm').style.opacity = selected.length ? '1' : '.4';
+  $('btnBatchForget').style.opacity = selected.length ? '1' : '.4';
+  $('btnBatchCorrect').style.opacity = selected.length ? '1' : '.4';
+}
+
+$('chkSelectAll').onchange = () => {
+  const on = $('chkSelectAll').checked;
+  document.querySelectorAll('.mem-chk').forEach(c => { c.checked = on; });
+  updateBatchState();
+};
+
+$('btnBatchConfirm').onclick = async () => {
+  const ids = getSelectedIds();
+  if (!ids.length) return;
+  if (!await MergenDialog.confirm(`Seçilen ${ids.length} bilgi onaylansın mı?`)) return;
+  try {
+    for (const id of ids) {
+      await post(`/api/mind/${id}/confirm`).catch(()=>{});
+    }
+    await loadKnows();
+  } catch(e) { await MergenDialog.alert(e.message); }
+};
+
+$('btnBatchForget').onclick = async () => {
+  const ids = getSelectedIds();
+  if (!ids.length) return;
+  if (!await MergenDialog.confirm(`Seçilen ${ids.length} bilgi aktif kullanımdan çıkarılsın (unutturulsun) mu?`, {danger:true})) return;
+  try {
+    for (const id of ids) {
+      await post(`/api/mind/${id}/forget`, {reason:'HUD batch forget'}).catch(()=>{});
+    }
+    await loadKnows();
+  } catch(e) { await MergenDialog.alert(e.message); }
+};
+
+$('btnBatchCorrect').onclick = async () => {
+  const ids = getSelectedIds();
+  if (!ids.length) return;
+  const v = await MergenDialog.prompt(`Seçilen ${ids.length} bilginin yerine geçecek yeni/doğru bilgiyi yazın:`);
+  if (!v) return;
+  try {
+    for (const id of ids) {
+      await post(`/api/mind/${id}/correct`, {content:v}).catch(()=>{});
+    }
+    await loadKnows();
+  } catch(e) { await MergenDialog.alert(e.message); }
+};
+$('showSens').onchange=loadKnows;
+$('nAdd').onclick=async()=>{ try{ const r=await post('/api/mind/remember',{content:$('nContent').value,type:$('nType').value}); $('nMsg').textContent=r.ok?`Kaydedildi (#${r.id}${r.supersedes?', eski #'+r.supersedes+' geçersiz kılındı':''}).`:('Kaydedilmedi: '+r.reason); $('nContent').value=''; loadKnows(); }catch(x){ $('nMsg').textContent=x.message; } };
+async function loadTime(){ const asOf=$('asOf').value?$('asOf').value.replace('T',' ')+':00':''; const j=await (await fetch('/api/mind/timeline'+(asOf?'?asOf='+encodeURIComponent(asOf):''))).json();
+ $('validAt').innerHTML=j.validAt?`<p class="muted">${esc(asOf)} itibarıyla geçerli ${j.validAt.length} bilgi:</p>${j.validAt.map(m=>`<div class="mem">${esc(m.content)} <span class="tag">${esc(m.status)}</span></div>`).join('')}`:'';
+ $('events').innerHTML=`<table><tr><th>Zaman</th><th>Olay</th><th>Hafıza</th><th>Ayrıntı</th></tr>${j.events.map(e=>`<tr><td>${esc(e.ts)}</td><td>${esc(e.event)}</td><td>${e.memory_id??''}</td><td>${esc(e.detail)}</td></tr>`).join('')}</table>`; }
+$('tLoad').onclick=loadTime;
+async function loadQ(){ const q=await (await fetch('/api/mind/quarantine')).json(); $('quar').innerHTML=q.length?q.map(x=>`<div class="mem" data-id="${x.id}"><b>#${x.id}</b> <span class="tag">${esc(x.source_kind)}</span><span class="tag ${x.verdict==='clean'?'ok':'sen'}">${esc(x.verdict)}</span> <span class="muted">${esc(x.source_ref)}</span><div class="muted" style="white-space:pre-wrap">${esc(String(x.content).slice(0,400))}</div><div>${x.verdict!=='quarantine'?'<button data-a="release">Serbest bırak (olay hafızası)</button> ':''}<button data-a="reject">Reddet</button></div></div>`).join(''):'<p class="muted">Karantinada içerik yok.</p>';
+ $('quar').querySelectorAll('button').forEach(b=>b.onclick=async()=>{ try{ await post(`/api/mind/quarantine/${b.closest('.mem').dataset.id}/${b.dataset.a}`); loadQ(); }catch(x){ await MergenDialog.alert(x.message); } }); }
+async function loadB(){ const b=await (await fetch('/api/mind/boundaries')).json(); $('bound').innerHTML=`<table><tr><td>Depo</td><td>${esc(b.store)}</td></tr><tr><td>Toplam / aktif</td><td>${b.total} / ${b.active}</td></tr><tr><td>Hassas (bulut dışı)</td><td>${b.sensitive}</td></tr><tr><td>Geçersiz kılınmış / eskimiş / unutulmuş</td><td>${b.superseded} / ${b.stale} / ${b.tombstones}</td></tr><tr><td>Karantinada</td><td>${b.quarantineHeld}</td></tr><tr><td>Saklama</td><td>${b.retention.map(r=>`${esc(r.type)}: ${r.days?r.days+' gün':'süresiz'}`).join(' · ')}</td></tr><tr><td>Harici adapter'lar</td><td>${Object.entries(b.adapters).map(([k,v])=>`${k}: ${esc(v.state)}`).join(' · ')}</td></tr></table><ul class="muted">${b.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`; }
+$('ret').onclick=async()=>{ try{ const r=await post('/api/mind/retention/apply'); await MergenDialog.alert(r.staled+' öğe "eskimiş" olarak işaretlendi (silinmedi).'); loadB(); }catch(x){ await MergenDialog.alert(x.message); } };
+$('dGo').onclick=async()=>{ try{ const r=await post('/api/mind/debug',{query:$('dq').value,cloud:$('dCloud').checked}); $('dOut').textContent=JSON.stringify({ secilen:r.selected_memory_ids, dislanan:r.excluded_memory_ids, kesme:r.truncation_reason, hassasiyet:r.sensitivity_summary, kaynak:r.provenance_summary, guven:r.confidence_summary, politika:r.policy_decision, prompta_giden_metin:r.text },null,2); }catch(x){ $('dOut').textContent=x.message; } };
+const mindDz = $('mindDropzone');
+const docInput = $('docFileInput');
+$('btnSelectDoc').onclick = () => docInput.click();
+mindDz.onclick = (e) => { if (e.target.closest('button')) return; docInput.click(); };
+docInput.onchange = () => { if (docInput.files.length) handleDocFiles(docInput.files); };
+
+['dragenter', 'dragover'].forEach(ev => mindDz.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); mindDz.classList.add('dragover'); }));
+['dragleave', 'drop'].forEach(ev => mindDz.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); mindDz.classList.remove('dragover'); }));
+mindDz.addEventListener('drop', e => {
+  e.preventDefault(); e.stopPropagation();
+  const dt = e.dataTransfer;
+  if (dt && dt.files && dt.files.length) handleDocFiles(dt.files);
+});
+
+async function handleDocFiles(files) {
+  const type = $('docType').value || 'project';
+  const msg = $('docIngestMsg');
+  msg.textContent = 'Belge yükleniyor ve ayrıştırılıyor…';
+  let totalSaved = 0;
+  for (const file of files) {
+    try {
+      msg.textContent = `Yükleniyor: ${file.name}…`;
+      const upRes = await fetch('/api/attach', {
+        method: 'POST',
+        headers: { 'X-File-Name': encodeURIComponent(file.name) },
+        body: file
+      });
+      const upJson = await upRes.json().catch(() => ({}));
+      if (!upRes.ok || !upJson.id) throw new Error(upJson.error || 'Dosya yüklenemedi');
+      msg.textContent = `Metin çıkarılıyor ve hafızaya işleniyor: ${file.name}…`;
+      const ingRes = await post('/api/mind/ingest-document', {
+        attachmentId: upJson.id,
+        type,
+        fileName: file.name
+      });
+      if (!ingRes.ok) throw new Error(ingRes.error || 'Ayrıştırma başarısız');
+      totalSaved += (ingRes.count || 0);
+      msg.textContent = `Başarılı: "${file.name}" belgesinden ${ingRes.count} hafıza maddesi eklendi.`;
+    } catch(x) {
+      msg.textContent = `Hata (${file.name}): ${x.message}`;
+    }
+  }
+  docInput.value = '';
+  if (totalSaved > 0) loadKnows();
+}
+
+loadKnows();
+$('advanced').addEventListener('toggle',e=>{ if(e.target.open&&!document.querySelector('.view.on')) document.querySelector('.tabs button').click(); });
+</script><script src="/assets/hud-tabs.js" defer></script>
+</body></html>

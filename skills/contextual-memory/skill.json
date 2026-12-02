@@ -1,0 +1,27 @@
+{
+  "name": "contextual-memory",
+  "version": "1.0.0",
+  "description": "Contextual Mind uzerinden hafiza aramasi; hassas ve karantinadaki ogeler politikaya gore disarida kalir.",
+  "risk": "read",
+  "defaultMode": "active",
+  "requiresApproval": false,
+  "externalEffects": false,
+  "allowedTools": [],
+  "blockedTools": [
+    "youtube_publish",
+    "trade_market",
+    "run_powershell"
+  ],
+  "inputs": [
+    "query",
+    "limit"
+  ],
+  "outputs": [
+    "hafiza ogeleri"
+  ],
+  "evidence": [
+    "context_retrieval_log"
+  ],
+  "rollback": "Salt-okunur; geri alinacak etki yok.",
+  "testModeBehavior": "run"
+}

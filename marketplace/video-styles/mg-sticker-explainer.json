@@ -1,0 +1,40 @@
+{
+  "id": "mg-sticker-explainer",
+  "name": {
+    "tr": "Kalın hatlı çıkartma anlatım",
+    "en": "Bold-outline Sticker Explainer MG"
+  },
+  "family": "motion",
+  "category": "Motion graphics",
+  "fitsTypes": [
+    "code_anim",
+    "diagram"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": {
+    "bg": "#E9EEF2",
+    "fg": "#FF5A36",
+    "accent": []
+  },
+  "motion": "Every beat introduces a new visual element; charts are exact (bars to scale, numbers consistent).",
+  "camera": "",
+  "typography": "Calm blue-grey/off-white canvas (#E9EEF2 + slate), 2–3 colours + one accent (e.g. #FF5A36); equal-weight sans typography, strict alignment.",
+  "do": [
+    "Calm blue-grey/off-white canvas (#E9EEF2 + slate), 2–3 colours + one accent (e.g. #FF5A36); equal-weight sans typography, strict alignment.",
+    "One continuous camera path: sticker phone photo (white 10px outline, soft shadow) → exploded-parts stickers with leader-line labels → periodic-table grid where element tiles light up → bar chart grows with count-up \"70+\" → world map with supply routes drawing…",
+    "Every beat introduces a new visual element; charts are exact (bars to scale, numbers consistent)."
+  ],
+  "avoid": [],
+  "uses": [],
+  "promptBlock": "Bold-outline Sticker Explainer MG. Idea: The style knowledge-video look: sticker-ized photos + flat icons + precise charts on a giant canvas with continuous camera moves. Look: Calm blue-grey/off-white canvas (#E9EEF2 + slate), 2–3 colours + one accent (e.g. #FF5A36); equal-weight sans typography, strict alignment. One continuous camera path: sticker phone photo (white 10px outline, soft shadow) → exploded-parts stickers with leader-line labels → periodic-table grid where element tiles light up → bar chart grows with count-up \"70+\" → world map with supply routes drawing… Every beat introduces a new visual element; charts are exact (bars to scale, numbers consistent). Route: HTML: one huge canvas (e.g. 6000×3000 px) with a camera transform (long eases), SVG charts, photo stickers with 10px white outline.",
+  "source": {
+    "repo": "Vincentwei1021/mg-styles-15",
+    "path": "prompts/19-paperclip.md",
+    "commit": "269f6ed788cf60aaf9c276b110c548d6e7d353e1",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 Vincentwei1021"
+  }
+}

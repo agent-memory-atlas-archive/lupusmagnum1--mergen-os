@@ -1,0 +1,7 @@
+# Mergen OS — Isolated Sidecar Python Dependencies (.venv)
+# Install via: uv pip install -r requirements-sidecars.txt  OR  .venv\Scripts\pip install -r requirements-sidecars.txt
+pyaudiowpatch>=0.2.12.6
+faster-whisper>=1.0.3
+numpy>=1.26.0
+pywebview>=5.1
+pillow>=10.0.0

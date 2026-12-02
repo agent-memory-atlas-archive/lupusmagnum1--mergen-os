@@ -1,0 +1,55 @@
+{
+  "id": "lemo-countdown",
+  "name": {
+    "tr": "Geri sayım",
+    "en": "Live Countdown Split-screen"
+  },
+  "family": "cinematic",
+  "category": "Edit & Documentary",
+  "fitsTypes": [
+    "code_anim",
+    "kinetic",
+    "stat"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": {
+    "bg": "#06080A",
+    "fg": "#F2F5F7",
+    "accent": [
+      "#0B0E11",
+      "#7C878D",
+      "#FF5B1F",
+      "#FF3B30"
+    ]
+  },
+  "motion": "Clock: on each whole second the new digits drop 14 px in 0.12 s (ease-out); the sub-second bar empties one segment per 0.1 s (fills after zero). Re-layout: 0.34 s easeInOutCubic. Swaps (one source replaces another in the same rectangle) wipe in from the left. Hard cuts only between full-screen sources.",
+  "camera": "",
+  "typography": "Clock digits: a condensed sans with fixed-width digit slots (ours: Barlow Condensed SemiBold, drawn digit by digit in equal slots so the clock never jitters); size up to 132 px, the T−/T+ sign at… Chinese: a sturdy sans (ours: Noto Sans SC 500/700, subset). English text: a clean grotesque (Barlow). Labels, codes and English small print: a monospace (IBM Plex Mono).",
+  "do": [
+    "1.",
+    "Real time.",
+    "One continuous stretch of the event, never cut, never re-ordered, never sped up."
+  ],
+  "avoid": [
+    "Not a montage (time jumps), not a security wall (the layout never moves), not a flashback structure (real time cannot go back), not a slide deck (cells that don't follow events, text filling the…",
+    "Unsyncable footage (an edited \"rover\" reel with no clock or event to align on).",
+    "Measuring zero. Never trust metadata. Combine two independent marks: a visible event (ignition flash, a broadcast countdown bug's flip) and the spoken word timing (\"booster\" at zero).",
+    "Sync each camera on its picture."
+  ],
+  "uses": [
+    "Launches",
+    "Countdowns",
+    "Live events"
+  ],
+  "promptBlock": "An edit style, not a look. Real footage of one event with a known zero (a launch, a verdict, a final whistle, polls closing), shown in real time: screen time equals event time, a clock ticks every second, and the screen splits into more and more cells as the moment nears, every cell showing the same second. At zero the cells merge into one picture and the clock flips. Look: 1. Real time. One continuous stretch of the event, never cut, never re-ordered, never sped up. Colour: Motion: Clock: on each whole second the new digits drop 14 px in 0.12 s (ease-out); the sub-second bar empties one segment per 0.1 s (fills after zero). Re-layout: 0.34 s easeInOutCubic. Swaps (one source replaces another in the same rectangle) wipe in from the left. Hard cuts only between full-screen sources. Avoid: Not a montage (time jumps), not a security wall (the layout never moves), not a flashback structure (real time cannot go back), not a slide deck (cells that don't follow events, text filling the… Unsyncable footage (an edited \"rover\" reel with no clock or event to align on).",
+  "source": {
+    "repo": "lemomo-ai/lemo-opuscar",
+    "path": "styles/countdown/STYLE.md",
+    "commit": "143f387ad774525dc9abc0ff05fb5f4bfbaa5f02",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 LemoLab"
+  }
+}

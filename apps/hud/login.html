@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css"><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05070b"><title>Mergen · Giriş</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red))}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font:16px/1.5 Inter,-apple-system,'Segoe UI',system-ui,sans-serif}
+main{max-width:420px;margin:0 auto;padding:calc(40px + env(safe-area-inset-top)) 20px 40px}
+h1{font:600 14px ui-monospace,monospace;letter-spacing:.3em;margin:0 0 24px;color:var(--cy)}
+p{color:var(--mu);font-size:14px}
+input{width:100%;font:600 26px ui-monospace,monospace;letter-spacing:.3em;text-align:center;text-transform:uppercase;padding:16px;border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));border:1px solid var(--ln);background:rgb(var(--s-surf-0a0c12));color:var(--tx)}
+button{width:100%;margin-top:14px;padding:18px;border-radius:0;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));border:1px solid rgba(var(--s-cyan),.75);background:linear-gradient(180deg,rgb(var(--s-surf-0c1822)),rgb(var(--s-surf-061017)));color:rgb(var(--s-acc-e8f7fa));box-shadow:0 0 16px rgba(var(--s-cyan),.35),inset 0 0 12px rgba(var(--s-cyan),.12);font:700 14px ui-monospace,monospace;letter-spacing:.1em;cursor:pointer;transition:all .18s ease}
+button:hover:not(:disabled){border-color:rgb(var(--s-cyan));box-shadow:0 0 24px rgba(var(--s-cyan),.6),inset 0 0 16px rgba(var(--s-cyan),.22);transform:translateY(-1px)}
+button:disabled{opacity:.5}
+.err{color:rgb(var(--s-acc-ffc2cd));min-height:22px;margin-top:12px;font-size:14px}
+ol{color:var(--mu);font-size:13.5px;padding-left:18px}
+</style></head><body><main>
+<h1>MERGEN · UZAK ERİŞİM</h1>
+<p>Bu cihaz Tailscale üzerinden bağlanıyor. Devam etmek için tek kullanımlık eşleştirme kodunu girin.</p>
+<ol><li>Bilgisayarda HUD'yi açın: <b>http://127.0.0.1:3000/remote</b></li><li><b>Eşleştirme kodu üret</b> düğmesine basın (5 dakika geçerli).</li><li>Kodu buraya yazın.</li></ol>
+<form id="f" autocomplete="off"><input id="code" inputmode="text" maxlength="12" placeholder="KOD" aria-label="Eşleştirme kodu" autofocus>
+<div style="margin-top:14px;text-align:left"><label style="display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--tx);cursor:pointer"><input type="checkbox" id="trust" checked style="width:18px;height:18px;accent-color:var(--cy);cursor:pointer"> Bu cihazı güvenilir olarak hatırla (tekrar kod isteme)</label></div>
+<button id="go" type="submit">Giriş yap</button></form>
+<div class="err" id="err" role="alert"></div>
+<p style="font-size:12.5px">Güvenilir cihazlar için boşta kalma süresi yoktur. Diğer cihazlarda oturum 15 dakika işlem yapılmazsa kapanır.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+(async function checkAuth(){
+  try{
+    const r = await fetch('/auth/status');
+    const j = await r.json();
+    if(j && j.authenticated){
+      const n = new URLSearchParams(location.search).get('next');
+      location.href = (n && n.startsWith('/') && !n.startsWith('//')) ? n : '/';
+    }
+  }catch(e){}
+})();
+$('f').onsubmit=async e=>{ e.preventDefault(); $('go').disabled=true; $('err').textContent='';
+  try{ const r=await fetch('/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:$('code').value,trust:$('trust').checked})}); const j=await r.json().catch(()=>({}));
+    if(r.ok){ const n=new URLSearchParams(location.search).get('next'); location.href=(n&&n.startsWith('/')&&!n.startsWith('//'))?n:'/'; return; }
+    $('err').textContent=j.error||'Giriş başarısız.'; }catch(x){ $('err').textContent='Bağlantı sorunu. Tailscale açık mı?'; }
+  $('go').disabled=false; };
+</script></body></html>

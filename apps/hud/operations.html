@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Gelir &amp; Operasyon</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,-apple-system,'Segoe UI',system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 60px}a{color:var(--cy)}
+h1{font:600 14px ui-monospace,monospace;letter-spacing:.3em;color:var(--cy);margin:0 0 6px}h2{font-size:15px;margin:0 0 10px}
+.muted{color:var(--mu);font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:14px}
+.card{border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));background:var(--p);padding:16px;font-family:ui-monospace,monospace}.card.risk{border-color:rgba(var(--s-red),.55)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}.kpis div{border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));padding:8px}.kpis span{display:block;font:600 10px ui-monospace,monospace;letter-spacing:.1em;color:var(--mu)}.kpis b{font-size:19px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:5px 4px;border-bottom:1px solid var(--ln)}th{color:var(--mu);font-weight:600}
+.nodata{color:var(--am);font-weight:600}.tag{font:700 10px ui-monospace,monospace;letter-spacing:.08em;border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));padding:2px 8px}
+.bucket{border-left:3px solid var(--ln);padding:6px 10px;margin:8px 0}.bucket.v{border-color:var(--gr)}.bucket.r{border-color:var(--am)}.bucket.e{border-color:var(--mu)}
+button{border-radius:0;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));border:1px solid var(--ln);background:rgba(var(--s-ink),.04);color:var(--tx);padding:8px 14px;font:700 11px ui-monospace,monospace;letter-spacing:.08em;cursor:pointer}
+</style><script src="/assets/mergen-edition.js" defer></script><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>GELİR &amp; OPERASYON</h1>
+<p class="hx-intro">Gelir, içerik hattı, kanallar ve bekleyen işler tek bakışta. Değerler bu bilgisayardaki kayıtlardan okunur; veri yoksa sayı uydurulmaz, “veri bağlı değil” yazar.</p>
+<p class="muted"><span class="hx-standalone-only"><a href="/">← HUD</a> · </span><span id="gen" aria-live="polite"></span></p>
+<div class="grid">
+ <div class="card"><h2>Gelir</h2><div id="rev" class="muted">Yükleniyor…</div></div>
+ <div class="card"><h2>İçerik üretim hattı</h2><div class="kpis" id="pipe"></div><div class="muted" id="pipeNote"></div></div>
+ <div class="card" style="grid-column:1/-1"><h2>Gelir ve maliyet grafikleri</h2><div class="row" role="group" aria-label="Zaman aralığı" style="display:flex;gap:8px;margin-bottom:10px"><button type="button" data-cd="30" class="on" aria-pressed="true">Son 30 gün</button><button type="button" data-cd="90" aria-pressed="false">Son 90 gün</button></div><div id="charts" class="muted">Yükleniyor…</div></div>
+ <div class="card"><h2>Kanal metrikleri</h2><div id="ch"></div></div>
+ <div class="card"><h2>Onay kuyruğu ve sıradaki işler</h2><div id="appr"></div></div>
+</div>
+<details class="hx-adv" id="advanced"><summary><b>Gelişmiş</b><small>dil modeli kullanımı, dış servis sağlığı, trade, dışa aktarma</small></summary>
+<p class="hx-advnote">Ayrıntılı tablolar ve dışa aktarma. Günlük kullanım için gerekmez. Yetenekler için <a href="/capabilities">Yetenek durumu</a>.</p>
+<div class="grid">
+ <div class="card"><h2>Dil modeli kullanımı (son 30 gün)</h2><div id="llm"></div></div>
+ <div class="card"><h2>Dış servis sağlığı</h2><div id="health"></div></div>
+ <div class="card risk" data-mergen-feature="trade"><h2>Trade (ayrı, riskli modül)</h2><div id="trade"></div></div>
+ <div class="card"><h2>Dışa aktar</h2><p><button type="button" data-f="json">JSON dışa aktar (onay ister)</button> <button type="button" data-f="csv">CSV dışa aktar (onay ister)</button></p><div class="muted" id="exp" aria-live="polite"></div></div>
+</div>
+</details>
+</main>
+<script>
+const $=id=>document.getElementById(id); const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nd=t=>`<span class="nodata">${esc(t||'veri bağlı değil')}</span>`; const tot=o=>Object.entries(o||{}).map(([c,v])=>`${v} ${esc(c)}`).join(' · ');
+const ST={disabled:'Kapalı',unconfigured:'Yapılandırılmamış',available:'Kullanılabilir — hesap doğrulanmadı',degraded:'Hatalı','connected-readonly':'Bağlı (salt-okunur)','draft-only':'Taslak','approval-required':'Bağlı — yazma onaylı',active:'AKTİF'};
+async function load(){ try{ const d=await (await fetch('/api/ops-dashboard')).json(); $('gen').textContent='Güncelleme: '+d.generatedAt.replace('T',' ').slice(0,16);
+ const p=d.pipeline; $('pipe').innerHTML=[['Taslak',p.draft],['Onayda',p.approval],['Renderda',p.rendering],['İncelemeye hazır',p.ready],['Yayın kaydı (doğrulanmadı)',p.published],['Hatalı',p.failed],['Arşiv',p.archived]].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('');
+ $('pipeNote').textContent=`Kaynak: ${p.source}. Yayın onayı bekleyen: ${p.pendingPublishApprovals}.`;
+ const r=d.revenue; $('rev').innerHTML=`<div class="bucket v"><b>Onaylanmış (confirmed)</b> <span class="tag">platform senkronu</span><br>${r.confirmed.totals?tot(r.confirmed.totals)+` <span class="muted">(${r.confirmed.count} kayıt · ${esc(r.confirmed.source)})</span>`:nd(r.confirmed.data)+(r.confirmed.howTo?`<div class="muted">${esc(r.confirmed.howTo)}</div>`:'')}</div>
+  <div class="bucket r"><b>Bekleyen (pending)</b> <span class="tag">kullanıcı girişi · doğrulanmamış</span><br>${r.pending.totals?tot(r.pending.totals)+` <span class="muted">(${r.pending.count} kayıt)</span>`:nd(r.pending.data)}</div>
+  <div class="bucket e"><b>Tahmini (estimated)</b><br><span class="muted">${esc(r.estimated.data)}</span></div>
+  ${r.workValue?`<div class="muted">İş gücü değeri (bu ay): ~${esc(r.workValue.value)} — ${esc(r.workValue.note)}</div>`:''}`;
+ $('ch').innerHTML=`<table><tr><th>Platform</th><th>Durum</th><th>Veri</th></tr>${d.channels.platforms.map(c=>`<tr><td>${esc(c.platform)}</td><td>${c.connected?'bağlı':'bağlı değil'}</td><td>${c.data?nd(c.data):`${c.views??'—'} izlenme · ${c.videos} video · ${c.followers??'—'} takipçi<br><span class="muted">${esc(c.source)} · ${esc(c.lastSync||'')}</span>`}</td></tr>`).join('')}</table>`;
+ const l=d.llm; $('llm').innerHTML=`<div class="muted">Aktif politika: <b>${esc(l.policy)}</b>${l.lastError?` · <span class="nodata">son hata ${esc(l.lastError.at.slice(11,16))}: ${esc(l.lastError.message)}</span>`:''}</div>
+  ${l.rows.length?`<table><tr><th>Sağlayıcı:model</th><th>Çağrı</th><th>Token (giriş/çıkış)</th><th>~USD</th></tr>${l.rows.map(x=>`<tr><td>${esc(x.provider)}:${esc(x.model)}</td><td>${x.calls}</td><td>${x.tokensIn}/${x.tokensOut}</td><td title="${esc(x.priceBasis)}">${x.estCostUSD??'?'}</td></tr>`).join('')}</table><div class="muted">Toplam ~$${l.estTotalUSD}. ${esc(l.note)}</div>`:nd()}`;
+ $('health').innerHTML=`<table><tr><th>Servis</th><th>Durum</th><th>Son senkron / hata</th></tr>${d.health.services.map(s=>`<tr><td>${esc(s.label)}</td><td>${esc(ST[s.state]||s.state)}</td><td>${s.lastError?`<span class="nodata">${esc(s.lastError)}</span>`:esc((s.lastSync||'—').replace('T',' ').slice(0,16))}</td></tr>`).join('')}</table>${d.health.lastAuditError?`<div class="muted">Son başarısız kayıt: ${esc(d.health.lastAuditError.action)} (${esc(d.health.lastAuditError.ts)})</div>`:''}`;
+ const a=d.approvals; $('appr').innerHTML=`<div class="kpis"><div><span>BEKLEYEN</span><b>${a.pending}</b></div></div>${a.top.map(x=>`<div class="muted">#${x.id} · ${esc(x.tool)} — ${esc(x.reason||'')}</div>`).join('')}<h2 style="margin-top:12px">Sıradaki workflowlar</h2>${a.nextWorkflows.map(w=>`<div class="muted">${esc(w.next_run)} · ${esc(w.name)}</div>`).join('')||nd('workflow yok')}`;
+ const t=d.trade; if(t) $('trade').innerHTML=`<p class="nodata">${esc(t.risk)}</p><div class="muted">Mod: ${esc(t.mode||'—')} · Motor: ${t.enabled?'açık':'kapalı'} · Son 30 gün emir: ${t.orders30d} · Son emir: ${esc(t.lastOrder||'—')}<br>${esc(t.note)}</div>`;
+ }catch(e){ $('gen').textContent='Pano okunamadı.'; } }
+document.querySelectorAll('button[data-f]').forEach(b=>b.onclick=async()=>{ if(!await MergenDialog.confirm(b.dataset.f.toUpperCase()+' dışa aktarımı için onay kuyruğuna istek eklensin mi?')) return; const r=await fetch('/api/ops/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({format:b.dataset.f})}); const j=await r.json(); $('exp').textContent=r.ok?`Onay isteği #${j.approvalId}. Onaylanınca data/exports altına yazılır.`:(j.error||'Hata'); });
+// Grafikler: salt-okunur GET; kutuphane yok (satir ici SVG). Veri yoksa "veri yok" yazar, sayi uydurmaz.
+function bars(vals, labels, color, unit){ const W=520,H=120,max=Math.max(...vals,0); if(!(max>0)) return nd('bu aralıkta veri yok'); const n=vals.length,bw=W/n;
+  return '<svg viewBox="0 0 '+W+' '+(H+16)+'" style="width:100%;height:auto;display:block" role="img" aria-label="'+esc(unit)+'">'+vals.map((v,i)=>{ const h=v>0?Math.max(2,Math.round(v/max*H)):0; return '<rect x="'+(i*bw+1).toFixed(1)+'" y="'+(H-h)+'" width="'+Math.max(1,bw-2).toFixed(1)+'" height="'+h+'" rx="1.5" fill="'+color+'"><title>'+esc(labels[i])+': '+esc(String(v))+' '+esc(unit)+'</title></rect>'; }).join('')+
+    '<line x1="0" y1="'+H+'" x2="'+W+'" y2="'+H+'" stroke="currentColor" stroke-opacity=".25"/><text x="0" y="'+(H+13)+'" font-size="10" fill="currentColor" fill-opacity=".6">'+esc(labels[0].slice(5))+'</text><text x="'+W+'" y="'+(H+13)+'" font-size="10" text-anchor="end" fill="currentColor" fill-opacity=".6">'+esc(labels[n-1].slice(5))+'</text><text x="'+W+'" y="10" font-size="10" text-anchor="end" fill="currentColor" fill-opacity=".6">en yüksek '+esc(String(max))+'</text></svg>'; }
+function goalBars(g){ if(!g) return nd('aylık hedef belirlenmedi'); const row=(name,real,target,pct)=>{ const p=Math.max(0,Math.min(100,Number(pct)||0)); return '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>'+esc(name)+'</span><span class="muted">'+esc(String(real))+(target?' / '+esc(String(target)):'')+' '+esc(g.currency)+(target?' · %'+Math.round(Number(pct)||0):'')+'</span></div>'+(target?'<div style="height:8px;border-radius:99px;background:rgba(127,127,127,.2);overflow:hidden"><div style="height:100%;width:'+p+'%;background:var(--gr)"></div></div>':'')+'</div>'; };
+  return row('Aylık hedef',g.realized,g.monthly,g.percent)+g.channels.map(c=>row(c.name,c.realized,c.target,c.percent)).join('')+'<div class="muted">Ayın bitmesine '+Number(g.daysLeft)+' gün.</div>'; }
+async function charts(days){ const box=$('charts'); try{ const r=await fetch('/api/revenue/charts?days='+encodeURIComponent(days)); if(!r.ok) throw 0; const d=await r.json(); box.className=''; const cur=d.currency, inc=cur&&d.income[cur], exp=cur&&d.expense[cur];
+  box.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px">'+
+    '<div><h2><span>Günlük gelir</span>'+(cur?' ('+esc(cur)+')':'')+'</h2>'+(inc?bars(inc,d.labels,'var(--gr)',cur):nd('gelir kaydı yok'))+'<div class="muted">Toplam: '+(tot(d.totals.income)||'0')+'</div></div>'+
+    '<div><h2><span>Günlük gider</span>'+(cur?' ('+esc(cur)+')':'')+'</h2>'+(exp?bars(exp,d.labels,'var(--am)',cur):nd('gider kaydı yok'))+'<div class="muted">Toplam: '+(tot(d.totals.expense)||'0')+'</div></div>'+
+    '<div><h2>Dil modeli çağrısı (günlük)</h2>'+bars(d.llm.calls,d.labels,'var(--cy)','çağrı')+'<div class="muted">Toplam: '+Number(d.llm.totalCalls)+' çağrı</div></div>'+
+    '<div><h2>Dil modeli maliyeti (tahmini, USD)</h2>'+bars(d.llm.usd,d.labels,'var(--cy)','USD')+'<div class="muted"><span>Toplam: ~'+Number(d.llm.totalUsd)+' USD</span>'+(d.llm.unpriced.length?' · <span>fiyatı tanımsız: '+d.llm.unpriced.map(esc).join(', ')+'</span>':'')+'</div></div>'+
+    '<div><h2>Hedefe göre ilerleme (bu ay)</h2>'+goalBars(d.goal)+'</div></div>'+
+    '<p class="muted" style="margin-top:10px">Gelir ve gider, kasa defterine sizin girdiğiniz kayıtlardır; platformla doğrulanmamıştır. Maliyet, belirteç sayısı ve fiyat tablosundan tahmindir; gerçek tutar için sağlayıcı faturasına bakın.</p>'; }
+  catch(e){ box.innerHTML='<span class="muted">Bu bölüm Mergen yeniden başlatıldıktan sonra kullanılabilir.</span>'; } }
+document.querySelectorAll('button[data-cd]').forEach(b=>b.onclick=()=>{ document.querySelectorAll('button[data-cd]').forEach(x=>{ x.classList.toggle('on',x===b); x.setAttribute('aria-pressed',String(x===b)); }); charts(b.dataset.cd); });
+load(); charts(30); setInterval(load,60000);
+</script><script src="/assets/hud-tabs.js" defer></script>
+</body></html>

@@ -1,0 +1,55 @@
+{
+  "id": "lemo-blueprint",
+  "name": {
+    "tr": "Mavi kopya teknik çizim",
+    "en": "Blueprint"
+  },
+  "family": "cinematic",
+  "category": "Graphic & Type",
+  "fitsTypes": [
+    "code_anim",
+    "diagram"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": {
+    "bg": "#18336B",
+    "fg": "#E7F0F9",
+    "accent": [
+      "#2A58A6",
+      "#0D1116",
+      "#3A6DA8",
+      "#5B8CC4"
+    ]
+  },
+  "motion": "Continuous moves within a section, hard cuts on downbeats between sections; tiny camera bumps only for physical impacts (paper slap, stamp). Draw-on truncated by arc length with a glowing nib at the head; items staggered within a layer; each layer starts on a beat. Drafting order: centre lines → outlines → detail → hatching → dimensions → balloons → labels.",
+  "camera": "A vocabulary, not a route. Opening and ending come from the topic.",
+  "typography": "Architects Daughter); a technical sans for title-block fields (e.g. B612); a script only for the signature (e.g. Allura). All OFL. Text is written on left to right with a glowing nib, like everything else.",
+  "do": [
+    "The whole film happens on one sheet of blueprint paper lying on a dark drafting table. The camera moves over it like an eye reading a drawing.",
+    "White line work on uneven Prussian blue: centre lines, outlines, hatching, dimension lines, leader lines with numbered balloons, a title block, a notes column.",
+    "A 2D line-drawing language: orthographic and oblique/isometric projection are allowed, 3D rendering never.",
+    "Rigorous convention carries the tone: the drawing is dry and exact; the notes can carry wit, warmth or gravity."
+  ],
+  "avoid": [
+    "Not Hologram HUD (no glowing wireframe, no 3D orbit), not Whiteboard (no marker on white), not Copperplate Engraving (no burin tonal hatching as the whole look).",
+    "Main figure near the sheet edge → wides show the desk. Keep margins or enlarge the sheet.",
+    "Upward explosions hit the header → explode sideways and flatten long parts during the explode.",
+    "An object darkened by its own shadow → zero the shadow channel only in its area."
+  ],
+  "uses": [
+    "Engineering",
+    "Hardware launches",
+    "Tech explainers"
+  ],
+  "promptBlock": "Engineering drawings that come alive on a sheet of cyanotype paper: white technical line work on Prussian blue, drawn in drafting order, with annotations that move. Look: The whole film happens on one sheet of blueprint paper lying on a dark drafting table. The camera moves over it like an eye reading a drawing. White line work on uneven Prussian blue: centre lines, outlines, hatching, dimension lines, leader lines with numbered balloons, a title block, a notes column. A 2D line-drawing language: orthographic and oblique/isometric projection are allowed, 3D rendering never. Colour: Blue and white only. The blue varies in value (coating, stains, folds); the white varies in weight and softness, never in hue. One non-blue colour, used exactly once: a rubber-stamp ink (red is classic; a green APPROVED or black VOID work too). It carries the verdict. Motion: Continuous moves within a section, hard cuts on downbeats between sections; tiny camera bumps only for physical impacts (paper slap, stamp). Draw-on truncated by arc length with a glowing nib at the head; items staggered within a layer; each layer starts on a beat.",
+  "source": {
+    "repo": "lemomo-ai/lemo-opuscar",
+    "path": "styles/blueprint/STYLE.md",
+    "commit": "143f387ad774525dc9abc0ff05fb5f4bfbaa5f02",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 LemoLab"
+  }
+}

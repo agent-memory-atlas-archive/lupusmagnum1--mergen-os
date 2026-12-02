@@ -1,0 +1,32 @@
+{
+  "name": "content-quality-gate",
+  "version": "1.0.0",
+  "description": "Icerik kalite kapisi: kaynak, lisans, dogruluk, ton, format ve clickbait kontrolu; pass, review veya block.",
+  "risk": "read",
+  "defaultMode": "active",
+  "requiresApproval": false,
+  "externalEffects": false,
+  "allowedTools": [],
+  "blockedTools": [
+    "youtube_publish",
+    "trade_market",
+    "run_powershell"
+  ],
+  "inputs": [
+    "title",
+    "script",
+    "sources",
+    "media",
+    "pipelineJobId"
+  ],
+  "outputs": [
+    "verdict",
+    "checks"
+  ],
+  "evidence": [
+    "skill_runs",
+    "trust_ledger"
+  ],
+  "rollback": "Salt-okunur; geri alinacak etki yok.",
+  "testModeBehavior": "run"
+}

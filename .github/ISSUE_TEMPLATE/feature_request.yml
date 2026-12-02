@@ -1,0 +1,21 @@
+name: Özellik isteği / Feature request
+description: Bir fikir ya da eksik
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: ihtiyac
+    attributes:
+      label: Hangi sorunu çözmek istiyorsunuz?
+    validations:
+      required: true
+  - type: textarea
+    id: oneri
+    attributes:
+      label: Nasıl çalışmasını istersiniz?
+  - type: dropdown
+    id: onay
+    attributes:
+      label: Bu iş dış bir eylem (gönderme, yayın, ödeme) içeriyor mu?
+      options:
+        - Hayır
+        - Evet (onay akışı gerekir)

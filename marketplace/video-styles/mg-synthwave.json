@@ -1,0 +1,36 @@
+{
+  "id": "mg-synthwave",
+  "name": {
+    "tr": "80'ler synthwave",
+    "en": "Retro: 80s Synthwave / VHS / Y2K"
+  },
+  "family": "motion",
+  "category": "Motion graphics",
+  "fitsTypes": [
+    "code_anim",
+    "kinetic"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": null,
+  "motion": "Starry night, striped retro sun (horizontal band cut-outs, magenta→orange→yellow), wireframe mountains, palm silhouettes, neon magenta/cyan perspective grid rushing toward the camera. VHS tracking noise + 'PLAY ▶' OSD; 1–4s: camera flies low over the grid, sun rises; 4–6s: CHROME title (e.g. \"NEON DRIVE\", multi-stop metallic gradient, bevel highlight, star glint sweeping across) SLAMS in with a le",
+  "camera": "",
+  "typography": "",
+  "do": [
+    "Starry night, striped retro sun (horizontal band cut-outs, magenta→orange→yellow), wireframe mountains, palm silhouettes, neon magenta/cyan perspective grid rushing toward the camera.",
+    "VHS tracking noise + 'PLAY ▶' OSD; 1–4s: camera flies low over the grid, sun rises; 4–6s: CHROME title (e.g. \"NEON DRIVE\", multi-stop metallic gradient, bevel highlight, star glint sweeping across) SLAMS in with a lens flare; 6–7.5s: pink neon script word…",
+    "Double glow (tight ~4px + wide ~30px), deep purple sky gradient."
+  ],
+  "avoid": [],
+  "uses": [],
+  "promptBlock": "Retro: 80s Synthwave / VHS / Y2K. Idea: OUTRUN 1986The quintessential 80s synthwave title sequence. Look: Starry night, striped retro sun (horizontal band cut-outs, magenta→orange→yellow), wireframe mountains, palm silhouettes, neon magenta/cyan perspective grid rushing toward the camera. VHS tracking noise + 'PLAY ▶' OSD; 1–4s: camera flies low over the grid, sun rises; 4–6s: CHROME title (e.g. \"NEON DRIVE\", multi-stop metallic gradient, bevel highlight, star glint sweeping across) SLAMS in with a lens flare; 6–7.5s: pink neon script word… Double glow (tight ~4px + wide ~30px), deep purple sky gradient.",
+  "source": {
+    "repo": "Vincentwei1021/mg-styles-15",
+    "path": "prompts/10-synthwave.md",
+    "commit": "269f6ed788cf60aaf9c276b110c548d6e7d353e1",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 Vincentwei1021"
+  }
+}

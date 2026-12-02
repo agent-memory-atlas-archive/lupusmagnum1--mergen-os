@@ -1,0 +1,11 @@
+{
+  "allowedModules": [
+    "services/privacy/packager"
+  ],
+  "network": false,
+  "fsWrite": "data/skill-packages",
+  "cloudLLM": false,
+  "budgetUSD": 0,
+  "maxRunMs": 10000,
+  "scopes": []
+}

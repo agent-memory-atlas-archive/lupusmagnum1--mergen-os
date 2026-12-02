@@ -1,0 +1,2330 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <script src="/assets/hud-dialog.js"></script>
+  <script src="/assets/hud-theme.js"></script>
+  <script src="/assets/hud-status.js"></script>
+  <script src="/assets/hud-prefs.js"></script>
+  <script src="/assets/hud-i18n.js"></script>
+  <script src="/assets/hud-i18n-pages.js"></script>
+  <script src="/assets/hud-media.js"></script>
+  <script src="/assets/hud-voice-replies.js"></script>
+  <link rel="stylesheet" href="/assets/hud-theme.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#030508">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- Ana ekrana eklenince uygulama gibi acilsin ve bildirim alabilsin (2026-11-01: bag kopmustu, kisayol yer imi gibi aciliyordu) -->
+  <link rel="manifest" href="/m.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/mergen-icon-192.png">
+  <meta name="apple-mobile-web-app-title" content="Mergen">
+  <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});</script>
+  <title>MERGEN OS · Mobile Cyberdeck</title>
+  <style>
+    :root {
+      --bg: rgb(var(--s-surf-030508));
+      --surface: rgba(var(--s-surf-080c13), 0.92);
+      --card-bg: rgba(var(--s-surf-060a10), 0.88);
+      --border: rgba(var(--s-red), 0.32);
+      --border-cy: rgba(var(--s-cyan), 0.28);
+      --border-subtle: rgba(var(--s-ink), 0.07);
+      --cy: rgb(var(--s-cyan));
+      --cy-glow: rgba(var(--s-cyan), 0.45);
+      --rd: rgb(var(--s-red));
+      --rd-glow: rgba(var(--s-red), 0.55);
+      --rd-dim: rgba(var(--s-red), 0.15);
+      --gr: rgb(var(--s-green));
+      --gr-glow: rgba(var(--s-green), 0.4);
+      --am: rgb(var(--s-amber));
+      --am-glow: rgba(var(--s-amber), 0.4);
+      --tx: rgb(var(--s-text-f0f4f8));
+      --tx-muted: rgb(var(--s-mute-8292a4));
+      /* HUD ile ayni yazi tipleri (karar 3, 2026-11-05): JetBrains Mono basliklar/dugmeler, Inter uzun metin; yuklenemezse sistem yazisi */
+      --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+      --sans: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+      --read: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --ctl-h: 30px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      background: rgb(var(--s-surf-010305));
+      color: var(--tx);
+      font: 13px/1.45 var(--mono);
+      letter-spacing: .08em;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Ambient cyber background with particles */
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background:
+        radial-gradient(650px 380px at 50% 0%, rgba(var(--s-red), 0.16), transparent 70%),
+        radial-gradient(550px 340px at 50% 100%, rgba(var(--s-cyan), 0.12), transparent 70%),
+        rgb(var(--s-surf-010305));
+    }
+
+    /* Fixed Particle Background Canvas */
+    .mobile-bgfx {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Centered Cyberdeck Mobile Chassis */
+    .cyber-chassis {
+      width: 100%;
+      max-width: 480px;
+      height: 100%;
+      max-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 10;
+      background: rgba(var(--s-surf-030508), 0.95);
+      border-left: 1px solid rgba(var(--s-red), 0.25);
+      border-right: 1px solid rgba(var(--s-red), 0.25);
+      box-shadow: 0 0 60px rgba(var(--s-shade), 0.95), 0 0 35px rgba(var(--s-red), 0.14);
+      overflow: hidden;
+    }
+    @media (max-width: 520px) {
+      .cyber-chassis {
+        max-width: 100%;
+        border-left: none;
+        border-right: none;
+        /* telefonda govde tam ekran: yari saydam ki HUD parcaciklari gorunsun (karar 3) */
+        background: rgba(var(--s-surf-030508), 0.62);
+      }
+    }
+
+    /* 24px Scanline grid pattern overlay */
+    .cyber-chassis::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(rgba(var(--s-ink), 0.015) 1px, transparent 1px),
+                  linear-gradient(90deg, rgba(var(--s-ink), 0.015) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Top Command Header */
+    header {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;
+      background: rgba(var(--s-surf-030508), 0.96);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid rgba(var(--s-red), 0.35);
+      box-shadow: 0 4px 20px rgba(var(--s-shade), 0.7);
+      box-sizing: border-box;
+      width: 100%;
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+      color: inherit;
+      flex-shrink: 0;
+    }
+    .brand-logo {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 8px rgba(var(--s-red), 0.65)) drop-shadow(0 0 14px rgba(var(--s-cyan), 0.45));
+    }
+    .brand-text {
+      font: 700 13px var(--mono);
+      letter-spacing: .12em;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .brand-crimson {
+      color: var(--rd);
+      text-shadow: 0 0 10px var(--rd-glow);
+    }
+    .brand-os {
+      color: rgb(var(--s-ink));
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font: 600 9px var(--mono);
+      letter-spacing: .08em;
+      padding: 3px 6px;
+      border-radius: 0;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+      background: rgba(var(--s-green), 0.1);
+      border: 1px solid rgba(var(--s-green), 0.35);
+      color: var(--gr);
+      flex-shrink: 0;
+    }
+    .status-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gr);
+      box-shadow: 0 0 8px var(--gr-glow);
+    }
+    .btn-icon-control {
+      background: linear-gradient(180deg, rgb(var(--s-surf-0c1822)), rgb(var(--s-surf-061017)));
+      border: 1px solid rgba(var(--s-cyan), 0.75);
+      color: rgb(var(--s-acc-e8f7fa));
+      border-radius: 0;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(var(--s-cyan), 0.3), inset 0 0 8px rgba(var(--s-cyan), 0.1);
+      transition: all .15s ease;
+      font-family: var(--mono);
+      letter-spacing: .08em;
+    }
+    .btn-icon-control:hover, .btn-icon-control:active {
+      background: linear-gradient(180deg, rgb(var(--s-surf-102434)), rgb(var(--s-surf-081622)));
+      border-color: rgba(var(--s-cyan), 0.95);
+      box-shadow: 0 0 16px rgba(var(--s-cyan), 0.5), inset 0 0 12px rgba(var(--s-cyan), 0.18);
+    }
+    .btn-kill {
+      background: linear-gradient(180deg, rgb(var(--s-surf-1f0d13)), rgb(var(--s-surf-12070a)));
+      border: 1px solid rgba(var(--s-red), 0.75);
+      color: rgb(var(--s-acc-e8f7fa));
+      clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+      border-radius: 0;
+      padding: 4px 8px;
+      font: 700 9px var(--mono);
+      letter-spacing: .08em;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(var(--s-red), 0.35), inset 0 0 8px rgba(var(--s-red), 0.12);
+      transition: all .15s ease;
+    }
+    .btn-hud-link {
+      background: linear-gradient(180deg, rgb(var(--s-surf-1f0d13)), rgb(var(--s-surf-12070a)));
+      border: 1px solid rgba(var(--s-red), 0.75);
+      color: rgb(var(--s-acc-e8f7fa));
+      clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+      border-radius: 0;
+      padding: 4px 8px;
+      font: 700 9.5px var(--mono);
+      letter-spacing: .08em;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(var(--s-red), 0.35), inset 0 0 8px rgba(var(--s-red), 0.12);
+      transition: all .15s ease;
+    }
+    /* PC ekrani (telefon a, 2026-11-05): masaustu HUD'daki ekran goruntuleyicinin telefona uyarlamasi; ayni uclar (/api/screen.jpg, /api/screen/input) */
+    /* Baglanti uyarisi (2026-11-05) */
+    .conn-bar { margin: 6px 10px 0; padding: 8px 10px; font: 12px/1.4 var(--read); color: rgb(var(--s-acc-e8f7fa)); border: 1px solid rgba(var(--s-cyan), 0.6); background: rgb(var(--s-surf-0c1822)); }
+    .conn-bar.down { border-color: rgba(var(--s-red), 0.95); background: rgb(var(--s-surf-1f0d13)); box-shadow: 0 0 14px rgba(var(--s-red), 0.35); }
+    .status-chip.down .status-dot { background: rgb(var(--s-red)); box-shadow: 0 0 8px rgba(var(--s-red), 0.8); animation: none; }
+    .pc-scr { position: fixed; inset: 0; z-index: 9000; display: none; flex-direction: column; background: rgb(var(--s-surf-12070a)); }
+    .pc-scr.open { display: flex; }
+    .pc-scr-bar { display: flex; gap: 6px; align-items: center; padding: 8px 10px; padding-top: calc(8px + env(safe-area-inset-top)); border-bottom: 1px solid rgba(var(--s-red), 0.4); font: 700 10px var(--mono); color: rgb(var(--s-acc-e8f7fa)); }
+    .pc-scr-bar .sp { flex: 1; opacity: .7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pc-scr-view { flex: 1; overflow: hidden; display: flex; align-items: center; justify-content: center; touch-action: none; }
+    .pc-scr-view img { touch-action: none; transform-origin: center center; will-change: transform; }
+    .pc-scr-view img { max-width: 100%; max-height: 100%; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .pc-scr-ph { opacity: .7; font: 12px var(--mono); padding: 16px; text-align: center; color: rgb(var(--s-acc-e8f7fa)); }
+    .pc-scr-keys { display: flex; gap: 6px; padding: 8px 10px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(var(--s-red), 0.4); }
+    /* Yatay kip (2026-11-05): goruntu solda tam yukseklik, dugmeler sagda dar sutun. Android'de ekran tam ekranla yataya kilitlenir;
+       iOS kilide izin vermez, dik tutulunca "yan cevirin" ipucu cikar, cevirince bu duzen kendiliginden gelir */
+    .pc-scr-x { width: 30px; height: 30px; flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0; background: transparent; border: 1px solid rgba(var(--s-red), 0.5); color: rgb(var(--s-acc-e8f7fa)); cursor: pointer; }
+    .pc-scr-x svg, .pc-scr-ico svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .pc-scr-ico { display: inline-flex; align-items: center; justify-content: center; }
+    .pc-scr-rot {display: none; padding: 6px 10px; font: 11px var(--mono); text-align: center; color: rgb(var(--s-acc-e8f7fa)); opacity: .8; border-bottom: 1px solid rgba(var(--s-red), 0.25); }
+    @media (orientation: portrait) { .pc-scr.hint .pc-scr-rot { display: block; } }
+    @media (orientation: landscape) and (max-height: 600px) {
+      .pc-scr-bar { position: absolute; top: 0; right: 0; z-index: 2; padding: 6px; padding-right: calc(6px + env(safe-area-inset-right)); border: 0; background: transparent; }
+      .pc-scr-bar .sp { display: none; }
+      .pc-scr-x { background: rgba(var(--s-surf-12070a), 0.75); }
+      .pc-scr-keys { padding-top: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+    }
+    .pc-scr-keys input {flex: 1; min-width: 0; background: transparent; border: 1px solid rgba(var(--s-red), 0.5); color: rgb(var(--s-acc-e8f7fa)); padding: 8px; font: 14px var(--mono); }
+    .btn-hud-link:hover, .btn-hud-link:active {
+      background: linear-gradient(180deg, rgb(var(--s-surf-2b111a)), rgb(var(--s-surf-1a090e)));
+      border-color: rgba(var(--s-red), 0.95);
+      box-shadow: 0 0 18px rgba(var(--s-red), 0.6), inset 0 0 12px rgba(var(--s-red), 0.2);
+      transform: scale(0.96);
+    }
+    .hud-glyph {
+      color: var(--cy);
+      font-size: 10px;
+    }
+    /* Ust sag dugmeler ayni yukseklikte ve ayni yazi boyunda (karar 3, 2026-11-05) */
+    .header-actions { gap: 5px; }
+    /* Dar ekranda ya da buyuk yazi olceginde sagdaki dugmeler (EKRAN, HUD) govdenin disina tasip kirpiliyordu (2026-11-05):
+       satir kuculebilir ve gerekirse alta sarar; marka yazisi dar ekranda gizlenir, logo kalir */
+    header { gap: 6px; }
+    .header-actions { flex-shrink: 1; min-width: 0; flex-wrap: wrap; justify-content: flex-end; row-gap: 5px; }
+    @media (max-width: 380px) { .brand-text { display: none; } }
+    .header-actions .status-chip, .header-actions .btn-icon-control, .header-actions .btn-kill, .header-actions .btn-hud-link {
+      height: var(--ctl-h); min-height: var(--ctl-h); box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+      padding-top: 0; padding-bottom: 0; font-size: 10px; line-height: 1;
+    }
+    .header-actions .status-chip, .header-actions .btn-icon-control { min-width: var(--ctl-h); }
+    .header-actions .btn-icon-control { width: var(--ctl-h); }
+    .header-actions .btn-icon-control svg { width: 15px; height: 15px; }
+    .header-actions .btn-kill, .header-actions .btn-hud-link { padding-left: 9px; padding-right: 9px; }
+
+    @media (max-width: 410px) {
+      .status-txt { display: none; }
+      .status-chip { padding: 3px 5px; }
+      header { padding: calc(8px + env(safe-area-inset-top, 0px)) 6px 8px; }
+      .brand-text { font-size: 11.5px; }
+    }
+
+    /* Holographic Cyber Orb Hero (Mobile) */
+    .hero-orb-wrap {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 14px 6px;
+    }
+    .cyber-orb {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      box-shadow: 0 0 45px rgba(var(--s-red), 0.22), inset 0 -18px 36px rgba(var(--s-red), 0.28);
+    }
+    .orb-svg {
+      width: 100%;
+      height: 100%;
+      animation: orbSpin 20s linear infinite;
+      filter: drop-shadow(0 0 18px rgba(var(--s-red), 0.65));
+    }
+    .orb-inner-svg {
+      position: absolute;
+      width: 76%;
+      height: 76%;
+      animation: orbSpinRev 14s linear infinite;
+      filter: drop-shadow(0 0 14px rgba(var(--s-cyan), 0.5));
+    }
+    .orb-center-logo {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      z-index: 5;
+      object-fit: contain;
+      filter: drop-shadow(0 0 12px rgba(var(--s-red), 0.75)) drop-shadow(0 0 20px rgba(var(--s-cyan), 0.5));
+      animation: logoPulse 3s ease-in-out infinite;
+    }
+    @keyframes orbSpin { 100% { transform: rotate(360deg); } }
+    @keyframes orbSpinRev { 100% { transform: rotate(-360deg); } }
+    @keyframes logoPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.08); opacity: 0.88; } }
+
+    .orb-status-pill {
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 12px;
+      border-radius: 0;
+      clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+      background: rgba(var(--s-surf-060a10), 0.92);
+      border: 1px solid rgba(var(--s-red), 0.38);
+      color: rgb(var(--s-ink));
+      font: 700 9.5px var(--mono);
+      letter-spacing: .08em;
+      box-shadow: 0 0 14px rgba(var(--s-red), 0.22);
+    }
+
+    /* Active Cockpit Telemetry Strip */
+    .active-cockpit-strip {
+      position: relative;
+      z-index: 15;
+      margin: 4px 12px;
+      padding: 8px 12px;
+      background: var(--surface);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(var(--s-red), 0.25);
+      border-top: 2px solid var(--rd);
+      border-radius: 0;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+      box-shadow: 0 4px 16px rgba(var(--s-shade), 0.6);
+      font-family: var(--mono);
+      letter-spacing: .08em;
+    }
+    .ac-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font: 700 9.5px var(--mono);
+      letter-spacing: .1em;
+      color: var(--rd);
+      text-shadow: 0 0 8px rgba(var(--s-red), 0.45);
+      margin-bottom: 2px;
+    }
+    .ac-title {
+      font: 600 12px var(--mono);
+      letter-spacing: .06em;
+      color: rgb(var(--s-ink));
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-bottom: 6px;
+    }
+    .ac-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .ac-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .ac-label {
+      font: 600 8.5px var(--mono);
+      color: var(--tx-muted);
+      letter-spacing: .06em;
+    }
+    .ac-val {
+      font: 700 12px var(--mono);
+      color: rgb(var(--s-ink));
+    }
+    .ac-val.cy { color: var(--cy); }
+    .ac-val.gr { color: var(--gr); }
+    .ac-val.am { color: var(--am); }
+
+    /* Action Dock Station */
+    .action-dock {
+      position: relative;
+      z-index: 15;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 2px 12px 6px;
+    }
+    .action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 7px 4px;
+      clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+      border-radius: 0;
+      background: linear-gradient(180deg, rgb(var(--s-surf-101722)), rgb(var(--s-surf-0a1018)));
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(var(--s-ink), 0.14);
+      color: rgb(var(--s-acc-e8f7fa));
+      font: 700 9px var(--mono);
+      letter-spacing: .08em;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 0 10px rgba(var(--s-shade), 0.5), inset 0 0 8px rgba(var(--s-ink), 0.04);
+      transition: all .2s ease;
+    }
+    .action-btn:active {
+      transform: scale(0.96);
+      border-color: rgba(var(--s-cyan), 0.85);
+      box-shadow: 0 0 14px rgba(var(--s-cyan), 0.4);
+    }
+    .action-btn.danger {
+      background: linear-gradient(180deg, rgb(var(--s-surf-1f0d13)), rgb(var(--s-surf-12070a)));
+      border-color: rgba(var(--s-red), 0.75);
+      box-shadow: 0 0 12px rgba(var(--s-red), 0.3), inset 0 0 8px rgba(var(--s-red), 0.1);
+    }
+    .action-btn.danger:active {
+      border-color: rgba(var(--s-red), 0.95);
+      box-shadow: 0 0 18px rgba(var(--s-red), 0.6);
+    }
+    .action-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--cy);
+      stroke-width: 2;
+      fill: none;
+    }
+    .action-btn.danger svg { stroke: var(--rd); }
+
+    /* Content Scroll Area */
+    main {
+      flex: 1;
+      position: relative;
+      z-index: 10;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 2px 12px 90px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .view-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .view-panel.active { display: flex; }
+
+    /* Cyber Bracket Card (Direct Image 2 Identity) */
+    .cyber-card {
+      position: relative;
+      padding: 12px;
+      border-radius: 0;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+      background: var(--card-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 4px 18px rgba(var(--s-shade), 0.65), 0 0 1px rgba(var(--s-red), 0.25);
+      font-family: var(--mono);
+      letter-spacing: .08em;
+    }
+    /* Signature Cyber Brackets on Top-Left (Crimson) & Bottom-Right (Cyan) */
+    .cyber-card::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: -1px;
+      width: 12px;
+      height: 12px;
+      border-top: 2px solid var(--rd);
+      border-left: 2px solid var(--rd);
+      box-shadow: -2px -2px 6px rgba(var(--s-red), 0.45);
+      pointer-events: none;
+    }
+    .cyber-card::after {
+      content: "";
+      position: absolute;
+      bottom: -1px;
+      right: -1px;
+      width: 12px;
+      height: 12px;
+      border-bottom: 2px solid var(--cy);
+      border-right: 2px solid var(--cy);
+      box-shadow: 2px 2px 6px rgba(var(--s-cyan), 0.45);
+      pointer-events: none;
+    }
+    .cyber-card.accent-cy::before { border-color: var(--cy); }
+    .cyber-card.accent-am::before { border-color: var(--am); }
+    .cyber-card.accent-rd::before { border-color: var(--rd); }
+
+    .card-h {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font: 700 11px var(--mono);
+      letter-spacing: .1em;
+      margin-bottom: 8px;
+      color: var(--cy);
+    }
+    .card-h .badge {
+      font: 700 9px var(--mono);
+      letter-spacing: .08em;
+      padding: 1px 6px;
+      border-radius: 0;
+      clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px));
+      background: rgba(var(--s-cyan), 0.12);
+      border: 1px solid rgba(var(--s-cyan), 0.35);
+      color: var(--cy);
+    }
+    .card-h .badge.gr {
+      background: rgba(var(--s-green), 0.12);
+      border-color: rgba(var(--s-green), 0.35);
+      color: var(--gr);
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .card-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 0;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+      background: rgba(var(--s-ink), 0.02);
+      border: 1px solid rgba(var(--s-ink), 0.04);
+      font-size: 11.5px;
+      font-family: var(--mono);
+      letter-spacing: .06em;
+      color: rgb(var(--s-text-cfd8e3));
+      text-decoration: none;
+    }
+    .card-item:hover {
+      background: rgba(var(--s-cyan), 0.08);
+      border-color: rgba(var(--s-cyan), 0.2);
+    }
+    .card-item span { display: flex; align-items: center; gap: 6px; }
+    .card-item i { color: var(--cy); font-style: normal; }
+
+    /* Specialists Fleet Strip */
+    .fleet-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .fleet-strip::-webkit-scrollbar { display: none; }
+    .fleet-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 0;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+      background: rgba(var(--s-surf-080c13), 0.85);
+      border: 1px solid var(--border-subtle);
+      font: 600 10.5px var(--mono);
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
+    .fleet-pill.active {
+      border-color: rgba(var(--s-cyan), 0.4);
+      background: rgba(var(--s-cyan), 0.08);
+      color: var(--cy);
+    }
+    .fleet-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gr);
+      box-shadow: 0 0 6px var(--gr-glow);
+    }
+
+    /* Swipe to Approve Slider */
+    .swipe-container {
+      position: relative;
+      margin-top: 8px;
+    }
+    .swipe-track {
+      position: relative;
+      height: 44px;
+      border-radius: 0;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+      background: rgba(var(--s-red), 0.12);
+      border: 1px solid rgba(var(--s-red), 0.35);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      letter-spacing: .08em;
+    }
+    .swipe-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(var(--s-red), 0.3), rgba(var(--s-green), 0.5));
+      transition: width .05s linear;
+    }
+    .swipe-text {
+      position: relative;
+      z-index: 2;
+      font: 700 10px var(--mono);
+      letter-spacing: .12em;
+      color: rgba(var(--s-ink), 0.85);
+      pointer-events: none;
+      animation: neonPulse 2s infinite;
+    }
+    @keyframes neonPulse {
+      0%, 100% { opacity: 0.9; text-shadow: 0 0 8px rgba(var(--s-red), 0.6); }
+      50% { opacity: 0.5; text-shadow: none; }
+    }
+    .swipe-thumb {
+      position: absolute;
+      left: 2px;
+      top: 2px;
+      bottom: 2px;
+      width: 40px;
+      border-radius: 0;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+      background: var(--rd);
+      box-shadow: 0 0 14px var(--rd-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      z-index: 5;
+      transition: background .2s, box-shadow .2s;
+    }
+    .swipe-thumb svg {
+      width: 18px;
+      height: 18px;
+      stroke: rgb(var(--s-ink));
+      stroke-width: 2.5;
+      fill: none;
+    }
+    .swipe-track.approved {
+      background: rgba(var(--s-green), 0.2);
+      border-color: var(--gr);
+    }
+    .swipe-track.approved .swipe-thumb {
+      background: var(--gr);
+      box-shadow: 0 0 20px var(--gr-glow);
+    }
+    .approval-btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .btn-appr-ok {
+      flex: 1;
+      min-height: 30px;
+      padding: 4px 10px;
+      background: linear-gradient(180deg, rgb(var(--s-surf-0e1d17)), rgb(var(--s-surf-07120e)));
+      border: 1px solid rgba(var(--s-green), 0.75);
+      color: rgb(var(--s-acc-e8f7fa));
+      border-radius: 0;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+      font: 700 10.5px var(--mono);
+      letter-spacing: .08em;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(var(--s-green), 0.35), inset 0 0 10px rgba(var(--s-green), 0.12);
+      transition: all .15s ease;
+    }
+    .btn-appr-ok:active {
+      background: linear-gradient(180deg, rgb(var(--s-surf-132a21)), rgb(var(--s-surf-0a1b14)));
+      border-color: rgba(var(--s-green), 0.95);
+      box-shadow: 0 0 20px rgba(var(--s-green), 0.6), inset 0 0 14px rgba(var(--s-green), 0.2);
+      transform: scale(0.97);
+    }
+    .btn-appr-no {
+      flex: 1;
+      min-height: 30px;
+      padding: 4px 10px;
+      background: linear-gradient(180deg, rgb(var(--s-surf-1f0d13)), rgb(var(--s-surf-12070a)));
+      border: 1px solid rgba(var(--s-red), 0.75);
+      color: rgb(var(--s-acc-e8f7fa));
+      border-radius: 0;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+      font: 700 10.5px var(--mono);
+      letter-spacing: .08em;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(var(--s-red), 0.35), inset 0 0 10px rgba(var(--s-red), 0.12);
+      transition: all .15s ease;
+    }
+    .btn-appr-no:active {
+      background: linear-gradient(180deg, rgb(var(--s-surf-2b111a)), rgb(var(--s-surf-1a090e)));
+      border-color: rgba(var(--s-red), 0.95);
+      box-shadow: 0 0 20px rgba(var(--s-red), 0.6), inset 0 0 14px rgba(var(--s-red), 0.2);
+      transform: scale(0.97);
+    }
+
+    /* Chat Stream & Box */
+    .chat-box {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 8px;
+      max-height: 44vh;
+    }
+    .chat-msg {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 12px;
+      border-radius: 0 !important;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)) !important;
+      font-size: 12px;
+      font-family: var(--mono);
+      letter-spacing: .06em;
+      line-height: 1.45;
+      position: relative;
+      word-break: break-word;
+      transition: all .2s ease;
+    }
+    .chat-msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, rgba(var(--s-cyan), 0.16), rgba(var(--s-surf-060c14), 0.95));
+      border: 1px solid rgba(var(--s-cyan), 0.45);
+      box-shadow: 0 4px 18px rgba(var(--s-shade), 0.65), 0 0 14px rgba(var(--s-cyan), 0.18);
+      color: rgb(var(--s-acc-e6f7fa));
+      max-width: 88%;
+    }
+    .chat-msg.user .chat-meta {
+      color: var(--cy);
+      text-shadow: 0 0 8px var(--cy-glow);
+    }
+    .chat-msg.ai {
+      align-self: flex-start;
+      background: linear-gradient(135deg, rgba(var(--s-red), 0.15), rgba(var(--s-surf-080c13), 0.95));
+      border: 1px solid rgba(var(--s-red), 0.55);
+      box-shadow: 0 4px 20px rgba(var(--s-shade), 0.75), 0 0 16px rgba(var(--s-red), 0.22);
+      color: rgb(var(--s-text-f1f5f9));
+      max-width: 94%;
+    }
+    .chat-msg.ai .chat-meta {
+      color: var(--rd);
+      text-shadow: 0 0 8px var(--rd-glow);
+    }
+    .chat-meta {
+      font: 700 9.5px var(--mono);
+      display: flex;
+      justify-content: space-between;
+      letter-spacing: .08em;
+      border-bottom: 1px solid rgba(var(--s-ink), 0.06);
+      padding-bottom: 3px;
+      margin-bottom: 2px;
+    }
+    .chat-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      background: rgba(var(--s-surf-060a10), 0.9);
+      border: 1px solid var(--border);
+      border-radius: 0;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+      padding: 4px 8px 4px 12px;
+      box-shadow: 0 0 16px rgba(var(--s-shade), 0.6);
+      font-family: var(--mono);
+      letter-spacing: .08em;
+    }
+    .chat-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: rgb(var(--s-ink));
+      font: 12px var(--mono);
+      letter-spacing: .06em;
+    }
+    .chat-btn-send {
+      width: 32px;
+      height: 32px;
+      clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+      border-radius: 0;
+      background: linear-gradient(180deg, rgb(var(--s-surf-0c1822)), rgb(var(--s-surf-061017)));
+      border: 1px solid rgba(var(--s-cyan), 0.75);
+      color: rgb(var(--s-acc-e8f7fa));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font: 700 13px var(--mono);
+      letter-spacing: .08em;
+      box-shadow: 0 0 14px rgba(var(--s-cyan), 0.35), inset 0 0 10px rgba(var(--s-cyan), 0.12);
+      transition: all .15s ease;
+    }
+    .chat-btn-send:hover, .chat-btn-send:active {
+      background: linear-gradient(180deg, rgb(var(--s-surf-102434)), rgb(var(--s-surf-081622)));
+      border-color: rgba(var(--s-cyan), 0.95);
+      box-shadow: 0 0 20px rgba(var(--s-cyan), 0.55), inset 0 0 14px rgba(var(--s-cyan), 0.2);
+    }
+
+    /* Live Market Crypto Ticker (Exact Image 2 Style) */
+    .market-ticker {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 58px;
+      height: 25px;
+      background: rgba(var(--s-surf-020407), 0.98);
+      border-top: 1px solid rgba(var(--s-red), 0.25);
+      border-bottom: 1px solid rgba(var(--s-ink), 0.06);
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      z-index: 25;
+      font: 600 9.5px var(--mono);
+    }
+    .ticker-tag {
+      position: relative;
+      z-index: 10;
+      flex-shrink: 0;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      background: rgb(var(--s-surf-030508));
+      color: var(--rd);
+      font: 700 9.5px var(--mono);
+      letter-spacing: .12em;
+      border-right: 1px solid rgba(var(--s-red), 0.4);
+      box-shadow: 4px 0 12px rgba(var(--s-shade), 0.9);
+    }
+    .ticker-track {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+    .ticker-scroll {
+      display: inline-flex;
+      gap: 16px;
+      padding-left: 10px;
+      white-space: nowrap;
+      animation: tickerMove 25s linear infinite;
+    }
+    @keyframes tickerMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--tx-muted);
+    }
+    .ticker-item b { color: rgb(var(--s-ink)); }
+    .ticker-item .dn { color: var(--rd); }
+    .ticker-item .up { color: var(--gr); }
+
+    /* Bottom Cyber Dock (Equal Grid Alignment) */
+    .bottom-dock {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 58px;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: rgba(var(--s-surf-030508), 0.96);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border-top: 1px solid rgba(var(--s-red), 0.25);
+      display: grid;
+      grid-template-columns: 1fr 1fr 56px 1fr 1fr;
+      align-items: center;
+      justify-items: center;
+      z-index: 30;
+      box-shadow: 0 -4px 20px rgba(var(--s-shade), 0.8);
+    }
+    .dock-tab {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--tx-muted);
+      font: 600 9px var(--mono);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      padding: 4px 0;
+      transition: color .2s ease;
+    }
+    .dock-tab.active {
+      color: var(--rd);
+      text-shadow: 0 0 8px var(--rd-glow);
+    }
+    .dock-tab.active svg {
+      stroke: var(--rd);
+      filter: drop-shadow(0 0 6px var(--rd-glow));
+    }
+    .dock-tab svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+    }
+    .dock-tab .badge {
+      position: absolute;
+      top: 6px;
+      right: 18px;
+      min-width: 14px;
+      height: 14px;
+      border-radius: 0;
+      clip-path: polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px));
+      background: var(--rd);
+      color: rgb(var(--s-ink));
+      font: 700 8.5px var(--mono);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .vox-trigger-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 0;
+      clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+      background: linear-gradient(180deg, rgb(var(--s-surf-1f0d13)), rgb(var(--s-surf-12070a)));
+      border: 1.5px solid rgba(var(--s-red), 0.85);
+      box-shadow: 0 0 18px var(--rd-glow), inset 0 0 10px rgba(var(--s-red), 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-top: -14px;
+      padding: 0;
+      transition: all .2s ease;
+    }
+    .vox-trigger-btn:active {
+      transform: scale(0.92);
+      border-color: rgba(var(--s-red), 1);
+      box-shadow: 0 0 26px rgba(var(--s-red), 0.9), inset 0 0 14px rgba(var(--s-red), 0.25);
+    }
+    .vox-trigger-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--rd);
+      stroke-width: 2.2;
+      fill: none;
+      display: block;
+    }
+
+    /* Timeline & Rollback Vertical Stream */
+    .timeline-stream {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-left: 20px;
+      margin-top: 6px;
+    }
+    .timeline-stream::before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 4px;
+      bottom: 4px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--rd), var(--cy) 70%, transparent);
+      box-shadow: 0 0 8px rgba(var(--s-red), 0.5);
+    }
+    .timeline-node {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 11.5px;
+      font-family: var(--mono);
+      letter-spacing: .06em;
+    }
+    .timeline-node::before {
+      content: "";
+      position: absolute;
+      left: -18px;
+      top: 4px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--rd);
+      border: 2px solid rgb(var(--s-surf-030508));
+      box-shadow: 0 0 8px var(--rd);
+    }
+    .timeline-node.cy::before {
+      background: var(--cy);
+      box-shadow: 0 0 8px var(--cy);
+    }
+    .timeline-node.gr::before {
+      background: var(--gr);
+      box-shadow: 0 0 8px var(--gr);
+    }
+    .timeline-time {
+      font: 700 9.5px var(--mono);
+      color: var(--tx-muted);
+      letter-spacing: .08em;
+    }
+    .timeline-desc {
+      color: rgb(var(--s-text-e2e8f0));
+    }
+    .btn-undo-rollback {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+      border-radius: 0;
+      background: linear-gradient(180deg, rgb(var(--s-surf-1f0d13)), rgb(var(--s-surf-12070a)));
+      border: 1px solid rgba(var(--s-red), 0.75);
+      color: rgb(var(--s-acc-e8f7fa));
+      font: 700 11px var(--mono);
+      letter-spacing: .08em;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(var(--s-red), 0.35), inset 0 0 10px rgba(var(--s-red), 0.12);
+      transition: all .2s ease;
+    }
+    .btn-undo-rollback:active {
+      transform: scale(0.97);
+      background: linear-gradient(180deg, rgb(var(--s-surf-2b111a)), rgb(var(--s-surf-1a090e)));
+      border-color: rgba(var(--s-red), 0.95);
+      box-shadow: 0 0 24px rgba(var(--s-red), 0.65), inset 0 0 14px rgba(var(--s-red), 0.2);
+    }
+
+    /* PWA Vox Canvas & Overlay */
+    .vox-overlay {
+      display: none;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 6px;
+      padding: 6px 8px;
+      background: rgba(var(--s-surf-060a10), 0.9);
+      border: 1px solid var(--border);
+    }
+    .vox-overlay .vox-hint { flex: 1; min-width: 0; line-height: 1.3; letter-spacing: .02em; }
+    .vox-btn-cancel { border-color: var(--border); box-shadow: none; }
+    .chat-btn-mic svg { display: block; }
+    .vox-overlay.active { display: flex; }
+    .vox-canvas {
+      width: 96px;
+      height: 30px;
+      flex-shrink: 0;
+      border-radius: 0;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+      background: rgba(var(--s-surf-0a101a), 0.6);
+      border: 1px solid var(--border);
+      box-shadow: 0 0 30px var(--cy-glow);
+    }
+    .vox-title {
+      font: 700 14px var(--mono);
+      letter-spacing: .15em;
+      color: var(--cy);
+    }
+    .vox-hint {
+      font-size: 11.5px;
+      color: var(--tx-muted);
+      font-family: var(--mono);
+      letter-spacing: .06em;
+    }
+    .vox-btn-close {
+      background: linear-gradient(180deg, rgb(var(--s-surf-1f0d13)), rgb(var(--s-surf-12070a)));
+      border: 1px solid rgba(var(--s-red), 0.75);
+      color: rgb(var(--s-acc-e8f7fa));
+      border-radius: 0;
+      clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+      padding: 6px 10px;
+      font: 700 11px var(--mono);
+      letter-spacing: .08em;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(var(--s-red), 0.35), inset 0 0 10px rgba(var(--s-red), 0.12);
+      transition: all .15s ease;
+    }
+    .vox-btn-close:active {
+      background: linear-gradient(180deg, rgb(var(--s-surf-2b111a)), rgb(var(--s-surf-1a090e)));
+      border-color: rgba(var(--s-red), 0.95);
+      box-shadow: 0 0 20px rgba(var(--s-red), 0.6), inset 0 0 14px rgba(var(--s-red), 0.2);
+    }
+
+    /* ================= CYBERPUNK CHAMFER & MONOSPACE NORMALIZATION (STOP ALL STYLE) ================= */
+    .cyber-card, .active-cockpit-strip, .timeline-card, .matrix-card, .stats-card, .view-panel > div {
+      border-radius: 0 !important;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)) !important;
+      font-family: var(--mono) !important;
+      letter-spacing: .08em;
+    }
+
+    .btn-hud-link, .btn-kill, .btn-icon-control, .status-chip, .orb-status-pill, .action-btn,
+    .card-h .badge, .card-item, .fleet-pill, .swipe-track, .swipe-thumb, .chat-msg, .chat-input-row,
+    .chat-btn-send, .dock-tab, .dock-tab .badge, .btn-undo-rollback, .vox-canvas, .vox-btn-close {
+      border-radius: 0 !important;
+      clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px)) !important;
+      font-family: var(--mono) !important;
+      letter-spacing: .08em;
+    }
+    /* ---- 2026-11-01 tasarim: Simdi karti, okunur sohbet, sade onay kartlari (renkler belirtec) ---- */
+    .now-card { position: relative; z-index: 10; margin: 4px 12px 8px; display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+      background: linear-gradient(135deg, rgba(var(--s-red), 0.10), rgba(var(--s-surf-080c13), 0.95)); border: 1px solid rgba(var(--s-red), 0.4);
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+    .now-card.wait { border-color: rgba(var(--s-amber), 0.7); background: linear-gradient(135deg, rgba(var(--s-amber), 0.14), rgba(var(--s-surf-080c13), 0.95)); }
+    .now-orb { position: relative; width: 46px; height: 46px; flex: 0 0 46px; }
+    .now-orb .orb-svg, .now-orb .orb-inner-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .now-orb .orb-inner-svg { inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); }
+    .now-orb .orb-center-logo { position: absolute; inset: 0; margin: auto; width: 20px; height: 20px; }   /* translate yok: logoPulse transform'u ezip logoyu kaydiriyordu */
+    .now-body { flex: 1; min-width: 0; }
+    .now-title { font: 600 14px/1.35 var(--read); letter-spacing: 0; color: var(--tx); }
+    .now-sub { margin-top: 2px; font: 12px/1.4 var(--read); letter-spacing: 0; color: var(--tx-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .now-go { pointer-events: auto; flex: 0 0 auto; min-height: 40px; padding: 0 14px; background: rgba(var(--s-amber), 0.18); color: var(--am); border: 1px solid rgba(var(--s-amber), 0.6); font: 700 12px var(--mono); letter-spacing: .08em; cursor: pointer; }
+    #viewChat.active { flex: 1; min-height: 0; }
+    main:has(#viewChat.active) { overflow: hidden; }
+    .chat-box { max-height: none; min-height: 0; }
+    .msg-body, .plain-txt, .appr-title, .appr-why, #digest, #upNext, #sysx, #rev { font-family: var(--read); letter-spacing: 0; }
+    .msg-body { font-size: 14px; line-height: 1.5; }
+    .msg-body p { margin: 0 0 6px; } .msg-body p:last-child { margin-bottom: 0; }
+    .msg-body ul, .msg-body ol { margin: 4px 0 6px 18px; } .msg-body h4 { font-size: 14px; margin: 6px 0 4px; }
+    .msg-body code { font-family: var(--mono); font-size: 12px; background: rgba(var(--s-cyan), 0.10); padding: 0 3px; }
+    .msg-body pre { font-family: var(--mono); font-size: 11.5px; white-space: pre-wrap; background: rgba(var(--s-shade), 0.5); padding: 6px 8px; margin: 4px 0; }
+    .msg-body a { color: var(--cy); }
+    .plain-txt { font-size: 13px; line-height: 1.5; color: rgb(var(--s-text-e2e8f0)); }
+    .plain-txt p { margin: 0 0 4px; } .plain-txt a { color: var(--cy); }
+    .appr-focus { outline: 2px solid var(--cy); outline-offset: 2px; box-shadow: 0 0 22px var(--cy-glow); }
+    .appr-title { font-size: 15px; font-weight: 600; line-height: 1.35; color: var(--tx); margin-bottom: 4px; }
+    .appr-why { font-size: 13px; line-height: 1.45; color: rgb(var(--s-text-cfd8e3)); margin-bottom: 6px; }
+    .appr-detail { margin-bottom: 8px; font-size: 12px; color: var(--tx-muted); pointer-events: auto; }
+    .appr-detail summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+    .appr-detail pre { font-family: var(--mono); font-size: 11px; white-space: pre-wrap; word-break: break-word; max-height: 40vh; overflow: auto; background: rgba(var(--s-shade), 0.5); padding: 6px 8px; letter-spacing: 0; }
+    .appr-note { font-size: 12.5px; line-height: 1.4; color: var(--am); margin-bottom: 8px; font-family: var(--read); letter-spacing: 0; }
+    .appr-meta { margin-top: 6px; font-size: 10px; color: var(--tx-muted); }
+    .recent-list { display: flex; flex-direction: column; gap: 4px; }
+    .recent-row { display: flex; gap: 8px; align-items: baseline; font: 12.5px/1.4 var(--read); letter-spacing: 0; color: rgb(var(--s-text-cfd8e3)); padding: 4px 2px; border-bottom: 1px solid var(--border-subtle); }
+    .recent-row b { width: 16px; flex: 0 0 16px; text-align: center; } .recent-row b.ok { color: var(--gr); } .recent-row b.no { color: var(--rd); } .recent-row b.back { color: var(--am); }
+    .recent-row span { flex: 1; min-width: 0; } .recent-row time { color: var(--tx-muted); font-size: 11px; }
+    .btn-plain { pointer-events: auto; margin-top: 8px; min-height: 40px; width: 100%; background: rgba(var(--s-cyan), 0.14); color: var(--cy); border: 1px solid rgba(var(--s-cyan), 0.5); font: 700 12px var(--mono); letter-spacing: .08em; cursor: pointer; }
+    .btn-badge { pointer-events: auto; cursor: pointer; background: transparent; }
+    .action-dock.three { grid-template-columns: repeat(3, 1fr); margin: 0; }
+    .tl-row { display: flex; gap: 8px; font: 12.5px/1.4 var(--read); letter-spacing: 0; padding: 5px 0; border-bottom: 1px solid var(--border-subtle); color: rgb(var(--s-text-cfd8e3)); }
+    .tl-row time { color: var(--tx-muted); font-size: 11px; flex: 0 0 38px; }
+    details.hx-adv { border: 1px solid var(--border-subtle); padding: 10px 12px; background: var(--card-bg); clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); display: flex; flex-direction: column; gap: 10px; }
+    details.hx-adv > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; color: var(--tx-muted); font: 600 10.5px var(--mono); letter-spacing: .12em; }
+    details.hx-adv > summary::-webkit-details-marker { display: none; }
+    details.hx-adv > summary::before { content: "\203a"; display: inline-block; transition: transform .2s; color: var(--rd); font-size: 15px; }
+    details.hx-adv[open] > summary::before { transform: rotate(90deg); }
+    details.hx-adv > summary b { text-transform: uppercase; color: var(--cy); }
+    details.hx-adv > summary small { margin-left: auto; font: 11px var(--read); letter-spacing: 0; opacity: .85; text-align: right; }
+    html[dir="rtl"] details.hx-adv > summary small { margin-left: 0; margin-right: auto; text-align: left; }
+  </style>
+</head>
+<body>
+
+  <!-- Fixed Particle Background Canvas -->
+  <canvas id="mobileBgfx" class="mobile-bgfx" aria-hidden="true"></canvas>
+
+  <!-- Cyberpunk Chassis Frame -->
+  <div class="cyber-chassis">
+
+    <!-- Top Command Header -->
+    <header>
+      <a href="/" class="brand-wrap">
+        <img src="/assets/mergen-signature.svg" alt="Mergen OS" class="brand-logo" width="24" height="24">
+        <div class="brand-text"><span class="brand-crimson">MERGEN</span> <span class="brand-os">OS</span></div>
+      </a>
+
+      <div class="header-actions">
+        <div class="status-chip"><span class="status-dot"></span><span class="status-txt" id="connTxt">BAĞLI</span></div>
+        <button type="button" id="headerNotifBtn" class="btn-icon-control" title="Bildirimleri Aç/Kapat" aria-label="Bildirimler">
+          <svg viewBox="0 0 24 24" class="icon-bell" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+        </button>
+        <button type="button" id="btnKill" class="btn-kill" aria-label="Mergen'i acil durdur">DURDUR</button>
+        <a href="/?full=1" id="btnGoHud" class="btn-hud-link" title="Masaüstü HUD Ekranı" aria-label="Masaüstü HUD" role="button" onclick="window.location.assign('/?full=1'); return false;">
+          <span class="hud-glyph">⬡</span><span>HUD</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="conn-bar" id="connBar" role="alert" hidden></div>
+
+    <!-- PC ekrani (telefon a): dokun = sol tik, basili tut = sag tik, cift dokun = cift tik; yazi ve tuslar alttan. Her girdi denetime yazilir (sunucu). -->
+    <div class="pc-scr" id="pcScr" role="dialog" aria-label="PC ekranı" aria-modal="true">
+      <div class="pc-scr-bar">
+        <span class="sp" id="pcScrInfo">PC ekranı</span>
+        <button type="button" class="pc-scr-x" id="pcScrClose" aria-label="PC ekranını kapat" title="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="pc-scr-rot" id="pcScrRot">Daha büyük görmek için telefonu yan çevirin</div>
+      <div class="pc-scr-view" id="pcScrView"><img id="pcScrImg" alt="PC ekranı" hidden><div class="pc-scr-ph" id="pcScrPh">Ekran alınıyor…</div></div>
+      <div class="pc-scr-keys">
+        <input id="pcScrText" type="text" autocomplete="off" autocapitalize="off" placeholder="PC'ye yaz, Gönder'e bas" aria-label="PC'ye yazılacak metin">
+        <button type="button" class="btn-hud-link pc-scr-ico" id="pcScrSend" aria-label="PC'ye gönder" title="Gönder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
+        <button type="button" class="btn-hud-link" id="pcScrEnter" aria-label="Enter tuşu">↵</button>
+        <button type="button" class="btn-hud-link" id="pcScrEsc" aria-label="Esc tuşu">ESC</button>
+        <button type="button" class="btn-hud-link" id="pcScrLive" aria-pressed="true">CANLI</button>
+        <button type="button" class="btn-hud-link" id="pcScrHq" aria-pressed="false">NET</button>
+      </div>
+    </div>
+
+    <!-- Simdi karti (2026-11-01; Coucou ornegi): once seni bekleyen is, yoksa kredi uyarisi, yoksa son yapilan is.
+         Cekirdek gorseli (orb) kucuk olarak korunur; SYSTEM ARMED / K0..K4 jargonu kalkti. -->
+    <section class="now-card" id="nowCard" aria-live="polite">
+      <div class="now-orb" aria-hidden="true">
+        <svg class="orb-svg" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="54" fill="none" stroke="#ff3056" stroke-width="1.8" stroke-dasharray="14 7" opacity="0.75"/>
+          <circle cx="60" cy="60" r="46" fill="none" stroke="#ff3056" stroke-width="1" stroke-dasharray="4 8" opacity="0.45"/>
+          <circle cx="60" cy="6" r="3.5" fill="#ff3056"/>
+        </svg>
+        <svg class="orb-inner-svg" viewBox="0 0 90 90">
+          <circle cx="45" cy="45" r="40" fill="none" stroke="#28d9ec" stroke-width="1.6" stroke-dasharray="16 10" opacity="0.65"/>
+          <circle cx="45" cy="45" r="32" fill="none" stroke="#28d9ec" stroke-width="1" opacity="0.35"/>
+          <circle cx="45" cy="5" r="2.5" fill="#28d9ec"/>
+        </svg>
+        <img src="/assets/mergen-signature.svg" alt="" class="orb-center-logo" width="20" height="20">
+      </div>
+      <div class="now-body">
+        <div class="now-title" id="nowTitle">Bağlanıyor…</div>
+        <div class="now-sub" id="nowSub"></div>
+      </div>
+      <button type="button" class="now-go" id="nowGo" hidden>Bak</button>
+    </section>
+
+    <!-- Main View Screens -->
+    <main>
+      <!-- View 1: Chat -->
+      <div class="view-panel active" id="viewChat">
+        <div class="chat-box" id="chatBox">
+          <div class="chat-msg ai">
+            <div class="chat-meta"><span>MERGEN</span><span>ŞİMDİ</span></div>
+            <div class="msg-body">Merhaba. Yazarak ya da alttaki mikrofona basıp konuşarak bir şey iste. Onayını bekleyen işler <b>Onaylar</b> sekmesinde.</div>
+          </div>
+        </div>
+        <!-- Sesli giris sohbetin icinde (telefon e, 2026-11-05): ayri tam ekran katman yerine giris satirinin ustunde kayit seridi -->
+        <div class="vox-overlay" id="voxOverlay" role="status" aria-live="polite">
+          <canvas class="vox-canvas" id="voxCanvas" width="240" height="72" aria-hidden="true"></canvas>
+          <div class="vox-hint">Dinliyorum…</div>
+          <button type="button" class="vox-btn-close vox-btn-cancel" id="btnVoxCancel">İPTAL</button>
+          <button type="button" class="vox-btn-close" id="btnVoxClose">GÖNDER</button>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" class="chat-input" id="chatInput" placeholder="Mergen'e yaz…" autocomplete="off">
+          <button type="button" class="chat-btn-send chat-btn-mic" id="chatMicBtn" aria-label="Sesle yaz" title="Sesle yaz"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></svg></button>
+          <button type="button" class="chat-btn-send" id="btnSend" aria-label="Gönder" title="Gönder">></button>
+        </div>
+      </div>
+
+      <!-- View 2: Approvals & Sentinel Gates -->
+      <div class="view-panel" id="viewApprovals">
+        <div class="card-h">
+          <span style="color:var(--rd);display:flex;align-items:center;gap:6px"><i>◈</i> SENİ BEKLEYENLER</span>
+          <span id="approvalCountBadge" class="badge">0</span>
+        </div>
+        <div id="approvalList" style="display:flex;flex-direction:column;gap:10px">
+          <div class="cyber-card"><div class="plain-txt">Yükleniyor…</div></div>
+        </div>
+
+        <!-- Onayda parmak izi (WebAuthn; services/core/webauthn.js) -->
+        <div class="cyber-card accent-cy" id="bioCard">
+          <div class="card-h"><span style="color:var(--cy)">◈ ONAYDA PARMAK İZİ</span><span class="badge" id="bioBadge">—</span></div>
+          <div class="plain-txt" id="bioTxt">Açarsan telefondan verilen her onay parmak izi ya da ekran kilidi ister. Reddetmek istemez.</div>
+          <button type="button" class="btn-plain" id="btnBio" hidden>Parmak izini aç</button>
+        </div>
+
+        <div class="card-h" style="margin-top:4px"><span style="color:var(--tx-muted)">◈ SON KARARLARIN</span></div>
+        <div id="recentList" class="recent-list"><div class="plain-txt">—</div></div>
+      </div>
+
+      <!-- View 3: Today (Direct Mirror of Desktop HUD Kara-Kızıl Architecture) -->
+      <div class="view-panel" id="viewToday">
+        <!-- Morning Digest -->
+        <div class="cyber-card accent-cy" id="digestCard">
+          <div class="card-h"><span class="sec" id="digestH" hidden style="color:var(--cy)">SABAH ÖZETİ</span></div>
+          <div id="digest" hidden style="font-size:12px;line-height:1.5;color:rgb(var(--s-text-e2e8f0))"></div>
+        </div>
+
+        <!-- Bilgisayar durumu (ust bolumden tasindi) -->
+    <!-- Active Cockpit Telemetry Strip -->
+    <div class="active-cockpit-strip" id="activeCockpitStrip">
+      <div class="ac-header">
+        <span>◈ BİLGİSAYARDA AÇIK</span>
+        <span id="acTime">12:00</span>
+      </div>
+      <div class="ac-title" id="acTitle">…</div>
+      <div class="ac-grid">
+        <div class="ac-stat">
+          <span class="ac-label">İŞLEMCİ</span>
+          <span class="ac-val cy" id="acCpu">—</span>
+        </div>
+        <div class="ac-stat">
+          <span class="ac-label">BELLEK</span>
+          <span class="ac-val gr" id="acRam">—</span>
+        </div>
+        <div class="ac-stat">
+          <span class="ac-label">BUGÜN HARCANAN</span>
+          <span class="ac-val am" id="acDaily">—</span>
+        </div>
+      </div>
+    </div>
+
+
+        <!-- Hizli isler (Acil Durdur kalkti: ust bardaki DURDUR ayni isi yapar) -->
+        <div class="action-dock three">
+          <button type="button" class="action-btn" id="btnDeclutter">
+            <svg viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <span>Masamı Topla</span>
+          </button>
+          <a href="/meeting" class="action-btn" id="btnMeeting">
+            <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>
+            <span>Toplantı Dinle</span>
+          </a>
+          <button type="button" class="action-btn" id="btnLockVault">
+            <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Kasayı Kilitle</span>
+          </button>
+        </div>
+
+        <!-- Dil modeli kredisi (2026-11-01): butceler, Vertex kredisi, son "kredi bitti" -->
+        <div class="cyber-card accent-cy" id="creditCard">
+          <div class="card-h"><span style="color:var(--cy)">◈ DİL MODELİ KREDİSİ</span><span class="badge" id="creditBadge">—</span></div>
+          <div class="plain-txt" id="creditBody">Yükleniyor…</div>
+        </div>
+
+        <!-- Up Next Jobs (Contract requirement) -->
+        <div class="cyber-card accent-rd">
+          <div class="card-h">
+            <span id="upNextTitle" style="color:var(--rd)">◈ SIRADAKİ GÖREVLER</span>
+            <span class="badge" style="color:var(--cy)">KUYRUK</span>
+          </div>
+          <div id="upNext" style="font-size:12px;color:rgb(var(--s-text-e2e8f0))"></div>
+        </div>
+
+        <details class="hx-adv" id="mAdv"><summary><b>Gelişmiş</b><small>geçen hafta, ekip, gelir hedefleri, sistem durumu</small></summary>
+        <!-- Gecen hafta (review.weekly) + paylasilabilir gorsel -->
+        <div class="cyber-card accent-rd" id="weekCard">
+          <div class="card-h"><span style="color:var(--rd)">◈ GEÇEN HAFTA</span><button type="button" class="badge btn-badge" id="btnWeekImg">GÖRSEL OLARAK KAYDET</button></div>
+          <div class="plain-txt" id="weekBody">Yükleniyor…</div>
+        </div>
+
+        <!-- Ekip (canli) -->
+        <div class="cyber-card accent-rd">
+          <div class="card-h"><span style="color:var(--rd)">◈ EKİP</span></div>
+          <div id="teamLive" class="plain-txt">Şu an çalışan uzman yok.</div>
+        </div>
+
+        <!-- Revenue / Goal (Contract requirement) -->
+        <div class="cyber-card accent-rd">
+          <div class="card-h">
+            <span style="color:var(--rd)">◈ GELİR HEDEFLERİ</span>
+            <span class="badge" style="color:var(--am);border-color:rgba(var(--s-amber),0.4)">AYLIK HEDEF</span>
+          </div>
+          <div class="sec" id="revH" hidden>REVENUE</div><div id="rev" hidden></div>
+        </div>
+
+        <!-- System Status (Contract requirement) -->
+        <div class="cyber-card accent-rd">
+          <div class="card-h">
+            <span style="color:var(--rd)">◈ SİSTEM DURUMU</span>
+            <span class="badge gr">CANLI</span>
+          </div>
+          <div class="sec" id="sysH" hidden>SYSTEM</div>
+          <div id="sysx" hidden style="font-size:12px;color:rgb(var(--s-text-e2e8f0))"></div>
+        </div>
+        </details>
+      </div>
+
+      <!-- View 4: Timeline & Rollback Console -->
+      <div class="view-panel" id="viewTimeline">
+        <!-- Undo & Rollback Card -->
+        <div class="cyber-card accent-rd">
+          <div class="card-h">
+            <span style="color:var(--rd)">◈ SON İŞİ GERİ AL</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--tx-muted);margin-bottom:10px">
+            Son 24 saatteki hatırlatıcı, not, yapılacak ya da dosya değişikliğini eski haline döndürür.
+          </div>
+          <button type="button" class="btn-undo-rollback" id="btnRollbackLast" title="Son İşlemi Geri Al">
+            <span style="font-size:14px">↩</span>
+            <span>SON İŞİ GERİ AL</span>
+          </button>
+        </div>
+
+        <!-- Event Stream Card -->
+        <div class="cyber-card accent-rd">
+          <div class="card-h">
+            <span style="color:var(--rd)">◈ BUGÜN NE OLDU</span>
+            <a href="/timeline" style="color:var(--cy);text-decoration:none;font-size:10px;font-family:var(--mono)">Tümünü Aç →</a>
+          </div>
+          <div class="timeline-stream" id="miniTimeline">
+            <div class="plain-txt">Yükleniyor…</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+
+    <!-- Bottom Navigation Dock (Centered Vox Grid) -->
+    <nav class="bottom-dock" aria-label="Mobil gezinme">
+      <button type="button" class="dock-tab active" data-tab="viewChat" role="tab" aria-selected="true" title="Sohbet" aria-label="Sohbet">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>SOHBET</span>
+      </button>
+      <button type="button" class="dock-tab" data-tab="viewApprovals" role="tab" aria-selected="false" title="Onaylar" aria-label="Onaylar">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span class="badge" id="dockBadge" style="display:none">0</span>
+        <span>ONAYLAR</span>
+      </button>
+      <button type="button" class="vox-trigger-btn" id="btnPcScreen" title="PC ekranı" aria-label="PC ekranını aç">
+        <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      </button>
+      <button type="button" class="dock-tab" data-tab="viewToday" role="tab" aria-selected="false" title="Bugün" aria-label="Bugün">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
+        <span>BUGÜN</span>
+      </button>
+      <button type="button" class="dock-tab" data-tab="viewTimeline" role="tab" aria-selected="false" title="Geçmiş" aria-label="Geçmiş">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>GEÇMİŞ</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    // Go to Ana HUD Navigation (Direct Desktop HUD)
+    const goHudBtn = $('btnGoHud');
+    if (goHudBtn) {
+      goHudBtn.addEventListener('click', e => {
+        e.preventDefault();
+        window.location.assign('/?full=1');
+      });
+      goHudBtn.addEventListener('touchend', e => {
+        e.preventDefault();
+        window.location.assign('/?full=1');
+      });
+    }
+
+    // Ambient Cyberpunk Particle Background (#mobileBgfx)
+    (function initMobileParticles() {
+      const c = $('mobileBgfx');
+      if (!c || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const g = c.getContext('2d');
+      let W, H, DPR = Math.min(2, window.devicePixelRatio || 1);
+      const P = [];
+      const N = window.innerWidth < 520 ? 42 : 65;   // telefonda daha az parcacik (pil)
+      const cols = ['255,48,86', '40,217,236', '160,120,255'];
+      const mouse = { x: -9999, y: -9999 };
+
+      function rs() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        c.width = W * DPR;
+        c.height = H * DPR;
+        c.style.width = W + 'px';
+        c.style.height = H + 'px';
+        g.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+      rs();
+      window.addEventListener('resize', rs);
+
+      for (let i = 0; i < N; i++) {
+        P.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.35,
+          r: Math.random() * 1.8 + 0.6,
+          c: cols[Math.random() < 0.62 ? 0 : (Math.random() < 0.78 ? 1 : 2)],
+          p: Math.random() * 6
+        });
+      }
+
+      window.addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+      window.addEventListener('pointerleave', () => { mouse.x = -9999; mouse.y = -9999; });
+
+      function fr(t) {
+        g.clearRect(0, 0, W, H);
+        for (let i = 0; i < P.length; i++) {
+          const q = P[i];
+          const dx = q.x - mouse.x, dy = q.y - mouse.y, d2 = dx * dx + dy * dy;
+          if (d2 < 130 * 130) {
+            const d = Math.sqrt(d2) || 1, f = (130 - d) / 130 * 0.5;
+            q.vx += (dx / d) * f;
+            q.vy += (dy / d) * f;
+          }
+          q.x += q.vx; q.y += q.vy;
+          q.vx *= 0.985; q.vy *= 0.985;
+          q.vx += (Math.random() - 0.5) * 0.02;
+          q.vy += (Math.random() - 0.5) * 0.02;
+
+          if (q.x < -20) q.x = W + 20;
+          if (q.x > W + 20) q.x = -20;
+          if (q.y < -20) q.y = H + 20;
+          if (q.y > H + 20) q.y = -20;
+
+          const tw = 0.55 + 0.45 * Math.sin(t / 700 + q.p);
+          g.beginPath();
+          g.arc(q.x, q.y, q.r, 0, Math.PI * 2);
+          g.fillStyle = `rgba(${q.c}, ${0.75 * tw})`;
+          g.fill();
+        }
+
+        for (let i = 0; i < P.length; i++) {
+          for (let j = i + 1; j < P.length; j++) {
+            const a = P[i], b = P[j];
+            const dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
+            if (d2 < 95 * 95) {
+              g.strokeStyle = `rgba(${a.c}, ${(1 - Math.sqrt(d2) / 95) * 0.22})`;
+              g.lineWidth = 0.65;
+              g.beginPath();
+              g.moveTo(a.x, a.y);
+              g.lineTo(b.x, b.y);
+              g.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+      // pil: telefonda ~30 kare/sn yeter; sekme gizliyken tarayici zaten durdurur
+      let last = 0;
+      function tick(t) {
+        if (t - last >= 32) { last = t; fr(t); } else requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+
+    // Tab Navigation
+    document.querySelectorAll('.dock-tab').forEach(b => {
+      b.onclick = () => {
+        const tab = b.dataset.tab;
+        if (!tab) return;
+        document.querySelectorAll('.dock-tab').forEach(x => {
+          x.classList.remove('active');
+          x.setAttribute('aria-selected', 'false');
+        });
+        document.querySelectorAll('.view-panel').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        b.setAttribute('aria-selected', 'true');
+        const p = $(tab);
+        if (p) p.classList.add('active');
+      };
+    });
+
+    // Telemetry Polling
+    // Simdi karti: 1) onay bekleyen is  2) kredi bitti  3) her sey yolunda + bilgisayar durumu
+    const NOW = { pending: [], tel: null };
+    // "Ekledim" yalniz bu kredi uyarisini gizler; ayni model sonra yine 402 donerse (yeni zaman) kart geri gelir
+    const creditKey = o => o.model + '|' + (o.at || '');
+    const creditDismissed = o => { try { return localStorage.getItem('mergen.creditDismissed') === creditKey(o); } catch (e) { return false; } };
+    function renderNow() {
+      const card = $('nowCard'), go = $('nowGo'), t = NOW.tel || {}, c = t.credit || {};
+      card.classList.remove('wait'); go.hidden = true; go.onclick = null;
+      if (NOW.pending.length) {
+        const p = NOW.pending[0], pc = p.plain || {};
+        card.classList.add('wait');
+        $('nowTitle').textContent = NOW.pending.length === 1 ? 'Onayını bekleyen 1 iş var' : 'Onayını bekleyen ' + NOW.pending.length + ' iş var';
+        $('nowSub').textContent = 'Mergen ' + (pc.title || 'bir iş yapmak istiyor').replace(/^./, ch => ch.toLowerCase());
+        go.hidden = false; go.textContent = 'Bak'; go.onclick = () => focusApproval(Number(p.id));
+      } else if (c.out && !creditDismissed(c.out)) {
+        card.classList.add('wait');
+        $('nowTitle').textContent = '⚠️ ' + c.out.model + ' kredisi bitti';
+        $('nowSub').textContent = 'Mergen bir alt kademedeki modelle devam ediyor.';
+        go.hidden = false;
+        const done = () => { go.textContent = 'Ekledim'; go.onclick = () => { try { localStorage.setItem('mergen.creditDismissed', creditKey(c.out)); } catch (e) {} renderNow(); }; };
+        if (/^https:\/\//.test(c.out.url || '')) { go.textContent = 'Kredi ekle'; go.onclick = () => { window.open(c.out.url, '_blank', 'noopener'); done(); }; } else done();
+      } else if (NOW.tel) {
+        $('nowTitle').textContent = 'Her şey yolunda';
+        const bits = [t.activeApp ? 'Açık: ' + t.activeApp : 'Bilgisayarda açık pencere yok'];
+        if (t.spendToday != null) bits.push('bugün $' + Number(t.spendToday).toFixed(2));
+        $('nowSub').textContent = bits.join(' · ');
+      }
+    }
+    const SCOPE_TR = { 'llm-daily': 'Bugün', 'llm-weekly': 'Bu hafta', 'llm-monthly': 'Bu ay' };
+    function renderCredit(c, spend) {
+      const body = $('creditBody'), badge = $('creditBadge'); if (!body) return;
+      if (!c) { body.textContent = 'Kredi bilgisi alınamadı.'; badge.textContent = '—'; return; }
+      const L = [];
+      if (c.out) L.push('<p>⚠️ <b>' + esc(c.out.model) + '</b> kredisi bitti; Mergen bir alt kademeyle sürüyor.' + (/^https:\/\//.test(c.out.url || '') ? ' <a href="' + esc(c.out.url) + '" target="_blank" rel="noopener">Kredi ekle</a>' : '') + '</p>');
+      (c.budgets || []).forEach(b => L.push('<p>' + esc(SCOPE_TR[b.scope] || b.scope) + ': $' + Number(b.spendUSD || 0).toFixed(2) + ' / $' + Number(b.limitUSD).toFixed(2) + (b.state === 'blocked' ? ' — <b>doldu</b>' : b.state === 'warning' ? ' — azaldı' : '') + '</p>'));
+      const v = c.vertex || {};
+      if (v.creditLimitUSD) L.push('<p>Vertex aylık kredisi: $' + Number(v.remainingUSD || 0).toFixed(2) + ' kaldı' + (v.usedPct != null ? ' (%' + Math.round(v.usedPct) + ' kullanıldı)' : '') + '</p>');
+      if (!(c.budgets || []).length) L.push('<p>Harcama sınırı tanımlı değil; bugün $' + Number(spend || 0).toFixed(2) + ' harcandı.</p>');
+      body.innerHTML = L.join('');
+      const bad = c.out || (c.budgets || []).some(b => b.state === 'blocked') || v.exhausted, warn = (c.budgets || []).some(b => b.state === 'warning');
+      badge.textContent = bad ? 'DİKKAT' : warn ? 'AZALDI' : 'İYİ'; badge.style.color = bad ? 'var(--rd)' : warn ? 'var(--am)' : 'var(--gr)';
+    }
+    async function updateTelemetry() {
+      try {
+        const r = await fetch('/api/mobile/telemetry');
+        if (!r.ok) throw new Error(String(r.status));
+        const d = await r.json();
+        if (/^(tk|pythonw?|mergen)$/i.test(String(d.activeApp || '').trim())) d.activeApp = null;   // Nixy/Mergen'in kendi penceresi
+        const daily = ((d.credit && d.credit.budgets) || []).find(b => b.scope === 'llm-daily'); if (daily) d.spendToday = daily.spendUSD;   // tek kaynak: kredi karti ile ayni
+        NOW.tel = d;
+        connState(true);
+        $('acTitle').textContent = d.activeApp || 'Bilgisayarda açık pencere yok';
+        if (d.cpuPct != null) $('acCpu').textContent = '%' + d.cpuPct;
+        if (d.ramGb != null) $('acRam').textContent = d.ramGb + ' GB';
+        if (d.spendToday != null) $('acDaily').textContent = '$' + Number(d.spendToday).toFixed(2);
+        renderCredit(d.credit, d.spendToday); renderNow();
+      } catch (_) { connState(false); }
+    }
+    // Ek (2026-11-05): baglanti kopunca acik uyari. Iki ardisik basarisiz yoklama (~8 sn) ya da telefon cevrimdisi -> ust serit;
+    // geri gelince serit kalkar ve kisa "geri geldi" notu. Gonderilemeyen mesaj zaten sohbette hata olarak yazilir.
+    const CONN = { fails: 0, down: false, lastOk: Date.now() };
+    function connState(ok) {
+      const bar = $('connBar'), chip = document.querySelector('.status-chip');
+      if (ok) { CONN.fails = 0; CONN.lastOk = Date.now(); $('connTxt').textContent = 'BAĞLI'; if (chip) chip.classList.remove('down');
+        if (CONN.down) { CONN.down = false; bar.classList.remove('down'); bar.textContent = 'Bağlantı geri geldi.'; bar.hidden = false; setTimeout(() => { if (!CONN.down) bar.hidden = true; }, 3000); loadApprovals(); }
+        return; }
+      CONN.fails++; $('connTxt').textContent = 'BAĞLANTI YOK'; if (chip) chip.classList.add('down');
+      if (CONN.fails >= 2 || !navigator.onLine) { CONN.down = true; bar.classList.add('down'); bar.hidden = false;
+        bar.textContent = (navigator.onLine ? 'Mergen’e ulaşılamıyor: telefonda Tailscale açık mı, bilgisayar uyanık ve Mergen çalışıyor mu?' : 'Telefon çevrimdışı: internet bağlantısı yok.') + ' Son bağlantı ' + hhmm(new Date(CONN.lastOk).toISOString()) + '. Onay ve mesajlar bağlantı gelince yenilenir.'; }
+    }
+    window.addEventListener('offline', () => connState(false));
+    window.addEventListener('online', () => updateTelemetry());
+    setInterval(updateTelemetry, 4000);
+    updateTelemetry();
+
+    // Time Clock
+    function updateClock() {
+      const d = new Date();
+      $('acTime').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Approvals & Swipe to Approve
+    const hhmm = ts => { const d = ts ? new Date(String(ts).replace(' ', 'T')) : null; return d && !isNaN(d) ? String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : ''; };
+    let apprKey = '', bioOn = false;
+    async function loadApprovals() {
+      try {
+        const r = await fetch('/api/approvals');
+        if (!r.ok) return;
+        const list = await r.json();
+        const all = Array.isArray(list) ? list : [];
+        const pending = all.filter(a => a.status === 'pending');
+        NOW.pending = pending; renderNow();
+        $('approvalCountBadge').textContent = pending.length;
+        const dockBadge = $('dockBadge');
+        dockBadge.textContent = pending.length; dockBadge.style.display = pending.length ? 'flex' : 'none';
+
+        const recent = all.filter(a => a.status !== 'pending').slice(0, 8);
+        $('recentList').innerHTML = recent.length ? recent.map(a => {
+          const st = a.status === 'rejected' ? ['no', '✕', 'reddedildi'] : a.status === 'revoked' ? ['back', '↩', 'geri alındı'] : ['ok', '✓', 'onaylandı'];
+          return '<div class="recent-row"><b class="' + st[0] + '" aria-label="' + st[2] + '">' + st[1] + '</b><span>' + esc(((a.plain && a.plain.title) || a.tool).replace(/ istiyor$/, '')) + '</span><time>' + esc(hhmm(a.decided_ts || a.ts)) + '</time></div>';
+        }).join('') : '<div class="plain-txt">Henüz karar yok.</div>';
+
+        const key = pending.map(a => a.id).join(',') + '|' + bioOn;
+        if (key === apprKey) return; apprKey = key;   // degismediyse yeniden cizme (acik "Ayrintiyi goster" kapanmasin)
+        const box = $('approvalList');
+        if (!pending.length) { box.innerHTML = '<div class="cyber-card"><div class="plain-txt">Bekleyen onay yok. Mergen onayını gerektiren bir iş isterse burada ve bildirimde görünür.</div></div>'; return; }
+        box.innerHTML = pending.map(item => {
+          const p = item.plain || { title: item.tool, detail: '', phoneOk: true }; const id = Number(item.id);
+          return '<div class="cyber-card accent-rd" data-appr-id="' + id + '">'
+            + '<div class="appr-title">' + esc(p.title) + '</div>'
+            + (p.why ? '<div class="appr-why">' + esc(p.why) + '</div>' : '')
+            + (p.detail ? '<details class="appr-detail"><summary>Ayrıntıyı göster</summary><pre>' + esc(p.detail) + '</pre></details>' : '')
+            + (p.phoneOk === false ? '<div class="appr-note">' + esc(p.phoneNote) + '</div>' : '')
+            + '<div class="approval-btn-row">'
+            + (p.phoneOk === false ? '' : '<button type="button" class="btn-appr-ok" onclick="actMobileApproval(' + id + ',\'approve\')">' + (bioOn ? 'PARMAK İZİYLE ONAYLA' : 'ONAYLA') + '</button>')
+            + '<button type="button" class="btn-appr-no" onclick="actMobileApproval(' + id + ',\'reject\')">REDDET</button></div>'
+            + '<div class="appr-meta">#' + id + ' · ' + esc(hhmm(item.ts)) + '</div></div>';
+        }).join('');
+      } catch (_) {}
+    }
+    setInterval(loadApprovals, 5000);
+    // Ek (2026-11-05): bildirime ya da "Bak"a tek dokunus o onay kartini acar (sekme + kaydirma + vurgu + ayrinti acik); kart henuz yoksa liste yenilenince bulunur
+    async function focusApproval(id) {
+      const tab = document.querySelector('.dock-tab[data-tab="viewApprovals"]'); if (tab) tab.click();
+      if (!id) return;
+      let el = document.querySelector('[data-appr-id="' + id + '"]');
+      if (!el) { apprKey = ''; await loadApprovals(); el = document.querySelector('[data-appr-id="' + id + '"]'); }
+      if (!el) return;
+      const d = el.querySelector('details'); if (d) d.open = true;
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      el.classList.add('appr-focus'); setTimeout(() => el.classList.remove('appr-focus'), 2600);
+      const ok = el.querySelector('.btn-appr-ok') || el.querySelector('.btn-appr-no'); if (ok) ok.focus({ preventScroll: true });
+    }
+    loadApprovals();
+
+    // Swipe Slider Logic
+    function initSwipeSliders() {
+      document.querySelectorAll('.swipe-track').forEach(track => {
+        const thumb = track.querySelector('.swipe-thumb');
+        const fill = track.querySelector('.swipe-fill');
+        const text = track.querySelector('.swipe-text');
+        const id = track.dataset.id;
+        let startX = 0;
+        let isDragging = false;
+
+        thumb.onpointerdown = e => {
+          isDragging = true;
+          startX = e.clientX;
+          thumb.setPointerCapture(e.pointerId);
+          thumb.style.transition = 'none';
+          fill.style.transition = 'none';
+        };
+
+        thumb.onpointermove = e => {
+          if (!isDragging) return;
+          const max = track.clientWidth - thumb.clientWidth - 4;
+          const delta = Math.max(0, Math.min(max, e.clientX - startX));
+          thumb.style.transform = `translateX(${delta}px)`;
+          fill.style.width = `${(delta / max) * 100}%`;
+
+          if (delta >= max - 4) {
+            isDragging = false;
+            thumb.releasePointerCapture(e.pointerId);
+            completeApproval(track, id);
+          }
+        };
+
+        const reset = () => {
+          if (!isDragging) return;
+          isDragging = false;
+          thumb.style.transition = 'transform .2s ease';
+          fill.style.transition = 'width .2s ease';
+          thumb.style.transform = 'translateX(0px)';
+          fill.style.width = '0%';
+        };
+
+        thumb.onpointerup = reset;
+        thumb.onpointercancel = reset;
+      });
+    }
+
+    async function completeApproval(track, id) {
+      track.classList.add('approved');
+      const text = track.querySelector('.swipe-text');
+      if (text) text.textContent = '✓ ONAYLANDI';
+      if (navigator.vibrate) navigator.vibrate([30, 20, 50]);
+
+      try {
+        await fetch(`/api/approvals/${encodeURIComponent(id)}/approve`, { method: 'POST' });
+        setTimeout(loadApprovals, 600);
+      } catch (_) {}
+    }
+
+    // Onayda parmak izi (WebAuthn). Sunucu dogrular; telefon yalniz imzayi tasir. Ret hicbir zaman parmak izi istemez.
+
+    const toBuf = s => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); s += '='.repeat((4 - s.length % 4) % 4); return Uint8Array.from(atob(s), ch => ch.charCodeAt(0)); };
+    const toB64u = b => { let x = ''; new Uint8Array(b).forEach(n => { x += String.fromCharCode(n); }); return btoa(x).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+    const postJson = (u, b) => fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b || {}) }).then(r => r.json().then(j => ({ status: r.status, ...j })));
+    const say = m => { if (window.MergenDialog) MergenDialog.alert(m); };
+    async function bioStatus() {
+      try {
+        const d = await (await fetch('/api/webauthn/status')).json(); bioOn = !!d.enabled;
+        const can = !!(window.PublicKeyCredential && window.isSecureContext);
+        $('bioBadge').textContent = bioOn ? 'AÇIK' : 'KAPALI'; $('bioBadge').style.color = bioOn ? 'var(--gr)' : 'var(--tx-muted)';
+        const btn = $('btnBio');
+        if (!can) { $('bioTxt').textContent = 'Bu bağlantıda parmak izi kullanılamaz: uygulamayı https (…ts.net) adresinden açın.'; btn.hidden = true; }
+        else if (bioOn && !d.local) { $('bioTxt').textContent = 'Açık: telefondan verilen her onay parmak izi ister. Kapatmak ya da yeni cihaz eklemek için Mergen\'in çalıştığı bilgisayardan açın.'; btn.hidden = true; }
+        else { btn.hidden = false; btn.textContent = bioOn ? 'Bu cihazı da ekle' : 'Parmak izini aç'; }
+        loadApprovals();
+      } catch (_) {}
+    }
+    async function bioRegister() {
+      try {
+        const o = await postJson('/api/webauthn/register/options', { rpId: location.hostname });
+        if (!o.ok) return say(o.message || 'Parmak izi açılamadı.');
+        const pk = o.publicKey; pk.challenge = toBuf(pk.challenge); pk.user.id = toBuf(pk.user.id); pk.excludeCredentials = (pk.excludeCredentials || []).map(c => ({ ...c, id: toBuf(c.id) }));
+        const cred = await navigator.credentials.create({ publicKey: pk }); const rs = cred.response;
+        if (!rs.getPublicKey || !rs.getPublicKey()) return say('Bu tarayıcı parmak izi anahtarını veremiyor; Chrome ya da Safari\'nin güncel sürümünü deneyin.');
+        const r = await postJson('/api/webauthn/register', { id: cred.id, clientDataJSON: toB64u(rs.clientDataJSON), publicKey: toB64u(rs.getPublicKey()), alg: rs.getPublicKeyAlgorithm(), name: 'Telefon' });
+        say(r.ok ? 'Parmak izi açıldı. Bundan sonra telefondan onay verirken parmak izin sorulacak.' : 'Kaydedilemedi (' + (r.reasonCode || r.status) + ').');
+      } catch (e) { say('Parmak izi kaydı iptal edildi ya da desteklenmiyor.'); }
+      bioStatus();
+    }
+    async function bioAssert(id) {
+      const o = await postJson('/api/webauthn/assert/options', { rpId: location.hostname, approvalId: id });
+      if (!o.ok) throw new Error(o.message || 'Parmak izi istenemedi.');
+      const pk = o.publicKey; pk.challenge = toBuf(pk.challenge); pk.allowCredentials = (pk.allowCredentials || []).map(c => ({ ...c, id: toBuf(c.id) }));
+      const c = await navigator.credentials.get({ publicKey: pk }); const rs = c.response;
+      return { id: c.id, clientDataJSON: toB64u(rs.clientDataJSON), authenticatorData: toB64u(rs.authenticatorData), signature: toB64u(rs.signature) };
+    }
+    $('btnBio').onclick = bioRegister;
+    bioStatus();
+
+    async function actMobileApproval(id, action) {
+      try {
+        const body = {};
+        if (action === 'approve' && bioOn && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+          try { body.assertion = await bioAssert(id); } catch (e) { return say(e && e.message && !/NotAllowed|abort/i.test(e.name || '') ? e.message : 'Parmak izi alınamadı; onay verilmedi.'); }
+        }
+        const r = await postJson('/api/approvals/' + encodeURIComponent(id) + '/' + encodeURIComponent(action), body);
+        if (r.status === 403) say(r.message || 'Bu onay telefondan verilemedi.');
+        else if (navigator.vibrate) navigator.vibrate([25, 15, 25]);
+        apprKey = ''; setTimeout(loadApprovals, 400);
+      } catch (_) {}
+    }
+
+    // Quick Action Buttons
+    $('btnDeclutter').onclick = async () => {
+      try {
+        await fetch('/api/operator/declutter/run', { method: 'POST' });
+        if (window.MergenDialog) MergenDialog.alert('Masaüstü ve İndirilenler temizlendi.');
+      } catch (_) {}
+    };
+
+    $('btnLockVault').onclick = async () => {
+      try {
+        await fetch('/api/vault/lock', { method: 'POST' });
+        if (window.MergenDialog) MergenDialog.alert('Kasa başarıyla kilitlendi.');
+      } catch (_) {}
+    };
+
+    const confirmKill = async () => {
+      const q = 'Tüm Mergen ajanları, iş akışları ve işlemler acil durdurulsun mu?';
+      const ok = window.MergenDialog ? await MergenDialog.confirm(q, { danger: true }) : false;
+      if (ok) {
+        fetch('/api/kill', { method: 'POST' }).catch(() => {});
+      }
+    };
+    $('btnKill').onclick = confirmKill;
+
+    // Chat Send
+    // Sesli yanit (2026-11-01): soru mikrofonla soruldiysa yanit da seslendirilir; yazili soru yazili kalir. Ses yalniz Mergen'in yerel ses ucundan gelir.
+    const VR = window.MergenVoiceReplies ? MergenVoiceReplies.create(window, { onNote: k => { if (k === 'unavailable') { const n = document.createElement('div'); n.className = 'chat-msg ai'; n.innerHTML = '<div class="msg-body">🔇 Ses şu an kullanılamıyor; yanıt yazılı.</div>'; $('chatBox').appendChild(n); } } }) : null;
+    // Sohbet eszamanlama (telefon b, 2026-11-05): telefon ve masaustu HUD ayni 'hud' kanalini kullanir; telefon gecmisi yukler
+    // ve masaustunde (ya da sesle, Telegram disi) yazilan yeni mesajlari 4 sn'de bir getirir. Ayni mesaj (data-mid) iki kez yazilmaz.
+    const chatSync = { last: 0, seen: new Set(), busy: false, sending: 0 };
+    function chatRow(m) {
+      const id = Number(m.id); if (!id || chatSync.seen.has(id)) return; chatSync.seen.add(id); chatSync.last = Math.max(chatSync.last, id);
+      const el = document.createElement('div'); el.className = 'chat-msg ' + (m.role === 'user' ? 'user' : 'ai'); el.dataset.mid = id;
+      el.innerHTML = `<div class="chat-meta"><span>${m.role === 'user' ? 'SEN' : 'MERGEN'}</span><span>${hhmm(m.ts)}</span></div><div class="msg-body">${m.role === 'user' ? esc(m.content) : md(m.content)}</div>`;
+      $('chatBox').appendChild(el); return el;
+    }
+    async function syncChat(full) {
+      if (chatSync.busy || (!full && chatSync.sending)) return; chatSync.busy = true;
+      try {
+        const rows = await (await fetch(full || !chatSync.last ? '/api/messages?channel=hud&limit=40' : '/api/messages?channel=hud&since=' + chatSync.last)).json();
+        if (!Array.isArray(rows)) return;
+        const box = $('chatBox'), stick = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+        if (full && rows.length) box.querySelectorAll('.chat-msg:not([data-mid])').forEach(e => e.remove());
+        let added = 0; for (const m of rows) if (chatRow(m)) added++;
+        if (added && (stick || full)) box.scrollTop = box.scrollHeight;
+      } catch (e) {} finally { chatSync.busy = false; }
+    }
+    syncChat(true);
+    setInterval(() => { if (!document.hidden) syncChat(false); }, 4000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncChat(false); });
+
+    $('btnSend').onclick = (ev, viaVoice) => {
+      if (VR) VR.cancel();
+      const inp = $('chatInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = '';
+
+      const box = $('chatBox');
+      const msg = document.createElement('div');
+      msg.className = 'chat-msg user';
+      msg.innerHTML = `<div class="chat-meta"><span>SEN</span><span>${hhmm(new Date().toISOString())}</span></div><div class="msg-body">${esc(text)}</div>`;
+      box.appendChild(msg);
+      box.scrollTop = box.scrollHeight;
+
+      chatSync.sending++;   // gonderim surerken artimli eszamanlama bekler (kendi mesajin iki kez gorunmesin)
+      fetch('/command', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ command: text, client: 'mobile' })
+      }).then(r => r.json()).then(data => {
+        if (data.userMsgId) { msg.dataset.mid = data.userMsgId; chatSync.seen.add(Number(data.userMsgId)); }
+        if (data.msgId && chatSync.seen.has(Number(data.msgId))) { loadApprovals(); return; }   // eszamanlama yaniti once getirdiyse ikinci kez yazma
+        const reply = document.createElement('div');
+        reply.className = 'chat-msg ai';
+        if (data.msgId) { reply.dataset.mid = data.msgId; chatSync.seen.add(Number(data.msgId)); }
+        reply.innerHTML = `<div class="chat-meta"><span>MERGEN</span><span>${hhmm(new Date().toISOString())}</span></div><div class="msg-body">${md(data.reply || data.text || 'Tamam.')}</div>`;
+        if (viaVoice === true && VR && (data.reply || data.text)) VR.spoken(data.reply || data.text, 'tr', true);
+        loadApprovals();
+        box.appendChild(reply);
+        box.scrollTop = box.scrollHeight;
+      }).catch(err => {
+        const errEl = document.createElement('div');
+        errEl.className = 'chat-msg ai';
+        errEl.innerHTML = `<div class="chat-meta"><span>MERGEN</span><span>HATA</span></div><div class="msg-body">Mergen'e ulaşılamadı. Tailscale açık mı, bilgisayar uyanık mı?</div>`;
+        box.appendChild(errEl);
+        box.scrollTop = box.scrollHeight;
+      }).finally(() => { chatSync.sending = Math.max(0, chatSync.sending - 1); });
+    };
+
+    $('chatInput').onkeydown = e => {
+      if (e.key === 'Enter') $('btnSend').click();
+    };
+
+    // Mini markdown (masaustu HUD ile ayni kural): once kacis, sonra kalin/kod/baglanti/liste; yalniz http(s) baglanti
+    function md(src) {
+      let s = esc(src); const bl = [];
+      s = s.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, l, c) => { bl.push('<pre><code>' + c.replace(/\n$/, '') + '</code></pre>'); return '\u0000' + (bl.length - 1) + '\u0000'; });
+      s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+        .replace(/(^|\s)(https?:\/\/[^\s<]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+      const out = []; let list = null;
+      for (const line of s.split('\n')) { const ul = line.match(/^\s*[-•*]\s+(.*)/), ol = line.match(/^\s*\d+[.)]\s+(.*)/), h = line.match(/^#{1,4}\s+(.*)/);
+        if (ul || ol) { const t = ul ? 'ul' : 'ol'; if (!list || list.t !== t) { if (list) out.push('</' + list.t + '>'); list = { t }; out.push('<' + t + '>'); } out.push('<li>' + (ul || ol)[1] + '</li>'); continue; }
+        if (list) { out.push('</' + list.t + '>'); list = null; } if (h) out.push('<h4>' + h[1] + '</h4>'); else if (line.trim()) out.push('<p>' + line + '</p>'); }
+      if (list) out.push('</' + list.t + '>'); return out.join('').replace(/\u0000(\d+)\u0000/g, (_, i) => bl[i]);
+    }
+
+    // Gecmis: bugunun gercek olaylari (/api/timeline; salt-okunur)
+    async function loadTimeline() {
+      try {
+        const d = await (await fetch('/api/timeline')).json(); const ev = (d.events || []).slice(0, 15);
+        $('miniTimeline').innerHTML = ev.length ? ev.map(e => '<div class="tl-row"><time>' + esc(e.time || '') + '</time><span>' + esc(e.title || e.tool || '') + '</span></div>').join('') : '<div class="plain-txt">Bugün henüz kayıtlı bir iş yok.</div>';
+      } catch (_) { $('miniTimeline').innerHTML = '<div class="plain-txt">Geçmiş alınamadı.</div>'; }
+    }
+    // Gecen hafta: ozet satirlari + paylasilabilir 1080x1920 gorsel (renkler sayfanin belirteclerinden okunur)
+    let WEEK = null;
+    async function loadWeek() {
+      try { WEEK = await (await fetch('/api/review/weekly')).json(); $('weekBody').innerHTML = (WEEK.lines || []).map(x => '<p>' + esc(x) + '</p>').join('') || 'Özet yok.'; }
+      catch (_) { $('weekBody').textContent = 'Özet alınamadı.'; }
+    }
+    async function weekImage() {
+      if (!WEEK) return;
+      const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+      const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+      g.fillStyle = getComputedStyle(document.body).backgroundColor || v('--tx'); g.fillRect(0, 0, W, H);
+      const red = v('--rd') || 'red', cyan = v('--cy') || 'cyan', tx = v('--tx') || 'white', mute = v('--tx-muted') || 'gray';
+      g.strokeStyle = red; g.lineWidth = 6; g.strokeRect(40, 40, W - 80, H - 80);
+      try { const img = new Image(); img.src = '/assets/mergen-signature.svg'; await img.decode(); g.drawImage(img, 90, 110, 120, 120); } catch (_) {}
+      g.fillStyle = red; g.font = '700 64px ui-monospace, Menlo, Consolas, monospace'; g.fillText('MERGEN', 240, 165);
+      g.fillStyle = mute; g.font = '36px system-ui, sans-serif'; g.fillText('Geçen hafta · ' + String(WEEK.from || '').slice(0, 10) + ' – ' + String(WEEK.to || '').slice(0, 10), 240, 215);
+      const st = [['Görev', (WEEK.team || {}).tasks], ['Onay kararı', (WEEK.approvals || {}).decided], ['Model çağrısı', (WEEK.llm || {}).calls], ['İşlem', (WEEK.work || {}).actions]];
+      st.forEach((x, i) => { const cx = 90 + (i % 2) * 460, cy = 360 + Math.floor(i / 2) * 300; g.fillStyle = cyan; g.font = '700 120px system-ui, sans-serif'; g.fillText(String(x[1] == null ? '—' : x[1]), cx, cy + 110); g.fillStyle = mute; g.font = '40px system-ui, sans-serif'; g.fillText(x[0], cx, cy + 170); });
+      g.fillStyle = tx; g.font = '38px system-ui, sans-serif'; let y = 1040;
+      for (const line of (WEEK.lines || [])) { let row = ''; for (const w of line.split(' ')) { if (g.measureText(row + w).width > W - 200) { g.fillText(row, 100, y); y += 54; row = ''; } row += w + ' '; } g.fillText(row, 100, y); y += 74; if (y > H - 160) break; }
+      g.fillStyle = mute; g.font = '30px system-ui, sans-serif'; g.fillText('Yerel çalışan kişisel yapay zekâ · Mergen OS', 100, H - 100);
+      cv.toBlob(async blob => {
+        const file = new File([blob], 'mergen-hafta.png', { type: 'image/png' });
+        try { if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], title: 'Mergen · geçen hafta' }); } catch (_) {}
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mergen-hafta.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      }, 'image/png');
+    }
+    $('btnWeekImg').onclick = weekImage;
+    loadTimeline(); loadWeek(); setInterval(loadTimeline, 60000);
+
+    // Rollback / Undo Last Action
+    if ($('btnRollbackLast')) {
+      $('btnRollbackLast').onclick = async () => {
+        try {
+          const r = await fetch('/api/receipt/undo', { method: 'POST' });
+          const j = await r.json().catch(() => ({}));
+          const msg = j.undone ? `İşlem geri alındı: ${j.what || 'Son işlem'}` : (j.note || 'Geri alınabilir işlem bulunamadı.');
+          if (window.MergenDialog) MergenDialog.alert(msg);
+        } catch (_) {
+          if (window.MergenDialog) MergenDialog.alert('Geri alma işlemi sırasında bir hata oluştu.');
+        }
+      };
+    }
+
+    // PWA Vox: gercek mikrofon kaydi (2026-11-01; onceden yalniz animasyon vardi, ses hic kaydedilmiyordu).
+    // Kayit -> /api/stt (masaustuyle ayni yerel tanima) -> metin sohbet kutusuna -> mevcut gonderme yolu.
+    let voxRunning = false;
+    let voxAnimId = null;
+    let voxRec = null, voxStream = null, voxChunks = [], voxAnalyser = null, voxCtx = null;
+    const voxHint = () => document.querySelector('#voxOverlay .vox-hint');
+
+    function startWaveform() {
+      const canvas = $('voxCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let t = 0;
+      voxRunning = true;
+      const buf = voxAnalyser ? new Uint8Array(voxAnalyser.fftSize) : null;
+
+      function render() {
+        if (!voxRunning) return;
+        t += 0.05;
+        ctx.fillStyle = 'rgba(4, 7, 12, 0.3)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#28d9ec';
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = 'rgba(40, 217, 236, 0.8)';
+        ctx.beginPath();
+
+        if (buf) voxAnalyser.getByteTimeDomainData(buf);
+        for (let x = 0; x < canvas.width; x++) {
+          const y = buf ? canvas.height / 2 + (buf[Math.floor(x * buf.length / canvas.width)] - 128) * 0.9
+            : canvas.height / 2 + Math.sin(x * 0.04 + t) * 4;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        voxAnimId = requestAnimationFrame(render);
+      }
+      render();
+    }
+
+    function voxRelease() {
+      voxRunning = false;
+      if (voxAnimId) cancelAnimationFrame(voxAnimId);
+      if (voxStream) voxStream.getTracks().forEach(tr => tr.stop());
+      if (voxCtx) voxCtx.close().catch(() => {});
+      voxStream = null; voxCtx = null; voxAnalyser = null;
+    }
+
+    async function openVox() {
+      if (VR) VR.cancel();   // konusmaya baslayinca suren ses kesilir
+      if (voxRec) return;    // zaten kayitta
+      const chatTab = document.querySelector('.dock-tab[data-tab="viewChat"]'); if (chatTab && !chatTab.classList.contains('active')) chatTab.click();   // sesli giris sohbetin icinde
+      $('voxOverlay').classList.add('active');
+      const hint = voxHint();
+      if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+        if (hint) hint.textContent = 'Mikrofon bu bağlantıda açılamıyor: sayfa https ile açılmalı (Tailscale https adresi). Mesajınızı yazarak gönderebilirsiniz.';
+        startWaveform();
+        return;
+      }
+      try {
+        voxStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      } catch (e) {
+        if (hint) hint.textContent = 'Mikrofon izni verilmedi. Tarayıcı ayarlarından bu siteye mikrofon izni verin.';
+        startWaveform();
+        return;
+      }
+      try {
+        voxCtx = new (window.AudioContext || window.webkitAudioContext)();
+        voxAnalyser = voxCtx.createAnalyser(); voxAnalyser.fftSize = 1024;
+        voxCtx.createMediaStreamSource(voxStream).connect(voxAnalyser);
+      } catch (_) { voxAnalyser = null; }
+      const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+      voxChunks = [];
+      voxRec = new MediaRecorder(voxStream, mime ? { mimeType: mime } : undefined);
+      voxRec.ondataavailable = e => { if (e.data && e.data.size) voxChunks.push(e.data); };
+      voxRec.start();
+      if (hint) hint.textContent = 'Dinliyorum… bitince Gönder.';
+      startWaveform();
+    }
+
+    function closeVox() {
+      const rec = voxRec; voxRec = null;
+      const hint = voxHint();
+      if (!rec || rec.state === 'inactive') { voxRelease(); $('voxOverlay').classList.remove('active'); return; }
+      rec.onstop = async () => {
+        voxRelease();
+        const blob = new Blob(voxChunks, { type: rec.mimeType || 'audio/webm' });
+        if (hint) hint.textContent = 'Anlamaya çalışıyorum…';
+        try {
+          const r = await fetch('/api/stt', { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob });
+          const j = await r.json().catch(() => ({}));
+          const text = String(j.text || '').trim();
+          $('voxOverlay').classList.remove('active');
+          if (!r.ok || !text) { if (window.MergenDialog) MergenDialog.alert('Ses anlaşılamadı' + (j.error ? ': ' + j.error : '') + '. Biraz daha yakından tekrar deneyin.'); return; }
+          $('chatInput').value = text;
+          $('btnSend').onclick(null, true);
+        } catch (_) {
+          $('voxOverlay').classList.remove('active');
+          if (window.MergenDialog) MergenDialog.alert('Ses gönderilemedi. Bağlantıyı kontrol edin.');
+        }
+      };
+      rec.stop();
+    }
+
+    // Iptal: kayit atilir, hicbir sey gonderilmez
+    function cancelVox() { const rec = voxRec; voxRec = null; if (rec && rec.state !== 'inactive') { rec.onstop = null; try { rec.stop(); } catch (_) {} } voxRelease(); $('voxOverlay').classList.remove('active'); }
+
+    if ($('dockVoxBtn')) $('dockVoxBtn').onclick = openVox;
+    $('chatMicBtn').onclick = openVox;
+    $('btnVoxClose').onclick = closeVox;
+    $('btnVoxCancel').onclick = cancelVox;
+
+    // Uygulama kisayollari ve bildirimden acilis (#onaylar, #ses) + Android Paylas menusu (?text=&url=): paylasilan icerik
+    // yalniz sohbet kutusuna yazilir, GONDERILMEZ (dis icerik; kullanici kendisi gonderir). 2026-11-01
+    function openFromLink() {
+      const h = location.hash;
+      const oid = /^#onay-(\d+)$/.exec(h);
+      if (oid) focusApproval(Number(oid[1]));
+      else if (h === '#onaylar' || h === '#approvals') { const b = document.querySelector('.dock-tab[data-tab="viewApprovals"]'); if (b) b.click(); }
+      else if (h === '#ses') openVox();
+      else if (h === '#sohbet' || h === '#chat') { const b = document.querySelector('.dock-tab[data-tab="viewChat"]'); if (b) b.click(); }
+      else if (h === '#bugun' || h === '#bugün' || h === '#today') { const b = document.querySelector('.dock-tab[data-tab="viewToday"]'); if (b) b.click(); }
+      else if (h === '#gecmis' || h === '#geçmiş' || h === '#timeline' || h === '#history') { const b = document.querySelector('.dock-tab[data-tab="viewTimeline"]'); if (b) b.click(); }
+      else if (h === '#ekran' || h === '#screen') { const b = $('btnPcScreen'); if (b) b.click(); }
+      const q = new URLSearchParams(location.search); const shared = [q.get('title'), q.get('text'), q.get('url')].filter(Boolean).join(' · ').slice(0, 2000);   // tek satirlik kutu
+      if (shared) { $('chatInput').value = (q.get('url') || /^https?:\/\//i.test(q.get('text') || '') ? '/oku ' : '') + shared;   // 2026-11-05 vizyon #6: paylasilan adres sonra oku komutuyla gelir; kullanici duzenleyebilir, gonderilmez
+        $('chatInput').focus(); history.replaceState(null, '', '/m'); }
+    }
+    window.addEventListener('hashchange', openFromLink);
+    openFromLink();
+
+    // Push Notifications
+    function notifPerm() {
+      if (!('Notification' in window)) return 'unsupported';
+      return Notification.permission;
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - base64String.length % 4) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = window.atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+      }
+      return outputArray;
+    }
+
+    // Telefon (c/d), 2026-11-05: bildirim dugmesi artik durumunu gosterir ve neden calismadigini soyler (eskiden her hata yutuluyordu).
+    // Dugmeye basmak kullanici hareketidir: "bir kez soruldu" bayragi burada izin sormayi engellemez. Kapatinca abonelik sunucudan da silinir.
+    function pushToast(text) {
+      let t = $('pushToast');
+      if (!t) { t = document.createElement('div'); t.id = 'pushToast'; t.setAttribute('role', 'status'); t.style.cssText = 'position:fixed;left:12px;right:12px;top:calc(56px + env(safe-area-inset-top));z-index:9100;padding:10px 12px;font:12px var(--mono);color:rgb(var(--s-acc-e8f7fa));background:rgb(var(--s-surf-12070a));border:1px solid rgba(var(--s-cyan),.7);box-shadow:0 0 14px rgba(var(--s-cyan),.3)'; document.body.appendChild(t); }
+      t.textContent = text; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => { t.hidden = true; }, 6000);
+    }
+    function pushBtn(state) {
+      const b = $('headerNotifBtn'); if (!b) return;
+      const lbl = { on: 'Bildirimler açık (kapatmak için dokun)', off: 'Bildirimler kapalı (açmak için dokun)', denied: 'Bildirim izni engelli', unsupported: 'Bu tarayıcı bildirim desteklemiyor' }[state] || 'Bildirimler';
+      b.dataset.state = state; b.title = lbl; b.setAttribute('aria-label', lbl); b.setAttribute('aria-pressed', String(state === 'on'));
+      b.style.opacity = state === 'on' ? '1' : '.55'; b.style.borderColor = state === 'on' ? 'rgba(var(--s-cyan),1)' : state === 'denied' ? 'rgba(var(--s-red),.9)' : '';
+    }
+    function pushSupport() {
+      if (!window.isSecureContext) return 'Bildirim için sayfa https ile açılmalı (Tailscale adresinden açın).';
+      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone\'da bildirim için önce Paylaş > Ana Ekrana Ekle, sonra uygulamadan açın.' : 'Bu tarayıcı anlık bildirim desteklemiyor.';
+      return null;
+    }
+    // Abonelik: sunucu anahtari degistiyse eski abonelik birakilip yenisi alinir (eski anahtarla kalan abonelik bildirimi sessizce dusuruyordu)
+    async function subscribePush(report) {
+      const why = pushSupport(); if (why) { pushBtn('unsupported'); if (report) pushToast(why); return false; }
+      try {
+        const keyRes = await (await fetch('/api/push/key')).json();
+        if (!keyRes.enabled || !keyRes.key) { if (report) pushToast('Mergen\'de bildirim hizmeti kapalı (web-push yok).'); return false; }
+        const reg = await navigator.serviceWorker.ready, key = urlBase64ToUint8Array(keyRes.key);
+        let sub = await reg.pushManager.getSubscription();
+        if (sub && sub.options && sub.options.applicationServerKey) { const old = new Uint8Array(sub.options.applicationServerKey); if (old.length !== key.length || old.some((v, i) => v !== key[i])) { await sub.unsubscribe(); sub = null; } }
+        if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+        const r = await fetch('/api/push/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sub) });
+        if (!r.ok) throw new Error('Mergen aboneliği kaydedemedi (HTTP ' + r.status + ')');
+        pushBtn('on'); return true;
+      } catch (err) { pushBtn('off'); if (report) pushToast('Bildirim açılamadı: ' + String(err && err.message || err).slice(0, 140)); return false; }
+    }
+    async function unsubscribePush() {
+      try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+        if (sub) { await fetch('/api/push/unsubscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) }); await sub.unsubscribe(); } } catch (e) {}
+      pushBtn('off');
+    }
+    async function togglePushAction() {
+      const P = window.MergenPrefs, why = pushSupport();
+      if (why) { pushBtn('unsupported'); return pushToast(why); }
+      let perm = notifPerm();
+      if (perm === 'denied') { pushBtn('denied'); return pushToast('Bildirim izni engelli: tarayıcıda bu sitenin ayarlarından (kilit simgesi > İzinler > Bildirimler) izin verin.'); }
+      if (perm === 'granted' && $('headerNotifBtn').dataset.state === 'on') { if (P) P.set('notify', 'off'); await unsubscribePush(); return pushToast('Bildirimler kapatıldı.'); }
+      if (perm !== 'granted') { if (P) P.set('notifyAsked', true); perm = await Notification.requestPermission(); }
+      if (perm !== 'granted') { pushBtn(perm === 'denied' ? 'denied' : 'off'); return pushToast('Bildirim izni verilmedi.'); }
+      if (P) P.set('notify', 'on');
+      if (!(await subscribePush(true))) return;
+      try { const t = await (await fetch('/api/push/test', { method: 'POST' })).json();
+        if (t.sent > 0) pushToast('Bildirimler açık. Deneme bildirimi gönderildi.');
+        else { const k = await (await fetch('/api/push/key')).json(); pushToast('Abonelik kaydedildi ama deneme bildirimi gitmedi' + (k.lastError ? ': ' + (k.lastError.status || '') + ' ' + k.lastError.message : '.')); }
+      } catch (e) { pushToast('Abonelik kaydedildi; deneme bildirimi gönderilemedi.'); }
+    }
+
+    if ($('headerNotifBtn')) $('headerNotifBtn').onclick = togglePushAction;
+    // Acilista: izin verilmis ve kullanici kapatmamissa abonelik yenilenir; dugme durumu gosterilir
+    (function () { const p = window.MergenPrefs ? window.MergenPrefs.load() : {}, perm = notifPerm();
+      if (pushSupport()) pushBtn('unsupported'); else if (perm === 'denied') pushBtn('denied');
+      else if (perm === 'granted' && p.notify !== 'off') subscribePush(false); else pushBtn('off'); })();
+
+    try {
+      const MSx = window.MergenStatus, killOn = false;
+      if ($('upNextTitle') && MSx) $('upNextTitle').textContent = MSx.upNextTitle(killOn);
+      if ($('upNext') && MSx) $('upNext').innerHTML = `<div class="li"><span>${esc(MSx.jobStatus(killOn, 0).text)}</span></div>`;
+    } catch (_) {}
+  </script>
+
+  <!-- Morning Digest Script -->
+  <script>
+    (function () {
+      var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+      function load() {
+        fetch('/api/review/morning').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+          var c = document.getElementById('digest'), h = document.getElementById('digestH');
+          if (!c || !d || !d.lines) return;
+          c.innerHTML = d.lines.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('');
+          c.hidden = false; if (h) h.hidden = false;
+        }).catch(function () {});
+      }
+      load();
+      setInterval(load, 300000);
+    })();
+  </script>
+
+  <script>/* PC ekrani (telefon a, 2026-11-05): masaustu HUD openScreen ile ayni uclar; kare dongusu yalniz pencere acik ve sayfa gorunurken. */
+  (function(){
+    var $ = function(id){ return document.getElementById(id); }; if (!$('btnPcScreen')) return;
+    var s = { open: false, live: true, hq: false, busy: false, timer: null, url: null };
+    function frame(){ if (s.busy) return Promise.resolve(); s.busy = true;
+      var box = $('pcScrView').getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+      var zk = (z && z.k > 1) ? z.k : 1;   // yakinlasinca daha genis kare istenir (bulaniklik azalir)
+      var w = Math.round(Math.min(s.hq || zk > 1.5 ? 1920 : 1100, Math.max(480, box.width * dpr * (s.hq ? 2 : 1.4) * zk)));
+      return fetch('/api/screen.jpg?w=' + w + '&q=' + (s.hq ? 62 : 40) + '&t=' + Date.now()).then(function(r){ if (!r.ok) return r.json().catch(function(){ return {}; }).then(function(j){ throw new Error(j.error || (r.status === 401 || r.status === 403 ? 'oturum ya da izin yok' : 'HTTP ' + r.status)); }); return r.blob(); })
+        .then(function(b){ var u = URL.createObjectURL(b); $('pcScrImg').src = u; $('pcScrImg').hidden = false; $('pcScrPh').hidden = true; if (s.url) URL.revokeObjectURL(s.url); s.url = u; $('pcScrInfo').textContent = 'PC ekranı · ' + new Date().toLocaleTimeString('tr-TR'); })
+        .catch(function(e){ $('pcScrPh').hidden = false; $('pcScrImg').hidden = true; $('pcScrPh').textContent = 'PC ekranı alınamadı: ' + e.message; })
+        .finally(function(){ s.busy = false; }); }
+    function loop(){ clearTimeout(s.timer); if (!s.open) return; frame().then(function(){ if (s.open && s.live && !document.hidden) s.timer = setTimeout(loop, s.hq ? 400 : 250); }); }
+    function input(c){ return fetch('/api/screen/input', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c) }).then(function(r){ return r.json(); })
+      .then(function(j){ if (!j.ok) throw new Error(j.error || 'hata'); setTimeout(frame, 150); }).catch(function(e){ $('pcScrInfo').textContent = 'Girdi gitmedi: ' + e.message; }); }
+    function pos(e){ var r = $('pcScrImg').getBoundingClientRect(); return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) }; }
+    // Yatay kip: tam ekran + yataya kilit (Android). Desteklenmezse (iOS) ipucu; kapaninca kilit ve tam ekran birakilir
+    function landscape(){ var el = $('pcScr'), hint = function(){ el.classList.add('hint'); };
+      try { var fs = el.requestFullscreen || el.webkitRequestFullscreen; if (!fs) return hint();
+        Promise.resolve(fs.call(el, { navigationUI: 'hide' })).then(function(){ return screen.orientation && screen.orientation.lock ? screen.orientation.lock('landscape') : Promise.reject(); }).catch(hint);
+      } catch (e) { hint(); } }
+    function unlandscape(){ $('pcScr').classList.remove('hint');
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+      try { var d = document, ex = d.exitFullscreen || d.webkitExitFullscreen; if ((d.fullscreenElement || d.webkitFullscreenElement) && ex) Promise.resolve(ex.call(d)).catch(function(){}); } catch (e) {} }
+    function open(){ s.open = true; $('pcScr').classList.add('open'); landscape(); loop(); }
+    function close(){ s.open = false; $('pcScr').classList.remove('open'); unlandscape(); clearTimeout(s.timer); }
+    // Dokunma: kisa = sol tik, 550 ms basili = sag tik, 300 ms icinde ikinci dokunus = cift tik; kaydirma (12 px+) tik sayilmaz
+    var press = null, lastTap = 0;
+    // Yakinlastirma (2026-11-05): iki parmakla 1-5 kat, yakinken tek parmakla kaydirma; tik konumu donusumlu kutudan hesaplanir
+    var z = { k: 1, x: 0, y: 0, pts: {}, d0: 0, k0: 1, m0: null, last: null };
+    function zApply(){ if (z.k < 1.05) { z.k = 1; z.x = 0; z.y = 0; } $('pcScrImg').style.transform = z.k === 1 ? '' : 'translate(' + z.x + 'px,' + z.y + 'px) scale(' + z.k + ')'; }
+    function zPair(){ var a = Object.keys(z.pts).map(function(k){ return z.pts[k]; }); return a.length === 2 ? { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), m: { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 } } : null; }
+    $('pcScrImg').addEventListener('pointerdown', function(e){ z.pts[e.pointerId] = { x: e.clientX, y: e.clientY }; var pr = zPair();
+      if (pr) { if (press) { clearTimeout(press.timer); press = null; } z.d0 = pr.d; z.k0 = z.k; z.m0 = pr.m; return; }
+      z.last = { x: e.clientX, y: e.clientY }; var p = pos(e); press = { x: e.clientX, y: e.clientY, p: p, moved: false, timer: setTimeout(function(){ if (press && !press.moved) { input({ op: 'click', x: p.x, y: p.y, button: 'right' }); press = null; } }, 550) }; });
+    $('pcScrImg').addEventListener('pointermove', function(e){ if (!z.pts[e.pointerId]) return; z.pts[e.pointerId] = { x: e.clientX, y: e.clientY }; var pr = zPair();
+      if (pr && z.d0) { z.k = Math.min(5, Math.max(1, z.k0 * pr.d / z.d0)); z.x += pr.m.x - z.m0.x; z.y += pr.m.y - z.m0.y; z.m0 = pr.m; zApply(); return; }
+      if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 12) { press.moved = true; clearTimeout(press.timer); }
+      if (press && press.moved && z.k > 1 && z.last) { z.x += e.clientX - z.last.x; z.y += e.clientY - z.last.y; zApply(); } z.last = { x: e.clientX, y: e.clientY }; });
+    function zUp(e){ delete z.pts[e.pointerId]; if (Object.keys(z.pts).length < 2) z.d0 = 0; }
+    $('pcScrImg').addEventListener('pointercancel', function(e){ zUp(e); if (press) clearTimeout(press.timer); press = null; });
+    $('pcScrImg').addEventListener('pointerup', function(e){ zUp(e); if (!press) return; clearTimeout(press.timer); if (!press.moved) { var now = Date.now(), dbl = now - lastTap < 300; lastTap = dbl ? 0 : now; input({ op: 'click', x: press.p.x, y: press.p.y, button: 'left', n: dbl ? 2 : 1 }); } press = null; });
+    $('pcScrImg').addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    $('btnPcScreen').onclick = open; $('pcScrClose').onclick = close;
+    $('pcScrLive').onclick = function(){ s.live = !s.live; this.setAttribute('aria-pressed', String(s.live)); this.textContent = s.live ? 'CANLI' : 'DURDU'; if (s.live) loop(); else frame(); };
+    $('pcScrHq').onclick = function(){ s.hq = !s.hq; this.setAttribute('aria-pressed', String(s.hq)); frame(); };
+    $('pcScrSend').onclick = function(){ var t = $('pcScrText').value; if (!t) return; input({ op: 'text', text: t }); $('pcScrText').value = ''; };
+    $('pcScrText').addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); $('pcScrSend').onclick(); } });
+    $('pcScrEnter').onclick = function(){ input({ op: 'key', key: 'enter' }); };
+    $('pcScrEsc').onclick = function(){ input({ op: 'key', key: 'esc' }); };
+    document.addEventListener('visibilitychange', function(){ if (!document.hidden && s.open && s.live) loop(); });
+  })();</script>
+  <script>/* Ana ekranla ayni kartlar (ekip durumu, gelir hedefi, sistem): salt-okunur GET; hicbir sey calistirmaz. Uc yoksa bolum gizli kalir.
+     Etiketler ayri metin dugumleridir: dil katalogu her birini tek basina cevirir. */
+  (function(){ var $=function(id){return document.getElementById(id);}, esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+    var get=function(u){ return fetch(u).then(function(r){ if(!r.ok) throw 0; return r.json(); }); }, lab=function(t){ return '<span>'+esc(t)+'</span>'; };
+    function team(){ get('/api/crew/status').then(function(d){ var el=$('teamLive'); if(!el||!d) return; var a=(d.active||[])[0]||null; if(a){ var m=(d.members||[]).filter(function(x){ return x.role===a.role; })[0]; a={ name:m?m.name:a.role, task:a.task }; }
+      el.innerHTML='<div class="li"><span>'+(a?'<b>'+esc(a.name)+'</b> · '+esc(String(a.task||'').slice(0,90)):lab('No one is working right now'))+'</span><span>'+(a?lab('Working now'):'')+'</span></div>'+
+        '<div class="li"><span>'+lab('tasks today')+'</span><span>'+Number(d.today||0)+'</span></div><div class="li"><span>'+lab('this week')+'</span><span>'+Number(d.week||0)+'</span></div>'; }).catch(function(){}); }
+    function revenue(){ get('/api/revenue-goals').then(function(g){ var el=$('rev'), h=$('revH'); if(!el||!g) return; var cur=function(o){ return Object.keys(o||{}).map(function(k){ return Number(o[k]).toLocaleString()+' '+esc(k); }).join(' · ')||'0'; };
+      el.innerHTML=g.goalSet?'<div class="li"><span>'+lab('Goal')+'</span><span>'+Number(g.realized||0).toLocaleString()+' / '+Number(g.monthly||0).toLocaleString()+' '+esc(g.currency||'')+' · '+Math.round(Number(g.percent)||0)+'%</span></div><div class="li"><span>'+lab('days left')+'</span><span>'+Number(g.daysLeft||0)+'</span></div>'
+        :'<div class="li"><span>'+lab('No monthly goal is set.')+'</span><span>'+cur(g.realizedByCurrency)+'</span></div>'; el.hidden=false; h.hidden=false; }).catch(function(){}); }
+    function sys(){ get('/api/overview').then(function(o){ var el=$('sysx'), h=$('sysH'); if(!el||!o) return; var u=o.usage||{}, cell=function(k,v){ return '<div>'+lab(k)+'<b>'+v+'</b></div>'; };
+      el.innerHTML=cell('Model calls today', Number(u.calls||0)+(u.limit?' / '+Number(u.limit):''))+(typeof o.gpu==='number'?cell('GPU', Math.round(o.gpu)+'%'):'')+cell('Cloud model', lab(o.cloud?'On':'Off'))+cell('Local model', lab(o.local?'On':'Off')); el.hidden=false; h.hidden=false; }).catch(function(){}); }
+    function all(){ team(); revenue(); sys(); }
+    document.querySelectorAll('.dock-tab[data-tab="viewToday"]').forEach(function(b){ b.addEventListener('click', all); });
+    all(); setInterval(function(){ if(document.querySelector('#viewToday.active')) all(); }, 30000); })();</script>
+  <script>(function(){ try{ var p=window.MergenPrefs.load(), l=p.lang||'tr', x=['es','fr','de','it','pt','ru','ar','ja','ko','zh-CN']; if(x.indexOf(l)>=0){ var s=document.createElement('script'); s.src='/assets/hud-i18n-pages-'+l+'.js'; s.onload=s.onerror=function(){ window.MergenI18n.apply(l); }; document.head.appendChild(s); } else window.MergenI18n.apply(l); }catch(e){} try{ window.addEventListener('storage', function(e){ if(!e||e.key==='mergen.hud.prefs'||e.key===null){ try{ var p2=window.MergenPrefs?window.MergenPrefs.load():{}, l2=p2.lang||'tr'; if(window.MergenI18n&&window.MergenI18n.current()!==l2){ var x2=['es','fr','de','it','pt','ru','ar','ja','ko','zh-CN']; if(x2.indexOf(l2)>=0&&!(window.MergenI18nPagesL10n&&window.MergenI18nPagesL10n[l2])){ var s2=document.createElement('script'); s2.src='/assets/hud-i18n-pages-'+l2+'.js'; s2.onload=s2.onerror=function(){ window.MergenI18n.apply(l2); }; document.head.appendChild(s2); } else window.MergenI18n.apply(l2); } }catch(_){} } }); }catch(_){} })();</script>
+  <script src="/assets/hud-quick-calc.js"></script>
+</body>
+</html>

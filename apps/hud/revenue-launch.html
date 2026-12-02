@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Revenue Launch</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,-apple-system,'Segoe UI',system-ui,sans-serif;overflow-x:hidden}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 60px}
+h1{font:600 14px ui-monospace,monospace;letter-spacing:.3em;color:var(--cy);margin:0 0 6px;text-transform:uppercase}
+h2.sec{font:600 11px ui-monospace,monospace;letter-spacing:.2em;color:var(--mu);text-transform:uppercase;margin:26px 0 0}
+.muted{color:var(--mu);font-size:13.5px}a{color:var(--cy)}
+.banners{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.banner{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid rgba(var(--s-red),.45);border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));background:rgba(var(--s-red),.06);font:600 12px ui-monospace,monospace;letter-spacing:.06em;max-width:100%;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
+.card{border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));font-family:ui-monospace,monospace;letter-spacing:.06em;background:var(--p);padding:14px 16px;min-width:0;overflow:hidden;overflow-wrap:anywhere}
+.card h3{margin:0 0 8px;font:600 11px ui-monospace,monospace;letter-spacing:.14em;color:var(--mu);text-transform:uppercase}
+.big{font:600 16px Inter,sans-serif;line-height:1.35}
+.st{display:inline-flex;align-items:center;font:700 10.5px ui-monospace,monospace;letter-spacing:.08em;border-radius:0;clip-path:polygon(0 0,calc(100% - 5px) 0,100% 5px,100% 100%,5px 100%,0 calc(100% - 5px));padding:3px 9px;border:1px solid var(--ln);white-space:normal;max-width:100%;line-height:1.35}
+.st.teal{color:var(--cy);border-color:rgba(var(--s-cyan),.5)}.st.amber{color:var(--am);border-color:rgba(var(--s-amber),.5)}.st.crimson{color:var(--rd);border-color:rgba(var(--s-red),.5)}.st.neutral{color:var(--mu)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.meta span{font:500 11.5px ui-monospace,monospace;color:var(--mu);border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px));padding:2px 9px;max-width:100%;overflow-wrap:anywhere}
+button{border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));border:1px solid var(--ln);background:rgba(var(--s-ink),.04);color:var(--tx);padding:8px 12px;font:600 12px ui-monospace,monospace;letter-spacing:.08em;cursor:pointer;max-width:100%;white-space:normal;text-align:start}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hint{font-size:12.5px;color:var(--mu);margin-top:8px;overflow-wrap:anywhere}
+details{margin-top:12px;border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));font-family:ui-monospace,monospace;background:var(--p);padding:12px 16px;min-width:0;overflow:hidden;overflow-wrap:anywhere}
+summary{cursor:pointer;font:600 12px ui-monospace,monospace;letter-spacing:.12em;color:var(--tx);text-transform:uppercase}
+ul.ck{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+ul.ck li{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;min-width:0}
+ul.ck li>span:last-child{min-width:0;overflow-wrap:anywhere}
+.en{direction:ltr;text-align:left;unicode-bidi:isolate}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px ui-monospace,monospace;color:rgb(var(--s-mute-c3cad5));background:rgba(var(--s-ink),.03);border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));padding:8px 10px;margin:8px 0 0;max-height:360px;overflow:auto}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px;table-layout:fixed}td,th{border-bottom:1px solid var(--ln);padding:5px 6px;text-align:start;vertical-align:top;overflow-wrap:anywhere}th{color:var(--mu);font-weight:600}
+.item{border-top:1px solid var(--ln);padding:10px 0;min-width:0}.item:first-child{border-top:0}
+.item h4{margin:0 0 4px;font:600 13.5px Inter,sans-serif}
+.empty{margin-top:12px;padding:22px;border:1px dashed var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));font-family:ui-monospace,monospace;text-align:center;color:var(--mu)}
+.err{color:var(--tx);border-left:2px solid rgba(var(--s-red),.75);padding-left:7px}
+</style><script src="/assets/hud-prefs.js"></script><script src="/assets/hud-i18n.js"></script><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>Revenue Launch</h1>
+<p class="hx-standalone-only"><a href="/">← HUD</a></p>
+<p class="muted">Launch-ready, not revenue-active. Nothing is listed, sold or published.</p>
+<div class="banners" role="note"><span class="banner">Mock only</span><span class="banner">No real payment</span><span class="banner">Human approval required</span></div>
+<div id="body" aria-live="polite"><div class="muted" style="margin-top:14px">Loading…</div></div>
+</main>
+<script>
+const LANG=(()=>{ try{ return window.MergenPrefs.load().lang||'en'; }catch(e){ return 'en'; } })(); const T=s=>{ try{ return window.MergenI18n.t(s,LANG); }catch(e){ return s; } };
+try{ if(window.MergenI18n) window.MergenI18n.apply(LANG); }catch(e){}
+const $=id=>document.getElementById(id); const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const badge=(cls,key)=>`<span class="st ${cls}">${esc(T(key))}</span>`;
+const en=s=>`<span class="en" lang="en">${esc(s)}</span>`;
+const get=async u=>{ const r=await fetch(u); if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); };
+function statusHtml(s,pf){ const p=s.product, r=s.revenue, la=s.listingApproval; const tr=pf&&pf.trendRadar;
+  return `<div class="grid">
+  <section class="card"><h3>${esc(T('Selected product'))}</h3><div class="big">${en(p.title)}</div><div class="hint">${en(p.subtitle)}</div>
+   <div class="meta"><span>${en(p.productId+' '+p.version)}</span><span>${esc(T('Price recommendation'))}: ${esc(p.priceRecommendation)} ${esc(p.currency)}</span><span>${esc(T('Files'))}: ${s.package.files}</span></div>
+   <div class="row">${badge('amber','Draft only')}${badge('neutral','Not listed')}</div></section>
+  <section class="card"><h3>${esc(T('Quality gate'))}</h3><div class="row">${badge(s.qualityGate.pass?'teal':'crimson',s.qualityGate.pass?'Passed':'Failed')}<span class="muted">${s.qualityGate.total-s.qualityGate.failed.length}/${s.qualityGate.total}</span></div>
+   <div class="hint">${esc(T('Assembled in memory for this view. Nothing was written.'))}</div>${s.qualityGate.failed.length?`<div class="hint err">${s.qualityGate.failed.map(en).join(', ')}</div>`:''}</section>
+  <section class="card"><h3>${esc(T('Listing provider'))}</h3><div class="row">${badge('crimson','Not connected')}${badge('neutral','Mock only')}</div>
+   <div class="hint">${esc(T('No sales platform is connected. Listing, checkout and delivery run in mock mode only.'))}</div></section>
+  <section class="card"><h3>${esc(T('Listing approval'))}</h3><div class="row"><button type="button" id="reqListing" disabled aria-disabled="true" aria-describedby="reqWhy">${esc(T('Request listing approval'))}</button></div>
+   <div class="hint" id="reqWhy">${esc(T('Disabled: the listing target is not resolved. Connect a sales platform and complete the human steps first.'))}</div>
+   <div class="meta">${(la.unresolved||[]).slice(0,8).map(c=>`<span>${en(c)}</span>`).join('')}</div></section>
+  <section class="card"><h3>${esc(T('Funnel and link hub'))}</h3><div class="row">${badge('amber','Draft only')}${badge('crimson','Connection required')}</div>
+   <div class="hint">${esc(T('Connection required; no public deployment exists'))}</div><div class="hint">${esc(T('No e-mail address is collected or sent.'))}</div></section>
+  <section class="card"><h3>${esc(T('Revenue'))}</h3><div class="row"><span>${esc(T('Verified revenue'))}:</span>${badge('neutral','Not verified')}<span class="big">${esc(r.gross_revenue)} ${esc(p.currency)}</span></div>
+   <div class="hint">${esc(T('Mock test data (not revenue)'))}: ${esc(r.mock_checkout_completed)} · ${esc(r.mock_gross_amount)}</div>
+   <div class="hint">${esc(T('Revenue is shown only after a provider-verified payment event.'))}</div></section>
+  <section class="card"><h3>${esc(T('Video and voice policy'))}</h3>
+   <div class="row">${tr?badge(tr.active?'teal':'neutral',tr.active?'Trend Radar active':'Trend Radar paused'):badge('neutral','Unavailable')}${badge('teal','Studio video: approval per render')}</div>
+   <div class="hint">${esc(T('Narration: Mergen’s local voice (Supertonic). Each render and each publish asks for your approval.'))}</div>
+   <div class="meta"><span>${esc(T('Edge-TTS disabled'))}</span><span>${esc(T('Kokoro preview only'))}</span><span>${esc(T('Video narration, export and publish blocked'))}</span></div></section>
+  </div>
+  <h2 class="sec">${esc(T('Required human steps'))}</h2>
+  <div class="card" style="margin-top:12px"><ul class="ck">${s.humanSteps.map(h=>`<li><span class="st crimson">${esc(T('Only you'))}</span><span>${en(h.step+'. '+h.text)}</span></li>`).join('')}</ul></div>
+  <details id="dChecklist" open><summary>${esc(T('View launch checklist'))}</summary><ul class="ck">${s.checklist.map(c=>`<li>${badge(c.done?'teal':'neutral',c.done?'Done':'Open')}<span>${en(c.text)}</span></li>`).join('')}</ul></details>
+  <details id="dManifest" data-src="/api/revenue-launch/manifest"><summary>${esc(T('View package manifest'))}</summary><div class="dbody muted">${esc(T('Loading…'))}</div></details>
+  <details id="dDrafts" data-src="/api/revenue-launch/drafts"><summary>${esc(T('View distribution drafts'))}</summary><div class="dbody muted">${esc(T('Loading…'))}</div></details>
+  <details id="dGuide" data-src="/api/revenue-launch/connections"><summary>${esc(T('View connection guide'))}</summary><div class="dbody muted">${esc(T('Loading…'))}</div></details>`; }
+const RENDER={
+ dManifest:j=>{ const m=j.manifest; return `<div class="hint">${esc(T('Assembled in memory for this view. Nothing was written.'))}</div><table><tr><th>${esc(T('Files'))}</th><th>bytes</th><th>SHA-256</th></tr>${m.files.map(f=>`<tr><td>${en(f.path)}</td><td>${f.bytes}</td><td>${en(f.sha256.slice(0,16))}</td></tr>`).join('')}</table>
+   <div class="meta"><span>${en('packageHash '+m.packageHash.slice(0,16))}</span><span>${en(m.listingStatus)}</span><span>${en(m.sourceLabel)}</span>${m.sellerPlaceholders.map(x=>`<span>${en(x)}</span>`).join('')}</div>`; },
+ dDrafts:j=>`<div class="hint">${esc(T('Drafts only. Nothing is posted, sent or scheduled.'))}</div>`+j.drafts.map(d=>`<div class="item"><h4>${en(d.platform+' · '+d.type+' · '+d.id)} ${badge('amber','Manual review required')}</h4><div class="en" lang="en"><b>${esc(d.hook)}</b></div><pre class="en" lang="en">${esc(d.body)}${d.cta?'\n\n'+esc(d.cta)+' '+esc(d.linkPlaceholder):''}</pre><div class="hint">${en(d.disclosureRequirement||'')}</div></div>`).join(''),
+ dGuide:j=>`<div class="hint">${esc(T('This guide is local and read-only. It opens no browser, starts no sign-in and asks for no credentials.'))}</div>`+j.items.map(i=>`<div class="item"><h4>${en(i.priority+'. '+i.title)} ${badge(i.state==='disabled'?'neutral':'crimson',i.state==='disabled'?'Disabled':'Not connected')}</h4><div class="hint">${en(i.why)}</div>
+   <div class="hint"><b>${esc(T('Only you'))}:</b> ${i.userOnly.map(en).join(' · ')}</div><div class="hint"><b>${esc(T('Mergen prepares'))}:</b> ${i.mergenPrepares.map(en).join(' · ')}</div>
+   <div class="hint"><b>${esc(T('Permissions'))}:</b> ${i.scopes.map(en).join(' · ')}</div><div class="hint"><b>${esc(T('Disconnect'))}:</b> ${i.revoke.map(en).join(' · ')}</div><div class="hint">${en(i.risk)}</div></div>`).join('')
+};
+async function open(el){ if(el.dataset.loaded) return; el.dataset.loaded='1'; const body=el.querySelector('.dbody');
+  try{ const j=await get(el.dataset.src); body.className='dbody'; body.innerHTML=RENDER[el.id](j); }catch(e){ body.innerHTML=`<span class="err">${esc(T('Could not read Revenue Launch.'))}</span>`; } }
+async function load(){ const B=$('body');
+  try{ const r=await fetch('/api/revenue-launch/status'); if(r.status===404){ B.innerHTML=`<div class="empty">${esc(T('Revenue Launch activates after the next Mergen restart.'))}</div>`; return; }
+    if(!r.ok) throw new Error('HTTP '+r.status); const s=await r.json(); let pf=null; try{ pf=await get('/api/content-preflight/status'); }catch(e){}
+    B.innerHTML=statusHtml(s,pf);
+    B.querySelectorAll('details[data-src]').forEach(d=>d.addEventListener('toggle',()=>{ if(d.open) open(d); }));
+  }catch(e){ B.innerHTML=`<div class="empty err">${esc(T('Could not read Revenue Launch.'))}</div>`; } }
+load();
+</script><script src="/assets/hud-tabs.js" defer></script>
+</body></html>

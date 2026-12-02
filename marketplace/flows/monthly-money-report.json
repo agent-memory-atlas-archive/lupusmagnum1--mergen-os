@@ -1,0 +1,24 @@
+{
+  "name": "monthly-money-report",
+  "title": "Monthly money report",
+  "description": "First day of the month: income, spending and the revenue goal in one short report.",
+  "schedule": "day 1 09:00",
+  "steps": [
+    {
+      "id": "ledger",
+      "tool": "ledger_summary",
+      "args": {
+        "days": 31
+      }
+    },
+    {
+      "id": "goal",
+      "tool": "revenue_goal_report",
+      "args": {}
+    },
+    {
+      "id": "report",
+      "ai": "Write a short monthly money report: income, spending, net, whether the revenue goal was reached, the largest spending item and one idea to lower it. This is a summary, not financial advice. Use only the data below.\n\nLedger:\n{{ledger}}\n\nGoal:\n{{goal}}"
+    }
+  ]
+}

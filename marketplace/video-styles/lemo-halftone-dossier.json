@@ -1,0 +1,44 @@
+{
+  "id": "lemo-halftone-dossier",
+  "name": {
+    "tr": "Yarım ton dosya",
+    "en": "Halftone Dossier"
+  },
+  "family": "cinematic",
+  "category": "Print & Printmaking",
+  "fitsTypes": [
+    "code_anim"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": null,
+  "motion": "Everything enters with overshoot (back ease, 0.3–0.45 s): rising from below the frame or scaling from 0. Nothing fades in. Per-character pop for headlines: each glyph drops 30–100 px and squashes in, stagger 0.05–0.08 s (0.02 s for small text). Squash landings preserve volume (scale(1/sq, sq) with a damped cosine).",
+  "camera": "A 2D camera group over a flat, frontal page. A vocabulary, not a route. Opening and ending come from the topic.",
+  "typography": "Headlines: a black-weight serif (e.g. Display / numerals: a fat rounded display face (e.g. Bagel Fat One) for names, big numbers, times.",
+  "do": [
+    "The whole film is paper. A warm cream sheet with low-frequency mottling, fine grain, a vignette and a fold; dark scenes are printed on it too, never glowing.",
+    "Shading is never a gradient: it is halftone dots whose size follows a density field. Two or three dot layers at different screen angles overprint (multiply); that is the \"printed\" feel.",
+    "Bureaucratic apparatus: case numbers, file chips, numbered exhibits, height charts, name plates, stamps. Their seriousness is the frame; the subject can be grave or trivial."
+  ],
+  "avoid": [
+    "Not Risograph (no grainy two-ink riso texture as the whole look, no zine collage), not Swiss motion (no grid-driven kinetic type on white), not Game Show Flat (no candy sets, no rhythm-game rounds).",
+    "Fonts not loaded before layout → per-character positions computed with a fallback font, glyphs overlap.",
+    "Boil on text or dots turns them to mush → filter only characters and props.",
+    "Clip-path ids are global → every clipped numeral needs a unique id."
+  ],
+  "uses": [
+    "Humour",
+    "Pet content",
+    "Social shorts"
+  ],
+  "promptBlock": "A retro print case file: cream archive paper, overprinted halftone dots in a few flat inks, huge heavy headlines with misregistered shadows, rubber stamps that slam, and thick-outlined characters. The film is a file that is read out one exhibit at a time. Look: The whole film is paper. A warm cream sheet with low-frequency mottling, fine grain, a vignette and a fold; dark scenes are printed on it too, never glowing. Shading is never a gradient: it is halftone dots whose size follows a density field. Two or three dot layers at different screen angles overprint (multiply); that is the \"printed\" feel. Bureaucratic apparatus: case numbers, file chips, numbered exhibits, height charts, name plates, stamps. Their seriousness is the frame; the subject can be grave or trivial. Colour: A paper ground, one dark ink, and four or five flat spot inks. Flat inks only. No gradients, no transparency ramps; tone comes from dot size and overprint. Motion: Everything enters with overshoot (back ease, 0.3–0.45 s): rising from below the frame or scaling from 0. Nothing fades in. Per-character pop for headlines: each glyph drops 30–100 px and squashes in, stagger 0.05–0.08 s (0.02 s for small text).",
+  "source": {
+    "repo": "lemomo-ai/lemo-opuscar",
+    "path": "styles/halftone-dossier/STYLE.md",
+    "commit": "143f387ad774525dc9abc0ff05fb5f4bfbaa5f02",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 LemoLab"
+  }
+}

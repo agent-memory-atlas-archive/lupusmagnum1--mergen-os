@@ -1,0 +1,26 @@
+{
+  "name": "call-prep-brief",
+  "title": "Call preparation",
+  "description": "Weekday morning: today's meetings and follow-ups from the calendar and CRM, turned into a short brief with talking points.",
+  "schedule": "weekdays 08:15",
+  "steps": [
+    {
+      "id": "events",
+      "tool": "calendar_conflict_check",
+      "args": {
+        "daysAhead": 1
+      }
+    },
+    {
+      "id": "due",
+      "tool": "crm_list",
+      "args": {
+        "due": true
+      }
+    },
+    {
+      "id": "brief",
+      "ai": "Write a brief for today's meetings and calls: for each one the time, who, the last known context and three talking points. Mention overlaps first. Use only the data below.\n\nCalendar:\n{{events}}\n\nCRM follow-ups:\n{{due}}"
+    }
+  ]
+}

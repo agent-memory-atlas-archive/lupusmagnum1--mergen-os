@@ -1,0 +1,11 @@
+{
+  "allowedModules": [
+    "services/operator/briefing"
+  ],
+  "network": false,
+  "fsWrite": false,
+  "cloudLLM": false,
+  "budgetUSD": 0,
+  "maxRunMs": 10000,
+  "scopes": []
+}

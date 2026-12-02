@@ -1,0 +1,389 @@
+{
+  "schema": "mergen.voice.pack-registry/1",
+  "reviewedAt": "2026-10-04",
+  "targetLocales": [
+    "en",
+    "tr",
+    "ar",
+    "es",
+    "de",
+    "fr",
+    "pt",
+    "it",
+    "ru",
+    "ja",
+    "ko",
+    "zh"
+  ],
+  "note": "Design-level registry. Live gate: services/voice/policy.js (voice-policy/3): Kokoro is the only active provider; Chatterbox is experimental_disabled; Edge-TTS is disabled.",
+  "providers": [
+    {
+      "providerId": "kokoro_local",
+      "displayName": "Kokoro-82M (local)",
+      "providerVersion": "kokoro-v1.0 (kokoro-onnx model-files-v1.0)",
+      "installed": true,
+      "codeLicense": "MIT",
+      "weightsLicense": "Apache-2.0",
+      "voiceAssetLicense": "Apache-2.0",
+      "dependencyLicenses": "reviewed-local-only",
+      "licenseNotes": "kokoro-onnx runtime is MIT; weights and bundled voices are Apache-2.0 (model card). Phonemizer/espeak-ng are GPL-3.0: acceptable for local use, a redistribution obligation if Mergen is ever distributed.",
+      "sourceUrl": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "sourceRef": "thewh1teagle/kokoro-onnx release model-files-v1.0",
+      "modelFiles": [
+        {
+          "name": "kokoro-v1.0.onnx",
+          "bytes": 325532387,
+          "sha256": "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5"
+        },
+        {
+          "name": "voices-v1.0.bin",
+          "bytes": 28214398,
+          "sha256": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"
+        }
+      ],
+      "manifestVerification": "verified",
+      "manifestRef": "config/kokoro-manifest.json",
+      "upstreamLocales": [
+        "en-US",
+        "en-GB",
+        "ja",
+        "zh",
+        "es",
+        "fr",
+        "hi",
+        "it",
+        "pt-BR"
+      ],
+      "supportedVoices": [
+        "am_michael",
+        "bm_george",
+        "ef_dora",
+        "ff_siwis",
+        "hf_alpha",
+        "if_sara",
+        "jf_alpha",
+        "pf_dora",
+        "zf_xiaobei"
+      ],
+      "locales": {
+        "en": {
+          "status": "approved_assistant",
+          "voice": "am_michael",
+          "voiceLocale": "en",
+          "benchmark": "not_run",
+          "nativeReview": "not_done"
+        },
+        "es": {
+          "status": "approved_assistant",
+          "voice": "ef_dora",
+          "voiceLocale": "es",
+          "benchmark": "not_run",
+          "nativeReview": "not_done"
+        },
+        "fr": {
+          "status": "approved_assistant",
+          "voice": "ff_siwis",
+          "voiceLocale": "fr",
+          "benchmark": "not_run",
+          "nativeReview": "not_done"
+        },
+        "it": {
+          "status": "approved_assistant",
+          "voice": "if_sara",
+          "voiceLocale": "it",
+          "benchmark": "not_run",
+          "nativeReview": "not_done"
+        },
+        "ja": {
+          "status": "approved_assistant",
+          "voice": "jf_alpha",
+          "voiceLocale": "ja",
+          "benchmark": "not_run",
+          "nativeReview": "not_done"
+        },
+        "pt": {
+          "status": "approved_assistant",
+          "voice": "pf_dora",
+          "voiceLocale": "pt",
+          "benchmark": "not_run",
+          "nativeReview": "not_done"
+        },
+        "zh": {
+          "status": "approved_assistant",
+          "voice": "zf_xiaobei",
+          "voiceLocale": "zh",
+          "benchmark": "not_run",
+          "nativeReview": "not_done"
+        }
+      },
+      "approvalStatus": "approved_assistant",
+      "voiceCloning": false,
+      "crossLocaleVoices": false,
+      "fallbackFor": [],
+      "limits": {
+        "maxChars": 400,
+        "maxChunks": 4,
+        "maxDurationSec": 30,
+        "timeoutMs": 30000
+      },
+      "costClass": "local_cpu",
+      "hardwareProfile": {
+        "device": "cpu",
+        "measured": false,
+        "note": "Runs on CPU through onnxruntime in the existing studio environment. No latency figure is recorded here."
+      },
+      "qualityThreshold": {
+        "explicit_user_hud_preview": 3.5,
+        "assistant_explicit_voice_reply": 4
+      },
+      "benchmarkStatus": "not_run",
+      "outputFormat": "24 kHz mono PCM (model card)",
+      "rollbackTarget": "none (preview unavailable)",
+      "knownRestrictions": [
+        "Upstream notes that non-English support may be absent or thin",
+        "No Turkish, Arabic, German, Russian or Korean voices upstream",
+        "Non-English phonemization uses the espeak-based path of the installed runtime",
+        "Hindi is enabled in the live policy but is outside the 12-language registry target list"
+      ]
+    },
+    {
+      "providerId": "chatterbox_multilingual",
+      "displayName": "Chatterbox Multilingual (experimental, disabled)",
+      "providerVersion": "chatterbox-tts 0.1.7 @ 5de7a54a (T3 v3, model revision 5bb1f6ee)",
+      "installed": true,
+      "codeLicense": "MIT",
+      "weightsLicense": "MIT",
+      "voiceAssetLicense": "unresolved",
+      "dependencyLicenses": "unresolved",
+      "licenseNotes": "Repository LICENSE is MIT (Copyright (c) 2025 Resemble AI). The model card license tag is mit. The provenance and licence of the built-in default voice conditioning are not documented beyond a general statement on the card, and the dependency set (including an unpinned git dependency) has not been reviewed. Installed on 2026-10-04 as experimental_local_only by explicit user decision: enabled for local use on this instance through a separate policy (chatterbox-local-policy/1); this registry entry stays a candidate because the licence review and the per-locale benchmark are not complete. Disabled on 2026-10-04 (Kokoro-only consolidation): the install is kept on disk but the provider is refused in every context (CHATTERBOX_EXPERIMENTAL_DISABLED).",
+      "sourceUrl": "https://github.com/resemble-ai/chatterbox",
+      "weightsUrl": "https://huggingface.co/ResembleAI/chatterbox",
+      "sourceRef": "code 5de7a54aa4e5e2baadb0182dde554908b48b85c2; weights revision 5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18; perth ff1c8ac55a976971245cdd53c18d6131ca00d993",
+      "modelFiles": [
+        {
+          "name": "t3_mtl23ls_v3.safetensors",
+          "bytes": 2143989928,
+          "sha256": "5abca8321ede76f8e61f1cc0d19aea6c946b28871017ce8726f8a69203f05953"
+        },
+        {
+          "name": "s3gen.safetensors",
+          "bytes": 1056484620,
+          "sha256": "2b78103c654207393955e4900aac14a12de8ef25f4b09424f1ef91941f161d4e"
+        },
+        {
+          "name": "ve.safetensors",
+          "bytes": 5695784,
+          "sha256": "f0921cab452fa278bc25cd23ffd59d36f816d7dc5181dd1bef9751a7fb61f63c"
+        },
+        {
+          "name": "conds.safetensors",
+          "bytes": 105532,
+          "sha256": "d22fde91bc5784074d425d727b58636333499947317cd89d20b51746ad252a91"
+        },
+        {
+          "name": "grapheme_mtl_merged_expanded_v1.json",
+          "bytes": 69989,
+          "sha256": "69632f47220a788a52ce2661d096453c5655e9bf25289d89a8d832c46ee07dbf"
+        },
+        {
+          "name": "Cangjie5_TC.json",
+          "bytes": 1920163,
+          "sha256": "7073fd9de919443ae88e0bd2449917a65fe54898a4413ed1edcc4b67f28bce8c"
+        }
+      ],
+      "manifestVerification": "verified",
+      "manifestRef": "config/chatterbox-manifest.json",
+      "upstreamLocales": [
+        "ar",
+        "da",
+        "de",
+        "el",
+        "en",
+        "es",
+        "fi",
+        "fr",
+        "he",
+        "hi",
+        "it",
+        "ja",
+        "ko",
+        "ms",
+        "nl",
+        "no",
+        "pl",
+        "pt",
+        "ru",
+        "sv",
+        "sw",
+        "tr",
+        "zh"
+      ],
+      "supportedVoices": [],
+      "locales": {
+        "en": {
+          "status": "disabled",
+          "voice": null,
+          "voiceLocale": "en",
+          "benchmark": "not_run",
+          "nativeReview": "not_done"
+        },
+        "tr": {
+          "status": "disabled",
+          "voice": null,
+          "voiceLocale": "tr",
+          "benchmark": "not_run",
+          "nativeReview": "not_done"
+        },
+        "ar": {
+          "status": "disabled",
+          "voice": null,
+          "voiceLocale": "ar",
+          "benchmark": "not_run",
+          "nativeReview": "not_done"
+        },
+        "es": {
+          "status": "disabled",
+          "voice": null,
+          "voiceLocale": "es",
+          "benchmark": "not_run",
+          "nativeReview": "not_done"
+        },
+        "de": {
+          "status": "disabled",
+          "voice": null,
+          "voiceLocale": "de",
+          "benchmark": "not_run",
+          "nativeReview": "not_done"
+        },
+        "fr": {
+          "status": "disabled",
+          "voice": null,
+          "voiceLocale": "fr",
+          "benchmark": "not_run",
+          "nativeReview": "not_done"
+        },
+        "pt": {
+          "status": "disabled",
+          "voice": null,
+          "voiceLocale": "pt",
+          "benchmark": "not_run",
+          "nativeReview": "not_done"
+        },
+        "it": {
+          "status": "disabled",
+          "voice": null,
+          "voiceLocale": "it",
+          "benchmark": "not_run",
+          "nativeReview": "not_done"
+        },
+        "ru": {
+          "status": "disabled",
+          "voice": null,
+          "voiceLocale": "ru",
+          "benchmark": "not_run",
+          "nativeReview": "not_done"
+        },
+        "ja": {
+          "status": "disabled",
+          "voice": null,
+          "voiceLocale": "ja",
+          "benchmark": "not_run",
+          "nativeReview": "not_done"
+        },
+        "ko": {
+          "status": "disabled",
+          "voice": null,
+          "voiceLocale": "ko",
+          "benchmark": "not_run",
+          "nativeReview": "not_done"
+        },
+        "zh": {
+          "status": "disabled",
+          "voice": null,
+          "voiceLocale": "zh",
+          "benchmark": "not_run",
+          "nativeReview": "not_done"
+        }
+      },
+      "approvalStatus": "experimental_disabled",
+      "voiceCloning": false,
+      "crossLocaleVoices": false,
+      "fallbackFor": [],
+      "limits": {
+        "maxChars": 400,
+        "maxChunks": 4,
+        "maxDurationSec": 30,
+        "timeoutMs": 60000
+      },
+      "costClass": "local_gpu_or_cpu_unknown",
+      "hardwareProfile": {
+        "device": "cpu",
+        "measured": true,
+        "note": "CPU only. One short sentence per locale took 17 to 43 seconds to synthesize (about 10 to 18 times slower than real time, first request slower); model load about 32 seconds; the process uses several GB of RAM."
+      },
+      "qualityThreshold": {
+        "explicit_user_hud_preview": 3.5,
+        "assistant_explicit_voice_reply": 4,
+        "approved_video_canary": 4.3,
+        "approved_video_render": 4.5
+      },
+      "benchmarkStatus": "not_run",
+      "outputFormat": "24 kHz mono PCM (observed)",
+      "rollbackTarget": "kokoro_local (English preview only) or no voice",
+      "knownRestrictions": [
+        "Every output carries an inaudible PerTh watermark (upstream statement)",
+        "Zero-shot voice cloning from reference audio exists upstream and stays disabled here",
+        "Reference clip language should match the language tag (upstream note)",
+        "Chinese word segmentation model is not installed; the upstream no-segmentation path is used",
+        "Speech quality has not been reviewed by a listener"
+      ],
+      "experimentalLocalOnly": true,
+      "liveProviderId": "chatterbox_local",
+      "autoStart": false
+    },
+    {
+      "providerId": "edge_tts",
+      "displayName": "Edge-TTS (disabled)",
+      "providerVersion": "n/a",
+      "installed": false,
+      "codeLicense": "unresolved",
+      "weightsLicense": "unresolved",
+      "voiceAssetLicense": "unresolved",
+      "dependencyLicenses": "unresolved",
+      "licenseNotes": "Decision B (docs/EDGE-TTS-DECISION-RECORD.md): cloud service, no explicit publishing rights. Never a fallback.",
+      "sourceUrl": null,
+      "sourceRef": null,
+      "modelFiles": [],
+      "manifestVerification": "missing",
+      "manifestRef": null,
+      "upstreamLocales": [],
+      "supportedVoices": [],
+      "locales": {},
+      "approvalStatus": "disabled",
+      "voiceCloning": false,
+      "crossLocaleVoices": false,
+      "fallbackFor": [],
+      "limits": {
+        "maxChars": 0,
+        "maxChunks": 0,
+        "maxDurationSec": 0,
+        "timeoutMs": 0
+      },
+      "costClass": "cloud",
+      "hardwareProfile": {
+        "device": "remote",
+        "measured": false,
+        "note": "Not used."
+      },
+      "qualityThreshold": {},
+      "benchmarkStatus": "not_run",
+      "outputFormat": "n/a",
+      "rollbackTarget": "none",
+      "knownRestrictions": [
+        "Text leaves the machine",
+        "Preview adapter is not enabled",
+        "Blocked for video narration, export, publish and every background use"
+      ]
+    }
+  ]
+}

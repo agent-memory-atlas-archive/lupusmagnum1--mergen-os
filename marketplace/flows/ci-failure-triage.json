@@ -1,0 +1,21 @@
+{
+  "name": "ci-failure-triage",
+  "title": "Build failure triage (webhook)",
+  "description": "A local webhook (for example from your CI or a script) sends the failure log; Mergen explains what failed and the likely cause and adds a to-do.",
+  "trigger": {
+    "type": "webhook"
+  },
+  "steps": [
+    {
+      "id": "why",
+      "ai": "Below is a build or test failure payload. In at most six lines: what failed, the most likely cause, and the first thing to check. Say clearly if the payload does not show enough.\n\n{{trigger.input}}"
+    },
+    {
+      "id": "todo",
+      "tool": "todo_add",
+      "args": {
+        "text": "Check the build failure (details in the Mergen notification)"
+      }
+    }
+  ]
+}

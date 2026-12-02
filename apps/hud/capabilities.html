@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · What Mergen can do</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,-apple-system,'Segoe UI',system-ui,sans-serif;overflow-x:hidden}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 60px}a{color:var(--cy);text-decoration:none}a:hover{text-decoration:underline}
+h1{font:600 14px ui-monospace,monospace;letter-spacing:.3em;color:var(--cy);margin:0 0 6px;text-transform:uppercase}
+h2{font:700 13px ui-monospace,monospace;letter-spacing:.18em;color:var(--tx);margin:28px 0 10px;text-transform:uppercase;border-bottom:1px solid var(--ln);padding-bottom:6px;display:flex;align-items:center;gap:8px}
+h2::before{content:"";display:inline-block;width:6px;height:12px;background:var(--cy)}
+.muted{color:var(--mu);font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
+.card{border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));font-family:ui-monospace,monospace;letter-spacing:.06em;background:var(--p);padding:14px 16px;min-width:0;overflow:hidden;overflow-wrap:anywhere}
+.card h3{margin:0 0 8px;font:600 12px ui-monospace,monospace;letter-spacing:.12em;color:var(--tx);text-transform:uppercase}
+.desc{font-size:13px;color:rgb(var(--s-mute-c3cad5));line-height:1.45;margin:8px 0 10px;font-family:system-ui,-apple-system,sans-serif;letter-spacing:normal}
+.st{display:inline-flex;align-items:center;font:700 10.5px ui-monospace,monospace;letter-spacing:.08em;border-radius:0;clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px));padding:3px 9px;border:1px solid var(--ln);white-space:normal;max-width:100%;line-height:1.35}
+.st.teal{color:var(--cy);border-color:rgba(var(--s-cyan),.5)}.st.amber{color:var(--am);border-color:rgba(var(--s-amber),.5)}.st.crimson{color:var(--rd);border-color:rgba(var(--s-red),.5)}.st.neutral{color:var(--mu)}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.act-link{font:700 11px ui-monospace,monospace;letter-spacing:.08em;color:rgb(var(--s-acc-e8f7fa));background:linear-gradient(180deg,rgb(var(--s-surf-101722)),rgb(var(--s-surf-0a1018)));border:1px solid rgba(var(--s-ink),.14);padding:5px 12px;display:inline-flex;align-items:center;gap:4px;box-shadow:0 0 10px rgba(var(--s-shade),.5)}
+.act-link:hover{border-color:rgba(var(--s-cyan),.75);color:var(--cy);text-decoration:none}
+.hint{font-size:12.5px;color:var(--mu);margin-top:6px;overflow-wrap:anywhere}.hint b{color:var(--tx);font-weight:600}
+.en{direction:ltr;unicode-bidi:isolate}
+</style><script src="/assets/hud-prefs.js"></script><script src="/assets/hud-i18n.js"></script><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>What Mergen can do</h1>
+<p class="hx-intro">A list of all of Mergen’s capabilities and their current state (read-only).</p>
+<p class="muted">Read-only view. Nothing here starts, approves or changes anything. <a href="/">← HUD</a> · <a href="/approvals">Approvals</a></p>
+<div id="body" aria-live="polite"><div class="muted" style="margin-top:14px">Loading…</div></div>
+</main>
+<script>
+const LANG=(()=>{ try{ return window.MergenPrefs.load().lang||'en'; }catch(e){ return 'en'; } })();
+const T=s=>{ try{ return window.MergenI18n.t(s,LANG); }catch(e){ return s; } };
+try{ if(window.MergenI18n) window.MergenI18n.apply(LANG); }catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const en=s=>`<span class="en" lang="en">${esc(s)}</span>`;
+
+const SL={
+  ACTIVE:['teal','Active'],
+  ACTIVE_APPROVAL_GATED:['teal','Active — approval required'],
+  ACTIVE_HUMAN_LOGIN_REQUIRED:['amber','Connection required'],
+  ACTIVE_SANDBOX_ONLY:['amber','Active — sandbox only'],
+  READY_BUT_EXTERNAL_DEPENDENCY_MISSING:['crimson','Ready — dependency missing'],
+  NOT_IMPLEMENTED:['neutral','Not implemented'],
+  DEFAULT_OFF:['neutral','Default off']
+};
+
+const CATEGORIES = [
+  {
+    id: 'daily',
+    name: 'Daily',
+    items: [
+      { name: 'Daily receipt & undo', desc: 'Records all actions performed throughout the day and safely undoes the last action in one step.', route: '/receipt', state: 'ACTIVE' },
+      { name: 'Media controller', desc: 'Controls playing media and automatically pauses playback during voice interactions.', route: '/', state: 'ACTIVE' },
+      { name: 'Windows notifications', desc: 'Safely reads Windows system notifications and summarizes them while redacting sensitive codes.', route: '/', state: 'ACTIVE' },
+      { name: 'Currency converter & price watch', desc: 'Converts currencies using official exchange rates and alerts you when tracked products hit your target price.', route: '/suggestions', state: 'ACTIVE' },
+      { name: 'Deadlines & reminders', desc: 'Detects deadlines in emails and documents to suggest timely reminders.', route: '/suggestions', state: 'ACTIVE' }
+    ]
+  },
+  {
+    id: 'creation',
+    name: 'Creation & Production',
+    items: [
+      { name: 'Long & short video studio', desc: 'Produces long-form and vertical videos with local visuals and voiceover, verifying platform guidelines.', route: '/longform', state: 'ACTIVE_APPROVAL_GATED' },
+      { name: 'Image generation & gallery', desc: 'Generates and edits images with local or approved models and displays all creations in the gallery.', route: '/gallery', state: 'ACTIVE_APPROVAL_GATED' },
+      { name: 'Social media & channel drafts', desc: 'Prepares post drafts and visual cards for YouTube, X, and LinkedIn without silent publishing.', route: '/social', state: 'ACTIVE_HUMAN_LOGIN_REQUIRED' },
+      { name: 'Product & idea factory', desc: 'Develops digital product drafts, tracks content ideas, and analyzes revenue opportunities.', route: '/products', state: 'ACTIVE' }
+    ]
+  },
+  {
+    id: 'security',
+    name: 'Security & Sovereignty',
+    items: [
+      { name: 'Mergen vault & password tracking', desc: 'Keeps your passwords and accounts in a local AES-256-GCM encrypted vault with breach detection.', route: '/accounts', state: 'ACTIVE' },
+      { name: 'Plan approval & permissions', desc: 'Summarizes multi-step risky tasks into a single card for explicit user review and approval.', route: '/approvals', state: 'ACTIVE' },
+      { name: 'Kill switch & security shield', desc: 'Halts all active tasks immediately with a single click and shields against prompt injection attempts.', route: '/safety', state: 'ACTIVE' },
+      { name: 'Migration pack & secure backup', desc: 'Exports and migrates your data, settings, and audit logs into a verified standalone package.', route: '/safety', state: 'ACTIVE' },
+      { name: 'Multi-tier LLM & budget guardrails', desc: 'Routes tasks by complexity across free and paid tiers while strictly enforcing your budget limits.', route: '/llm', state: 'ACTIVE' }
+    ]
+  },
+  {
+    id: 'pcmobile',
+    name: 'PC & Mobile',
+    items: [
+      { name: 'Screen companion Nixy & program tutor', desc: 'Provides quick access from the top screen notch and points to UI elements to teach software visually.', route: '/remote', state: 'ACTIVE' },
+      { name: 'Voice & 12-language onboarding', desc: 'Introduces Mergen and configures preferences via natural voice in Turkish and 11 other languages.', route: '/welcome', state: 'ACTIVE' },
+      { name: 'Guided companion', desc: 'Accompanies you with step-by-step voice guidance when connecting accounts and importing passwords.', route: '/integrations', state: 'ACTIVE' },
+      { name: 'Phone approvals & Mobile HUD', desc: 'Pairs over local network via QR code to review approvals and chat conveniently from your phone.', route: '/m', state: 'ACTIVE' },
+      { name: 'Controlled PC use', desc: 'Opens applications, focuses windows, and navigates screens safely under your explicit supervision.', route: '/pcuse', state: 'ACTIVE_HUMAN_LOGIN_REQUIRED' }
+    ]
+  },
+  {
+    id: 'developer',
+    name: 'Developer & Automation',
+    items: [
+      { name: 'Mergen Code & developer terminal', desc: 'Inspects file diffs, writes code, and executes project test commands under your supervision.', route: '/dev', state: 'ACTIVE' },
+      { name: 'External code agents', desc: 'Launches your own installed Claude Code or Codex instance inside a secure sandbox from Mergen.', route: '/dev', state: 'DEFAULT_OFF' },
+      { name: 'Job lanes & queue management', desc: 'Runs heavy jobs in background lanes and controls them using /btw, /dur, /sıra, and /sonra.', route: '/', state: 'ACTIVE' },
+      { name: 'Fixed-step workflows', desc: 'Connects routine tasks into structured pipelines with tools, AI evaluations, and approval checkpoints.', route: '/automation', state: 'ACTIVE' },
+      { name: 'Signed store & skill platform', desc: 'Installs and sandboxes Ed25519 digitally signed skills safely from the verified local catalog.', route: '/store', state: 'ACTIVE' },
+      { name: 'Signed updates & health scan', desc: 'Automatically audits system components, performs self-tests, and verifies signed updates.', route: '/self-test', state: 'ACTIVE' }
+    ]
+  }
+];
+
+const line=(k,v)=>v?`<div class="hint"><b>${esc(T(k))}:</b> ${en(v)}</div>`:'';
+
+function renderCategories(){
+  return CATEGORIES.map(cat => {
+    const cards = cat.items.map(item => {
+      const s = SL[item.state] || SL.ACTIVE;
+      return `<section class="card" data-domain="${esc(item.route)}">
+        <h3>${esc(T(item.name))}</h3>
+        <p class="desc">${esc(T(item.desc))}</p>
+        <div class="row">
+          <span class="st ${s[0]}">${esc(T(s[1]))}</span>
+          <a href="${esc(item.route)}" class="act-link">${esc(T('Show'))} ↗</a>
+        </div>
+      </section>`;
+    }).join('');
+    return `<section class="category-block" data-category="${esc(cat.id)}">
+      <h2>${esc(T(cat.name))}</h2>
+      <div class="grid">${cards}</div>
+    </section>`;
+  }).join('');
+}
+
+function html(d){
+  const top=`<div class="grid">
+    <section class="card"><h3>${esc(T('Security / kill switch'))}</h3><div class="row"><span class="st ${d.killSwitch?'crimson':'teal'}">${esc(T(d.killSwitch?'Kill switch ON':'Kill switch OFF'))}</span></div>
+    <div class="hint"><b>${esc(T('Pending approvals'))}:</b> ${esc(d.pendingApprovals??'—')}</div></section>
+    <section class="card"><h3>${esc(T('Budgets'))}</h3>${(d.budget||[]).map(b=>`<div class="hint">${en(b.scope)}: ${en((b.limitUSD??'—')+' USD · '+b.state)}</div>`).join('')||`<div class="hint">—</div>`}</section>
+    <section class="card"><h3>${esc(T('Workflows'))}</h3><div class="hint"><b>${esc(T('Enabled'))}:</b> ${esc(d.workflows.enabled)} / ${esc(d.workflows.total)}</div><div class="hint"><b>${esc(T('Last run'))}:</b> ${en(d.workflows.lastRun||'—')}</div><div class="hint"><b>${esc(T('Next run'))}:</b> ${en(d.workflows.nextRun||'—')}</div></section>
+  </div>`;
+
+  const catHtml = renderCategories();
+
+  const matrixCards = (d.rows||[]).map(r=>{
+    const s=SL[r.state]||SL.NOT_IMPLEMENTED;
+    return `<section class="card" data-domain="${esc(r.id)}">
+      <h3>${esc(T(r.name))}</h3>
+      <div class="row"><span class="st ${s[0]}">${esc(T(s[1]))}</span><span class="st neutral">${esc(T(r.basis==='live'?'Checked now':'Declared in code'))}</span></div>
+      ${line('Blocker',r.blocker)}${line('Guard',r.guard)}${line('Cost limit',r.cost)}${line('Your next step',r.next)}${r.notImplemented.length?line('Not implemented',r.notImplemented.join(' · ')):''}
+    </section>`;
+  }).join('');
+
+  return top + catHtml + `<h2>${esc(T('System Status & Matrix'))}</h2><div class="grid">${matrixCards}</div><p class="muted">${esc(T('Last checked'))}: ${en(String(d.checkedAt||'').replace('T',' ').slice(0,16))}</p>`;
+}
+
+async function load(){
+  try{
+    const r=await fetch('/api/capabilities');
+    if(!r.ok) throw 0;
+    $('body').innerHTML=html(await r.json());
+  }catch(e){
+    $('body').innerHTML=renderCategories()+`<div class="muted" style="margin-top:14px">${esc(T('Status could not be read.'))}</div>`;
+  }
+}
+load();
+</script><script src="/assets/hud-keys.js"></script></body></html>

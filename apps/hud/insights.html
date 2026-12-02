@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Insights</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,-apple-system,'Segoe UI',system-ui,sans-serif;overflow-x:hidden}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 60px}a{color:var(--cy)}
+h1{font:600 14px ui-monospace,monospace;letter-spacing:.3em;color:var(--cy);margin:0 0 6px;text-transform:uppercase}
+.muted{color:var(--mu);font-size:13.5px}
+.card{border:1px solid var(--ln);border-radius:14px;background:var(--p);padding:14px 16px;min-width:0;margin-top:12px;overflow:hidden}
+.card h3{margin:0 0 8px;font:600 11px ui-monospace,monospace;letter-spacing:.14em;color:var(--mu);text-transform:uppercase}
+.scroll{overflow-x:auto;max-width:100%}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:start;padding:6px 8px;border-bottom:1px solid var(--ln);white-space:nowrap}th{color:var(--mu);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:10px}.kpis div{border:1px solid var(--ln);border-radius:10px;padding:8px;min-width:0}.kpis span{display:block;font:600 10px ui-monospace,monospace;letter-spacing:.1em;color:var(--mu);overflow-wrap:anywhere}.kpis b{font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}select{border:1px solid var(--ln);border-radius:10px;background:rgba(var(--s-ink),.03);color:var(--tx);padding:6px 10px;font:13px Inter,sans-serif;max-width:100%}
+.st{display:inline-flex;font:700 10.5px ui-monospace,monospace;letter-spacing:.08em;border-radius:12px;padding:2px 8px;border:1px solid var(--ln)}.st.teal{color:var(--cy);border-color:rgba(var(--s-cyan),.5)}.st.crimson{color:var(--rd);border-color:rgba(var(--s-red),.5)}.st.neutral{color:var(--mu)}
+.hint{font-size:12.5px;color:var(--mu);margin-top:8px;overflow-wrap:anywhere}.en{direction:ltr;unicode-bidi:isolate}
+</style><script src="/assets/hud-prefs.js"></script><script src="/assets/hud-i18n.js"></script><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>Insights</h1>
+<p class="muted">Read-only view. Nothing here starts, approves or changes anything. <a href="/">← HUD</a> · <a href="/workflow-cost">Workflow Cost</a> · <a href="/capabilities">Capability Status</a></p>
+<section class="card" id="wc"><h3>Workflow Cost</h3><div class="row"><select id="wcRange" aria-label="Range"><option value="7">7</option><option value="14">14</option></select><select id="wcSort" aria-label="Sort"><option value="estCostUSD">Cost</option><option value="durationMs">Duration</option><option value="runs">Runs</option></select></div><div id="wcBody" aria-live="polite"><div class="muted">Loading…</div></div></section>
+</main>
+<script>
+const LANG=(()=>{ try{ return window.MergenPrefs.load().lang||'en'; }catch(e){ return 'en'; } })(); const T=s=>{ try{ return window.MergenI18n.t(s,LANG); }catch(e){ return s; } };
+try{ if(window.MergenI18n) window.MergenI18n.apply(LANG); }catch(e){}
+const $=id=>document.getElementById(id); const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); const en=s=>`<span class="en" lang="en">${esc(s)}</span>`;
+const none=()=>`<div class="muted">${esc(T('No data yet.'))}</div>`; const err=()=>`<div class="muted">${esc(T('Status could not be read.'))}</div>`; const sec=ms=>ms==null?'—':(ms/1000).toFixed(1)+' s';
+let WC=null;
+function chart(rows){ const top=[...rows].sort((a,b)=>b.estCostUSD-a.estCostUSD).slice(0,8).filter(r=>r.estCostUSD>0); if(!top.length) return ''; const max=top[0].estCostUSD, W=600, H=170, pad=28, bw=(W-pad*2)/top.length;
+  return `<svg id="wcChart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(T('Estimated cost'))}" style="width:100%;height:auto;max-height:220px;margin-bottom:10px;direction:ltr"><line x1="${pad}" y1="${H-24}" x2="${W-pad}" y2="${H-24}" stroke="rgba(255,255,255,.18)"/>${top.map((r,i)=>{ const h=Math.max(2,(r.estCostUSD/max)*(H-56)); const x=pad+i*bw+bw*0.15, y=H-24-h;
+   return `<g><title>${esc('#'+r.id+' '+r.name+' · $'+r.estCostUSD.toFixed(4)+' · '+r.llmCalls+' LLM · '+sec(r.durationMs))}</title><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw*0.7).toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="#28d9ec" fill-opacity="${(0.45+0.55*(r.estCostUSD/max)).toFixed(2)}"/><text x="${(x+bw*0.35).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#8e97a6">#${esc(r.id)}</text><text x="${(x+bw*0.35).toFixed(1)}" y="${(y-5).toFixed(1)}" text-anchor="middle" font-size="10" fill="#e9edf3">$${r.estCostUSD.toFixed(3)}</text></g>`; }).join('')}</svg>`; }
+function drawWC(){ if(!WC) return; const k=$('wcSort').value; const rows=[...WC.rows].sort((a,b)=>(b[k]||0)-(a[k]||0));
+  $('wcBody').innerHTML=`<div class="kpis"><div><span>${esc(T('Runs'))}</span><b>${esc(WC.totals.runs)}</b></div><div><span>${esc(T('LLM calls'))}</span><b>${esc(WC.totals.llmCalls)}</b></div><div><span>${esc(T('Estimated cost'))}</span><b>${en('$'+WC.totals.estCostUSD.toFixed(4))}</b></div></div>`+
+   chart(WC.rows)+(rows.length?`<div class="scroll"><table><tr><th>${esc(T('Workflow'))}</th><th>${esc(T('Runs'))}</th><th>${esc(T('LLM calls'))}</th><th>${esc(T('Tokens'))}</th><th>${esc(T('Estimated cost'))}</th><th>${esc(T('Total duration'))}</th><th>${esc(T('Average duration'))}</th></tr>${rows.map(r=>`<tr><td>${en('#'+r.id+' '+r.name)}</td><td>${esc(r.runs)}${r.failures?' ('+esc(r.failures)+' ✕)':''}</td><td>${esc(r.llmCalls)}</td><td>${esc(r.tokens)}</td><td>${en('$'+r.estCostUSD.toFixed(4))}</td><td>${en(sec(r.durationMs))}</td><td>${en(sec(r.avgDurationMs))}</td></tr>`).join('')}</table></div>`:none())+
+   `<div class="hint">${esc(T('Scheduled workflows only. Cost is an estimate from token counts.'))}</div>`; }
+async function loadWC(){ try{ const r=await fetch('/api/workflow-cost/range?range='+encodeURIComponent($('wcRange').value)); if(!r.ok) throw 0; WC=await r.json(); drawWC(); }catch(e){ $('wcBody').innerHTML=err(); } }
+$('wcRange').onchange=loadWC; $('wcSort').onchange=drawWC;
+loadWC();
+</script><script src="/assets/hud-keys.js"></script><script src="/assets/hud-tabs.js" defer></script>
+</body></html>

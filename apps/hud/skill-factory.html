@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Skill workshop</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,-apple-system,'Segoe UI',system-ui,sans-serif;overflow-x:hidden}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 60px}
+h1{font:600 14px ui-monospace,monospace;letter-spacing:.3em;color:var(--cy);margin:0 0 6px;text-transform:uppercase}
+h2.sec{font:600 11px ui-monospace,monospace;letter-spacing:.2em;color:var(--mu);text-transform:uppercase;margin:26px 0 0}
+.muted{color:var(--mu);font-size:13.5px}
+.banners{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.banner{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid rgba(var(--s-red),.45);border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));background:rgba(var(--s-red),.06);font:600 12px ui-monospace,monospace;letter-spacing:.06em;max-width:100%;overflow-wrap:anywhere}
+.notice{margin:12px 0 0;padding:10px 12px;border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));background:rgba(var(--s-ink),.03);font:12.5px ui-monospace,monospace;color:var(--mu);overflow-wrap:anywhere}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.chip{font:500 12px ui-monospace,monospace;color:var(--mu);border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 5px) 0,100% 5px,100% 100%,5px 100%,0 calc(100% - 5px));padding:3px 10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip b{color:var(--tx);font-weight:600}.chip.bad b{color:var(--rd)}.chip.on b{color:var(--cy)}
+.form{margin-top:12px;border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));background:var(--p);padding:14px 16px;display:grid;gap:10px;min-width:0;font-family:ui-monospace,monospace}
+label{display:grid;gap:4px;font-size:12.5px;color:var(--mu);min-width:0}
+textarea,input{width:100%;min-width:0;border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));background:rgba(var(--s-ink),.03);color:var(--tx);padding:8px 10px;font:13px ui-monospace,monospace;letter-spacing:.06em}
+textarea{min-height:72px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+button{border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));border:1px solid rgba(var(--s-ink),.14);background:linear-gradient(180deg,rgb(var(--s-surf-101722)),rgb(var(--s-surf-0a1018)));color:rgb(var(--s-acc-e8f7fa));padding:8px 14px;font:700 11px ui-monospace,monospace;letter-spacing:.08em;cursor:pointer;max-width:100%;box-shadow:0 0 10px rgba(var(--s-shade),.5);transition:all .18s ease}
+button:hover:not(:disabled){border-color:rgba(var(--s-ink),.3);box-shadow:0 0 12px rgba(var(--s-ink),.15)}
+button.primary{background:linear-gradient(180deg,rgb(var(--s-surf-0c1822)),rgb(var(--s-surf-061017)));border:1px solid rgba(var(--s-cyan),.75);color:rgb(var(--s-acc-e8f7fa));box-shadow:0 0 14px rgba(var(--s-cyan),.35),inset 0 0 10px rgba(var(--s-cyan),.12)}
+button.primary:hover:not(:disabled){border-color:rgba(var(--s-cyan),.95);box-shadow:0 0 20px rgba(var(--s-cyan),.55),inset 0 0 14px rgba(var(--s-cyan),.2)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.hint{font-size:12.5px;color:var(--mu);overflow-wrap:anywhere}.hint.next{margin-top:8px;color:var(--tx)}
+.list{display:grid;gap:12px;margin-top:12px}
+.card{border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));font-family:ui-monospace,monospace;letter-spacing:.06em;background:var(--p);padding:14px 16px;min-width:0;overflow:hidden;overflow-wrap:anywhere}
+.ch{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 10px}
+.ch h3{flex:1 1 220px;min-width:0;margin:0;font:600 14.5px ui-monospace,monospace;line-height:1.35;overflow-wrap:anywhere}
+.st{display:inline-flex;align-items:center;font:700 10.5px ui-monospace,monospace;letter-spacing:.08em;border-radius:0;clip-path:polygon(0 0,calc(100% - 5px) 0,100% 5px,100% 100%,5px 100%,0 calc(100% - 5px));padding:3px 9px;border:1px solid var(--ln);white-space:normal;max-width:100%;line-height:1.35}
+.st.teal{color:var(--cy);border-color:rgba(var(--s-cyan),.5)}.st.amber{color:var(--am);border-color:rgba(var(--s-amber),.5)}.st.crimson{color:var(--rd);border-color:rgba(var(--s-red),.5)}.st.neutral{color:var(--mu)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.meta span{font:500 11.5px ui-monospace,monospace;color:var(--mu);border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px));padding:2px 9px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details{margin-top:10px;border-top:1px solid var(--ln);padding-top:8px}
+summary{cursor:pointer;font:600 11px ui-monospace,monospace;letter-spacing:.14em;color:var(--mu);text-transform:uppercase}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;font-size:13px;margin:8px 0 0}dt{color:var(--mu)}dd{margin:0;min-width:0;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px ui-monospace,monospace;color:rgb(var(--s-mute-c3cad5));background:rgba(var(--s-ink),.03);border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));padding:8px 10px;margin:8px 0 0;max-height:320px;overflow:auto}
+.promo{margin-top:10px;font-size:12px;color:var(--mu)}
+.empty{margin-top:12px;padding:22px;border:1px dashed var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));font-family:ui-monospace,monospace;text-align:center;color:var(--mu)}
+.err{color:var(--tx);border-left:2px solid rgba(var(--s-red),.75);padding-left:7px}
+</style><script src="/assets/hud-prefs.js"></script><script src="/assets/hud-i18n.js"></script><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>Skill workshop</h1>
+<p class="hx-standalone-only"><a href="/">← HUD</a></p>
+<p class="hx-intro">Request new skill drafts (with your approval) and review incoming skills in quarantine.</p>
+<p class="muted">Mergen can prepare disabled skill drafts on request. Nothing is registered, activated or scheduled.</p>
+<div class="banners" role="note"><span class="banner">Draft only</span><span class="banner">Sandbox evaluation required</span><span class="banner">Human promotion required</span></div>
+<div class="bar" id="bar" aria-live="polite"></div>
+<h2 class="sec">Request a draft</h2>
+<form class="form" id="form" autocomplete="off">
+ <label for="intent"><span>Describe the skill (read/internal only)</span><textarea id="intent" maxlength="600"></textarea></label>
+ <label for="dname"><span>Optional name</span><input id="dname" maxlength="49" pattern="[a-z][a-z0-9\-]{1,48}" spellcheck="false"></label>
+ <div class="row"><button type="submit" class="primary" id="req">Request draft (approval required)</button></div>
+ <div class="hint" id="hint">No draft is written until you approve the request in Approvals.</div>
+</form>
+<h2 class="sec">Drafts</h2>
+<div class="list" id="list" aria-live="polite"><div class="muted">Loading…</div></div>
+<h2 class="sec">Third-party intake (quarantine)</h2>
+<div class="list" id="intake"></div>
+<div class="notice" id="promo">Promotion is not available in this phase. Path: explicit approval → human review → git commit → Release Gate → separate promotion phase.</div>
+</main>
+<script>
+const LANG=(()=>{ try{ return window.MergenPrefs.load().lang||'en'; }catch(e){ return 'en'; } })(); const T=s=>{ try{ return window.MergenI18n.t(s,LANG); }catch(e){ return s; } };
+try{ if(window.MergenI18n) window.MergenI18n.apply(LANG); }catch(e){}
+const $=id=>document.getElementById(id); const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let ST=null;
+const STATE={gap_detected:['teal','GAP DETECTED'],research_planned:['teal','RESEARCH PLANNED'],drafted:['amber','DRAFTED'],sandboxed:['amber','SANDBOXED'],evaluated:['amber','EVALUATED'],gate_passed:['teal','GATE PASSED'],awaiting_approval:['crimson','AWAITING HUMAN PROMOTION'],deprecated:['neutral','DEPRECATED'],revoked:['neutral','REVOKED']};
+const stateBadge=s=>{ const x=STATE[s]||['neutral',String(s).toUpperCase()]; return `<span class="st ${x[0]}">${esc(T(x[1]))}</span>`; };
+const evalText=e=>!e?T('Not run'):e.timeout?T('Timeout'):T(e.pass?'Passed':'Failed');
+const INTAKE={quarantined_review_required:['amber','QUARANTINED — REVIEW REQUIRED'],future_worker_required:['crimson','FUTURE WORKER REQUIRED'],rejected:['crimson','REJECTED']};
+const day=s=>esc(String(s||'').slice(0,16));
+function renderBar(){ $('bar').innerHTML=`<span class="chip ${ST.killSwitch?'bad':''}">${esc(T('Kill switch'))}: <b>${esc(T(ST.killSwitch?'ON':'OFF'))}</b></span>`+
+  `<span class="chip on">${esc(T('Drafts'))}: <b>${ST.drafts}</b></span><span class="chip">${esc(T('Third-party intake (quarantine)'))}: <b>${ST.intake}</b></span>`;
+  const can=!ST.killSwitch; $('req').disabled=!can; if(!can) $('hint').textContent=T('Kill switch is on: draft requests are paused.'); }
+function cardHtml(d){ const src=d.source||{};
+  return `<article class="card" data-name="${esc(d.name)}"><div class="ch"><h3>${esc(d.name)}</h3>${stateBadge(d.state)}<span class="st neutral">${esc(T('Draft only'))}</span></div>
+   <div class="meta"><span>${esc(T('Risk'))}: ${esc(d.risk||'read')}</span><span>${esc(T('Source'))}: ${esc(src.classification||'—')}</span><span>${esc(T('Evaluation'))}: ${esc(evalText(d.evaluation))}</span><span>${esc(T('Gate'))}: ${esc(d.gate?T(d.gate.pass?'Passed':'Failed'):T('Not run'))}</span><span>${esc(T('Created'))} ${day(d.created_at)}</span></div>
+   <div class="hint next">${esc(T('Next step'))}: ${esc(T(d.next_step))}</div>
+   ${(d.requested_risk_notes||[]).length?`<div class="hint">${esc(T('Requested risks (not granted)'))}: ${(d.requested_risk_notes||[]).map(x=>esc(x)).join(' ')}</div>`:''}
+   <details data-detail="${esc(d.name)}"><summary>${esc(T('Details'))}</summary><div class="dbody muted">${esc(T('Loading…'))}</div></details>
+   <div class="promo">${esc(T('Human promotion required'))} · ${esc(T('No promotion, release or workflow action exists in this phase.'))}</div></article>`; }
+async function detail(el){ const body=el.querySelector('.dbody'); if(el.dataset.loaded) return; el.dataset.loaded='1';
+  try{ const r=await fetch('/api/skill-factory/drafts/'+encodeURIComponent(el.dataset.detail)); const j=await r.json(); if(!r.ok) throw new Error(j.error||'HTTP '+r.status);
+    const ev=j.evaluation, g=j.gate, p=j.provenance||{};
+    body.className='dbody'; body.innerHTML=`<dl><dt>${esc(T('State'))}</dt><dd>${esc(j.state)}</dd>
+     <dt>${esc(T('Provenance'))}</dt><dd>${esc((p.source||{}).classification||'—')} · ${esc((p.source||{}).license||'—')} · ${esc(T('Files'))}: ${(p.files||[]).length}</dd>
+     <dt>${esc(T('Evaluation'))}</dt><dd>${esc(evalText(ev))}${ev&&ev.violations&&ev.violations.length?' — '+ev.violations.slice(0,6).map(esc).join(', '):''}</dd>
+     <dt>${esc(T('Gate'))}</dt><dd>${g?esc(T(g.pass?'Passed':'Failed'))+(g.checks||[]).filter(c=>!c.ok).map(c=>' · '+esc(c.id)).join(''):esc(T('Not run'))}</dd>
+     <dt>${esc(T('Rollback'))}</dt><dd>${esc(p.rollback||'—')}</dd></dl><pre>${esc(j.skillMd||'')}</pre>`;
+  }catch(e){ body.innerHTML=`<span class="err">${esc(T('Could not read the draft.'))}</span>`; } }
+function intakeHtml(r){ const x=INTAKE[r.status]||['neutral',String(r.status).toUpperCase()];
+  return `<article class="card"><div class="ch"><h3>${esc(r.id)}</h3><span class="st ${x[0]}">${esc(T(x[1]))}</span></div>
+   <div class="meta"><span>${esc(r.kind)}</span><span>${esc(T('Files'))}: ${r.files}</span>${r.url?`<span>${esc(r.url)}</span>`:''}<span>${esc(T('Created'))} ${day(r.created_at)}</span></div></article>`; }
+async function load(){ const L=$('list');
+  try{ const s=await fetch('/api/skill-factory/status'); if(s.status===404){ L.innerHTML=`<div class="empty">${esc(T('The Skill Factory activates after the next Mergen restart.'))}</div>`; $('req').disabled=true; $('bar').innerHTML=''; $('hint').textContent=T('The Skill Factory activates after the next Mergen restart.'); $('intake').innerHTML=''; return; }
+    ST=await s.json(); renderBar();
+    const j=await (await fetch('/api/skill-factory/drafts')).json(); const items=j.items||[];
+    L.innerHTML=items.length?items.map(cardHtml).join(''):`<div class="empty">${esc(T('No skill drafts yet.'))}</div>`;
+    L.querySelectorAll('details[data-detail]').forEach(d=>d.addEventListener('toggle',()=>{ if(d.open) detail(d); }));
+    const k=await (await fetch('/api/skill-factory/intake')).json(); const ins=k.items||[];
+    $('intake').innerHTML=ins.length?ins.map(intakeHtml).join(''):`<div class="empty">${esc(T('No intake records. Files are never downloaded or executed.'))}</div>`;
+  }catch(e){ L.innerHTML=`<div class="empty err">${esc(T('Could not read the Skill Factory.'))}</div>`; } }
+$('form').onsubmit=async ev=>{ ev.preventDefault(); const intent=$('intent').value.trim(), name=$('dname').value.trim(); if(intent.length<8){ $('hint').innerHTML=`<span class="err">${esc(T('Describe the skill in at least 8 characters.'))}</span>`; return; }
+  $('req').disabled=true;
+  try{ const r=await fetch('/api/skill-factory/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(name?{intent,name}:{intent})}); const j=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(T(j.error||'Request failed')); $('hint').textContent=T('Approval request #'+j.approvalId+' created. Approve it in HUD > Approvals.'); $('intent').value=''; $('dname').value='';
+  }catch(e){ $('hint').innerHTML=`<span class="err">${esc(e.message)}</span>`; } finally{ $('req').disabled=!!(ST&&ST.killSwitch); } };
+load();
+</script><script src="/assets/hud-tabs.js" defer></script>
+</body></html>

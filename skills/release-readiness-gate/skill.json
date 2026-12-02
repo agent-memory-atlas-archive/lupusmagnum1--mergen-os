@@ -1,0 +1,27 @@
+{
+  "name": "release-readiness-gate",
+  "version": "1.0.0",
+  "description": "Yayin veya yeniden baslatma hazirlik kapisi: ready veya not-ready, engeller ve sonraki adimlar.",
+  "risk": "read",
+  "defaultMode": "active",
+  "requiresApproval": false,
+  "externalEffects": false,
+  "allowedTools": [],
+  "blockedTools": [
+    "youtube_publish",
+    "trade_market",
+    "run_powershell"
+  ],
+  "inputs": [],
+  "outputs": [
+    "verdict",
+    "items",
+    "nextSteps"
+  ],
+  "evidence": [
+    "skill_runs",
+    "trust_ledger"
+  ],
+  "rollback": "Salt-okunur; geri alinacak etki yok.",
+  "testModeBehavior": "run"
+}

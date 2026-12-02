@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Öneriler</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:26px 20px 60px}h1{font-size:20px;margin:0 0 6px}a{color:var(--cy)}
+.muted{color:var(--mu)}.hint{color:var(--mu);font-size:13px;margin-top:4px}
+.card{border:1px solid var(--ln);border-radius:12px;background:var(--p);padding:12px 14px;margin-top:10px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grow{flex:1;min-width:200px}
+.st{font:600 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.06em;padding:4px 7px;border-radius:6px;border:1px solid var(--ln);color:var(--mu)}
+.st.warn{color:var(--am);border-color:rgba(var(--s-amber),.4)}.st.bad{color:var(--rd);border-color:rgba(var(--s-red),.4)}
+.ask{margin-top:8px;padding:8px 10px;border:1px dashed var(--ln);border-radius:9px;color:var(--mu);font-size:13px;white-space:pre-wrap}
+button,a.btn{font:inherit;color:inherit;background:transparent;border:1px solid var(--ln);border-radius:9px;padding:7px 12px;min-height:36px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.pri,a.btn.pri{border-color:var(--cy);color:var(--cy)}button:disabled{opacity:.45;cursor:default}button:focus-visible,a.btn:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+</style><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>Öneriler</h1>
+<p class="muted">Mergen'in yerel verinize bakarak hazırladığı "sıradaki yararlı iş" kartları. Kartlar <b>hiçbir şeyi çalıştırmaz</b>: ya sizi ilgili sayfaya götürür ya da kendiniz gönderebileceğiniz bir istek metni verir. Dil modeli kullanılmaz, dışarıya veri gitmez. <a href="/">← HUD</a> · <a href="/approvals">Onaylar</a> · <a href="/backlog">Bekleyen Fikirler</a></p>
+<div class="row" style="margin-top:12px"><span class="muted" id="sum"></span><button type="button" id="restore" hidden>Gizlenenleri geri getir</button></div>
+<div class="hint" id="msg" aria-live="polite"></div>
+<div id="list"><div class="muted" style="margin-top:14px">Yükleniyor…</div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id); const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PRI={1:['ÖNEMLİ','bad'],2:['BEKLİYOR','warn'],3:['FİKİR','']}; let DATA=[];
+const post=(url,body)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+function draw(){
+  $('list').innerHTML=DATA.map((c,i)=>{ const p=PRI[c.priority]||PRI[3]; const a=c.action||{}; const href=a.type==='open'&&/^\/[a-z0-9\/-]*$/.test(a.href||'')?a.href:null;
+    return `<div class="card"><div class="row"><b class="grow">${esc(c.title)}</b><span class="st ${p[1]}">${p[0]}</span></div><div class="hint">${esc(c.detail)}</div>${a.type==='ask'?`<div class="ask">${esc(a.prompt)}</div>`:''}
+    <div class="row" style="margin-top:8px">${href?`<a class="btn pri" href="${esc(href)}" data-href="${esc(href)}">${esc(a.label||'Aç')}</a>`:''}${a.type==='ask'?`<button type="button" class="pri" data-workflow="${i}">⚡ Tek Tuşla Workflow Oluştur</button><button type="button" data-copy="${i}">İsteği kopyala</button>`:''}<button type="button" data-snooze="${i}">Şimdi değil</button></div></div>`; }).join('')||'<div class="muted" style="margin-top:14px">Şu an önerecek bir şey yok.</div><div class="muted">Öneriler Mergen’i kullandıkça çıkar: tekrar eden işler, bekleyen onaylar, eksik bağlantılar.</div>';
+    document.querySelectorAll('a[data-href]').forEach(a=>{
+    a.onclick=e=>{
+      const h=a.dataset.href;
+      if(h==='/studio'||h==='/#studio'||h==='#studio'){
+        e.preventDefault();
+        if(window.parent&&window.parent!==window){
+          window.parent.postMessage({mergen:'open-studio'},'*');
+        } else if(window.MergenHUD&&window.MergenHUD.openStudio){
+          window.MergenHUD.openStudio();
+        } else {
+          location.href='/#studio';
+        }
+      }
+    };
+  });
+  document.querySelectorAll('[data-workflow]').forEach(b=>{
+    b.onclick=async()=>{
+      const item=DATA[Number(b.dataset.workflow)];
+      if(!item||!item.action||!item.action.prompt) return;
+      b.disabled=true;
+      b.textContent='Oluşturuluyor…';
+      try{
+        const r=await post('/api/suggestions/create-workflow',{title:item.title,prompt:item.action.prompt});
+        const j=await r.json();
+        if(j.ok){
+          b.textContent='✓ Oluşturuldu';
+          $('msg').innerHTML=`<span style="color:var(--gr)">✓ "${esc(item.title)}" için zamanlanmış workflow oluşturuldu (#${j.id}, Her gün 09:00). <a href="/operator">Operatör'de Gör</a></span>`;
+        }else{
+          throw new Error(j.error||'Hata oluştu');
+        }
+      }catch(err){
+        b.disabled=false;
+        b.textContent='⚡ Tek Tuşla Workflow Oluştur';
+        $('msg').textContent='Workflow oluşturulamadı: '+err.message;
+      }
+    };
+  });
+  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{ try{ await navigator.clipboard.writeText(DATA[Number(b.dataset.copy)].action.prompt); $('msg').textContent='Kopyalandı. Ana ekrandaki komut satırına yapıştırıp kendiniz gönderebilirsiniz.'; }catch(e){ $('msg').textContent='Kopyalanamadı; metni elle seçip kopyalayın.'; } });
+  document.querySelectorAll('[data-snooze]').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ const r=await post('/api/suggestions/snooze',{id:DATA[Number(b.dataset.snooze)].id,days:1}); $('msg').textContent=r.ok?'Bu kart bir gün gizlendi.':'Gizlenemedi.'; }catch(e){ $('msg').textContent='Gizlenemedi.'; } load(); });
+}
+async function load(){ try{ const r=await fetch('/api/suggestions'); if(!r.ok) throw 0; const j=await r.json(); DATA=j.cards||[]; $('sum').textContent=DATA.length+' öneri'+(j.hidden?' · '+j.hidden+' gizli':''); $('restore').hidden=!j.hidden; draw(); }catch(e){ $('list').innerHTML='<div class="muted" style="margin-top:14px">Öneriler okunamadı (Mergen yeniden başlatıldıktan sonra kullanılabilir).</div>'; } }
+$('restore').onclick=async()=>{ try{ await post('/api/suggestions/restore'); }catch(e){} load(); };
+load();
+</script></body></html>

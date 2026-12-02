@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Günlük İşleyiş</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,-apple-system,'Segoe UI',system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 60px}a{color:var(--cy)}
+h1{font:600 14px ui-monospace,monospace;letter-spacing:.3em;color:var(--cy);margin:0 0 6px}h2{font-size:15px;margin:0 0 10px}
+.card{border:1px solid var(--ln);border-radius:14px;background:var(--p);padding:16px;margin:14px 0}.muted{color:var(--mu);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:5px 4px;border-bottom:1px solid var(--ln);vertical-align:top}th{color:var(--mu)}
+.healthy,.ok,.pass{color:var(--gr)}.degraded,.warning,.warn{color:var(--am)}.failing,.blocked,.high,.fail{color:var(--rd);font-weight:700}
+button{border-radius:10px;border:1px solid var(--ln);background:rgba(var(--s-ink),.04);color:var(--tx);padding:7px 11px;font:600 13px Inter,sans-serif;cursor:pointer}
+input,select{background:rgb(var(--s-surf-0a0c12));border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:7px 9px;font:14px Inter,sans-serif}
+ol{margin:6px 0;padding-left:20px}
+@media (max-width:600px){
+  body{overflow-x:hidden}
+  main,.card{max-width:100%;overflow-wrap:anywhere}
+  table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  input,select,button{max-width:100%}
+}
+</style><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>GÜNLÜK İŞLEYİŞ</h1>
+<p class="hx-intro">Günün özeti, onay bekleyenler, zamanlanmış işlerin sağlığı ve harcama tavanı. Sorun tanısı, bağlantı izinleri, arıza provası ve zaman makinesi Gelişmiş bölümünde.</p>
+<p class="muted hx-standalone-only"><a href="/">← HUD</a></p>
+<div class="card"><h2>Günün brifingi</h2><div id="brief" class="muted" aria-live="polite">Yükleniyor…</div></div>
+<div class="card"><h2>Onay bekleyenler</h2><div id="appr" class="muted">Yükleniyor…</div><p class="muted"><a href="/approvals">Onaylar sayfasında onaylayın ya da reddedin →</a></p></div>
+<div class="card"><h2>Zamanlanmış işlerin sağlığı</h2><p><button type="button" id="wfRepair" class="pri">Sorunlu işleri bul ve onar</button></p><div id="wfRepairOut" class="muted" aria-live="polite" hidden></div><div id="wf" class="muted">Yükleniyor…</div></div>
+<div class="card" id="set-cost"><h2>Maliyet koruması (LLM)</h2><div id="cost"></div><p><select id="cScope" aria-label="Tavan dönemi"><option value="llm-daily">Günlük</option><option value="llm-monthly">Aylık</option></select> <input id="cLimit" type="number" step="0.01" placeholder="USD (boş = kaldır)" style="width:160px"> <button id="cSet">Bütçeyi kaydet</button></p>
+<dl class="hx-ex"><dt>Ne yapar</dt><dd>Ücretli model isteklerine günlük ve aylık tavan koyar.</dd><dt>Dolunca</dt><dd>Ücretli istekler durur ve Mergen size söyler. Ücretsiz ve yerel modeller çalışmaya devam eder.</dd><dt>Geri almak için</dt><dd>Tavanı her an değiştirebilirsiniz.</dd></dl>
+<p class="hx-bdg"><span class="hx-b loc">Yerel</span></p></div>
+<details class="hx-adv" id="advanced"><summary><b>Gelişmiş</b><small>sorun tanısı, bağlantı izinleri, arıza provası, zaman makinesi</small></summary>
+<p class="hx-advnote">Bir şey ters gittiğinde ya da ayrıntı merak ettiğinizde. Günlük kullanım için gerekmez.</p>
+<div class="card"><h2>Sorun tanısı <span class="muted">(yalnız okur, hiçbir şeyi değiştirmez)</span></h2><p><button type="button" id="rec">Tanıyı çalıştır</button></p><div id="recOut" aria-live="polite"></div></div>
+<div class="card"><h2>Bağlantı izin denetimi</h2><div id="conn" class="muted">Yükleniyor…</div></div>
+<div class="card"><h2>Arıza provası <span class="muted">(gerçek etki yok)</span></h2><p><button type="button" id="reh">Tüm senaryoları prova et</button></p><div id="rehOut" aria-live="polite"></div></div>
+<div class="card"><h2>Zaman makinesi</h2><p><input id="tmDay" type="date" aria-label="Gün"> <button type="button" id="tm">Göster</button></p><div id="tmOut" aria-live="polite"></div></div>
+</details>
+</main>
+<script>
+const $=id=>document.getElementById(id); const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function post(p,b){ const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||('HTTP '+r.status)); return j; }
+const get=p=>fetch(p).then(r=>r.json());
+async function load(){
+ try{ const b=await get('/api/operator/briefing'); $('brief').innerHTML=`<ol>${b.topPriorities.map(p=>`<li>${esc(p)}</li>`).join('')}</ol><div>Bekleyen onay: <b>${b.approvals.pending}</b> (24 saatten eski: ${b.approvals.olderThan24h}) · Sağlıksız workflow: <b>${b.workflows.failing?b.workflows.failing.length:'—'}</b> · Kill switch: ${b.systemHealth.killSwitch?'<span class="blocked">AKTİF</span>':'kapalı'}</div><div class="muted">İçerik: ${b.contentPipeline.byStatus?Object.entries(b.contentPipeline.byStatus).map(([k,v])=>k+' '+v).join(' · '):esc(b.contentPipeline.data)} · Gelir: ${esc(b.revenueOps.note||b.revenueOps.data||(b.revenueOps.incomeRecords7d+' kayıt (7 gün)'))}</div>`; }catch(e){ $('brief').textContent='Okunamadı.'; }
+ try{ const a=await get('/api/operator/approvals'); $('appr').innerHTML=a.length?a.map(x=>`<div style="border-top:1px solid var(--ln);padding:8px 0"><b>#${x.id} ${esc(x.tool)}</b> <span class="${['external','money'].includes(x.risk)?'high':'warn'}">${esc(x.risk||'?')}</span><div class="muted">${esc(x.whatItDoes)}</div><div>Etki: ${esc(x.effect)}<br>Neden onay: ${esc(x.whyApproval)}<br>Dışarı çıkan veri: ${esc(x.dataLeaving)}<br>Geri alma: ${esc(x.rollback)}</div><details><summary class="muted">Teknik ayrıntı</summary><div class="muted">Argümanlar: ${esc(JSON.stringify(x.args))}</div></details></div>`).join(''):'<span class="muted">Bekleyen onay yok.</span>'; }catch(e){ $('appr').textContent='Okunamadı.'; }
+ try{ const w=await get('/api/operator/workflows'); const on=w.rows.filter(r=>r.enabled); const STL={healthy:'sağlıklı',degraded:'kötüleşmiş',failing:'başarısız'};
+  $('wf').innerHTML=on.length?`<div class="muted">Etkin ${w.summary.enabled} · sağlıklı ${w.summary.healthy} · kötüleşmiş ${w.summary.degraded} · başarısız ${w.summary.failing}</div><table><tr><th>#</th><th>Ad</th><th>Plan</th><th>Durum</th><th>14 gün</th><th>Sorunlar</th><th></th></tr>${on.map(r=>`<tr><td>${r.id}</td><td>${esc(r.name)}</td><td>${esc(r.schedule)}</td><td class="${esc(r.status)}"><span>${esc(STL[r.status]||r.status)}</span> ${r.score??''}</td><td>${r.runs14d} / ${r.fails14d} hata</td><td>${r.issues.map(i=>`<span>${esc(i)}</span>`).join('; ')}</td><td><button type="button" data-c="${r.id}" aria-label="#${r.id} için etkisiz deneme">Dene</button></td></tr>`).join('')}</table><div class="muted">“Dene” işi gerçekten çalıştırmaz; maliyetini ve risklerini tahmin eder.</div><div id="canOut" class="muted" aria-live="polite"></div>`:'Etkin zamanlanmış iş yok. <a href="/automation">Otomasyonlar sayfasından ekleyin →</a>';
+  $('wf').querySelectorAll('button[data-c]').forEach(b=>b.onclick=async()=>{ try{ const r=await post('/api/operator/canary/'+b.dataset.c); $('canOut').innerHTML=`<b class="${esc(r.verdict)}">${esc(r.verdict)}</b> · ${esc(r.name)} · gerçek LLM/araç: 0 · tahmini ~$${r.estDailyUSD}/gün · ${r.runsPerDay} çalışma/gün<br>${r.risks.map(esc).join('<br>')}<br>${r.mentionedTools.map(t=>`${esc(t.tool)}: ${esc(t.decision)}`).join(' · ')}`; }catch(x){ $('canOut').textContent=x.message; } }); }catch(e){ $('wf').textContent='Okunamadı.'; }
+ try{ const c=await get('/api/operator/cost'); $('cost').innerHTML=`<table><tr><th>Kapsam</th><th>Harcama (tahmini)</th><th>Bütçe</th><th>Durum</th></tr>${c.map(x=>`<tr><td>${esc(x.scope)}</td><td>$${x.spendUSD}</td><td>${x.limitUSD?'$'+x.limitUSD:'—'}</td><td class="${x.state}">${esc(x.note||x.state)}</td></tr>`).join('')}</table><div class="muted">%80'de uyarı, %100'de LLM çağrısı engellenir (fail-closed).</div>`; }catch(e){}
+ try{ const a=await get('/api/operator/connectors'); $('conn').innerHTML=`${a.problems.length?`<div class="high">${a.problems.length} sorun</div>`:'<div class="ok">Kayıtlı bağlayıcı araçları politikayla uyumlu.</div>'}<div class="muted">Kayıtlı bağlayıcı aracı: ${a.tools.length}</div><table><tr><th>Servis</th><th>Sağlayıcı</th><th>Seviye</th><th>Okuma</th><th>Onaylı</th></tr>${a.matrix.map(m=>`<tr><td>${esc(m.label)}</td><td>${esc(m.provider)}</td><td>${esc(m.level)}</td><td>${esc(m.perms.read)}</td><td>${esc(m.perms.approval)}</td></tr>`).join('')}</table>${a.problems.map(p=>`<div class="warn">${esc(p.tool)}: ${esc(p.verdict)} (kayıtlı ${esc(p.registeredRisk)}, beklenen ${esc(p.expectedRisk)})</div>`).join('')}`; }catch(e){}
+}
+// Onarim once kuru calisir (dryRun) ve neyin degisecegini gosterir; kullanici onaylarsa uygulanir (2026-11-06 sadelestirme).
+const repairParts=r=>{ const p=[];
+  if(r.disabledCount) p.push(`${r.disabledCount} bozuk/kopya iş kapatılır (${(r.disabled||[]).map(d=>d.name+': '+d.reason).join(', ')})`);
+  if(r.fixedCount) p.push(`${r.fixedCount} gecikmiş işin saati düzeltilir (${(r.fixed||[]).map(f=>f.name).join(', ')})`); return p; };
+$('wfRepair').onclick=async()=>{ const o=$('wfRepairOut'); $('wfRepair').disabled=true; o.hidden=false; o.textContent='İşler taranıyor…';
+  try{ const d=await post('/api/operator/workflows/repair',{dryRun:true}); const parts=repairParts(d);
+    if(!parts.length){ o.textContent='Bozuk ya da gecikmiş iş yok; hepsi sağlıklı.'; return; }
+    if(!(await MergenDialog.confirm('Şunlar yapılacak:\n'+parts.join('\n')+'\n\nOnarılsın mı?'))){ o.textContent='Onarım yapılmadı.'; return; }
+    const r=await post('/api/operator/workflows/repair',{dryRun:false}); o.innerHTML='<b class="ok">Onarım tamamlandı:</b> '+esc(repairParts(r).join('; ').replace(/kapatılır/g,'kapatıldı').replace(/düzeltilir/g,'düzeltildi')); load();
+  }catch(x){ o.textContent='Hata: '+x.message; }finally{ $('wfRepair').disabled=false; } };
+$('rec').onclick=async()=>{ $('recOut').textContent='Toplanıyor…'; try{ const r=await post('/api/operator/recovery'); $('recOut').innerHTML=`<div class="muted">Çalıştırılan komut: ${r.commandsExecuted} · Portlar: ${r.evidence.ports.map(p=>`${p.port} ${p.listening?'✓':'✗'}`).join(' ')} · Git: ${esc(r.evidence.git.head||'?')} (${r.evidence.git.dirty} değişiklik)</div>${r.findings.map(f=>`<div style="border-top:1px solid var(--ln);padding:8px 0"><b class="${f.severity}">${esc(f.finding)}</b><div class="muted">Kanıt: ${esc(f.evidence)}</div><div>Muhtemel neden: ${esc(f.likelyCause)} · Etki: ${esc(f.impact)}</div>${f.fixPlan.length?`<div>Plan (çalıştırılmaz):<ol>${f.fixPlan.map(s=>`<li><code>${esc(s)}</code></li>`).join('')}</ol></div>`:''}<div class="muted">Geri alma: ${esc(f.rollback)}${f.needsApproval.length?' · Onay gerektiren: '+esc(f.needsApproval.join(', ')):''}</div></div>`).join('')}`; }catch(x){ $('recOut').textContent=x.message; } };
+$('cSet').onclick=async()=>{ try{ await post('/api/operator/cost',{scope:$('cScope').value,limitUSD:$('cLimit').value}); load(); }catch(x){ await MergenDialog.alert(x.message); } };
+$('reh').onclick=async()=>{ try{ const r=await post('/api/operator/rehearsal'); $('rehOut').innerHTML=`<table><tr><th>Senaryo</th><th>Beklenen</th><th>Sonuç</th><th>Ayrıntı</th></tr>${r.map(x=>`<tr><td>${esc(x.label)}</td><td>${esc(x.expect)}</td><td class="${x.passed?'pass':'fail'}">${x.passed?'GEÇTİ':'KALDI'}</td><td class="muted">${esc(x.detail)}</td></tr>`).join('')}</table>`; }catch(x){ $('rehOut').textContent=x.message; } };
+$('tm').onclick=async()=>{ const d=$('tmDay').value||new Date().toISOString().slice(0,10); let j; try{ j=await get('/api/operator/timemachine?day='+encodeURIComponent(d)); }catch(x){ $('tmOut').textContent='Okunamadı.'; return; } const o=j.ops||{}; $('tmOut').innerHTML=`<div class="muted">${esc(j.day)}</div>${(o.apps||[]).length?`<div>Uygulamalar: ${o.apps.map(a=>`${esc(a.app)} ${a.minutes} dk`).join(' · ')}</div>`:''}${(o.mergen||[]).slice(0,30).map(x=>`<div class="muted">${esc(x)}</div>`).join('')}${j.mindEvents.slice(0,30).map(e=>`<div class="muted">${esc(e.ts.slice(11,16))} [zihin] ${esc(e.event)} ${esc(e.detail)}</div>`).join('')||''}`; };
+load();
+</script><script src="/assets/hud-tabs.js" defer></script>
+</body></html>

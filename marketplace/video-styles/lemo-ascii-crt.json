@@ -1,0 +1,44 @@
+{
+  "id": "lemo-ascii-crt",
+  "name": {
+    "tr": "ASCII tüplü ekran",
+    "en": "ASCII / CRT Terminal"
+  },
+  "family": "cinematic",
+  "category": "Graphic & Type",
+  "fitsTypes": [
+    "code_anim"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": null,
+  "motion": "Characters never move off-grid, except in a declared transformation moment. Typing, scrolling and counters jump from cell to cell. A roller flips digits discretely, fast then slowing. Only three things move continuously: grid scale (the camera), CRT physics, and particles in a transformation. Particles spawn from random points inside source glyphs, start small, fade in, ease to their cell, and flash briefly on landing, so they never stack into bright bars.",
+  "camera": "The only camera is the grid scale, plus CRT power states and one possible shot outside the screen.",
+  "typography": "A reserved LOG strip at the bottom: a dim separator, an inverse-video tag, then a prompt and the line in uppercase at ~45 px. Titles are typed with key clicks, as a filename, a command or a header.",
+  "do": [
+    "A single monochrome terminal screen: P3 amber (or P1 green) phosphor glowing on dark glass, curved at the edges, with scanlines.",
+    "The film has one camera, the screen itself.",
+    "It moves only by changing the font size of the grid: bigger characters push in, smaller characters pull out."
+  ],
+  "avoid": [
+    "Inverse video: destination-out only changes alpha, which the upload ignores → opaque black canvas, cut letters with a black atlas.",
+    "Negative not aligned to the grid drifts across hundreds of columns → map with cell width / samples exactly.",
+    "Wrong cell centre: cells are 2·cw tall, so the centre is (j + .5)·2cw, not (j + 1)·cw.",
+    "Every dark pixel becomes a character (-+-+ walls) → threshold, gamma ≈ 1.25, local contrast."
+  ],
+  "uses": [
+    "Developer tools",
+    "Sci-fi",
+    "Tech brands"
+  ],
+  "promptBlock": "Everything on screen is a real character on a monospace grid, lit by the phosphor of an old monochrome CRT. Look: A single monochrome terminal screen: P3 amber (or P1 green) phosphor glowing on dark glass, curved at the edges, with scanlines. The film has one camera, the screen itself. It moves only by changing the font size of the grid: bigger characters push in, smaller characters pull out. Colour: One phosphor carries everything: amber, green or white, in its own brightness ramp. No second hue for decoration. At most one soft second colour, used for one thing only (the emotional object), switched on at a single moment, on a downbeat, and never taken back casually. Motion: Characters never move off-grid, except in a declared transformation moment. Typing, scrolling and counters jump from cell to cell. A roller flips digits discretely, fast then slowing. Only three things move continuously: grid scale (the camera), CRT physics, and particles in a transformation. Particles spawn from random points inside source glyphs, start small, fade in, ease to their cell, and flash briefly on landing, so they never stack into bright bars.",
+  "source": {
+    "repo": "lemomo-ai/lemo-opuscar",
+    "path": "styles/ascii-crt/STYLE.md",
+    "commit": "143f387ad774525dc9abc0ff05fb5f4bfbaa5f02",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 LemoLab"
+  }
+}

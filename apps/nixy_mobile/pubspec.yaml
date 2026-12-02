@@ -1,0 +1,57 @@
+name: nixy_mobile
+description: "Official Nixy Mobile Companion for MERGEN OS (Android & iOS)"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+  flutter: ">=3.19.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State Management & Architecture
+  provider: ^6.1.2
+  
+  # Networking & HTTP
+  dio: ^5.4.3+1
+  http: ^1.2.1
+  
+  # Secure Storage & Persistence
+  flutter_secure_storage: ^9.0.0
+  shared_preferences: ^2.2.3
+
+  # Hardware: Camera & QR Code Scanning
+  mobile_scanner: ^5.1.1
+
+  # Security & Biometrics
+  local_auth: ^2.2.0
+
+  # Notifications
+  flutter_local_notifications: ^17.1.2
+
+  # Mobile Share Sheet Receiver
+  receive_sharing_intent: ^1.6.8
+
+  # Typography & UI
+  google_fonts: ^6.2.1
+  flutter_svg: ^2.0.10+1
+
+  # Audio & Voice Input / Playback
+  record: ^5.1.2
+  audioplayers: ^6.0.0
+
+  # Haptic Feedback & Device Sensors
+  vibration: ^2.0.0
+  sensors_plus: ^5.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.2
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icons/

@@ -1,0 +1,12 @@
+{
+  "name": "business-quote",
+  "title": "B2B Teklif Hazırlık Akışı",
+  "description": "Açık fırsatları ve yalnız doğrulanmış (verified=1) fiyat kalemlerini okuyup teklif özeti hazırlar; onay durağında kullanıcı incelemesini bekler.",
+  "trigger": { "type": "manual" },
+  "steps": [
+    { "id": "deals", "tool": "biz_deal_list", "args": { "limit": 20 } },
+    { "id": "prices", "tool": "biz_price_list", "args": { "verified": true } },
+    { "id": "quote_summary", "ai": "Prepare a structured quotation draft checklist using ONLY the verified price items and open deals below. Flag any missing verified prices clearly: {{deals}} | {{prices}}" },
+    { "id": "review_gate", "approve": "Teklif özetini ve doğrulanmış fiyatları onaylayın. Belge yalnız yerel data/exports/business/ klasörüne yazılır; gönderilmez." }
+  ]
+}

@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="tr" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mergen · Nixy çentik · Taslak</title>
+<!-- Taslak v3 (2026-10-16): ekran yardımcısı çentik biçimi, karakter Nixy: ilk taslağın kapsül yüzü + minik kuyruk; tepkileri golden retriever'dan, biçimi değil.
+     Coucou ve Taby incelemesinden: küçük şerit (koca sayfa değil), sohbet kutusunun yanında simge düğmeleri, kutunun altında hızlı eylem ızgarası.
+     Canlı yardımcıya (sidecars/companion.py) dokunmaz; hiçbir uca istek atmaz. Renkler HUD belirteçlerinden türetilir; yeni renk yok. -->
+<style>
+:root{--bg:#07080c;--p:#0d1016;--glass:rgba(10,12,17,.94);--row:rgba(255,255,255,.04);--ln:rgba(255,255,255,.09);--tx:#e8ecf2;--mu:#a3acba;--fa:#5c6575;--cy:#28d9ec;--rd:#ff3056;--gr:#35e0a1;--am:#ffb547;--shade:0,0,0;
+  --desk1:#1b2433;--desk2:#0e1420;--win:#151a24;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace;--sans:Inter,system-ui,"Segoe UI",sans-serif;
+  /* Nixy: ilk taslagin kapsul yuzu; yuzey dolgu, kizil kenar, gozler duruma gore renk degistirir */
+  --face:var(--p);--edge:color-mix(in srgb,var(--rd) 60%,var(--ln));--eye:var(--cy);--glint:var(--tx);--tongue:color-mix(in srgb,var(--rd) 55%,var(--tx) 45%)}
+html[data-theme="light"]{--bg:#f4f5f8;--p:#ffffff;--glass:rgba(250,251,253,.96);--row:rgba(15,23,42,.04);--ln:rgba(15,23,42,.14);--tx:#1d2736;--mu:#566273;--fa:#7a8594;--cy:#077a91;--rd:#d61f45;--gr:#04805e;--am:#a85507;--shade:15,23,42;--desk1:#c9d3e2;--desk2:#e7ebf2;--win:#f9fafc;
+  --face:var(--p);--edge:color-mix(in srgb,var(--rd) 55%,var(--ln));--eye:var(--cy);--glint:var(--p);--tongue:color-mix(in srgb,var(--rd) 60%,var(--p) 40%)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.45 var(--sans)}
+button{font:inherit;color:inherit;background:transparent;border:1px solid var(--ln);border-radius:10px;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center;padding:9px 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}
+.bar button{padding:4px 9px;font-size:11.5px}.bar button[aria-pressed="true"]{border-color:var(--cy);color:var(--cy)}
+.bar .sep{width:1px;height:18px;background:var(--ln);margin:0 3px}
+.note{max-width:960px;margin:4px auto 10px;padding:0 16px;color:var(--mu);font-size:12px;text-align:center}
+/* Sahte masaustu */
+.screen{position:relative;width:min(1100px,calc(100% - 32px));aspect-ratio:16/9;margin:0 auto;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,var(--desk1),var(--desk2));box-shadow:0 20px 60px rgba(var(--shade),.4)}
+.win{position:absolute;left:8%;top:16%;width:56%;height:60%;border-radius:10px;background:var(--win);border:1px solid var(--ln);box-shadow:0 10px 30px rgba(var(--shade),.3);padding:34px 18px 18px;color:var(--mu);font-size:12px}
+.win:before{content:"Belge.txt — Not Defteri";position:absolute;left:0;right:0;top:0;height:26px;padding:4px 12px;border-bottom:1px solid var(--ln);font-size:11.5px;color:var(--fa)}
+.win p{margin:0 0 8px}.win mark{background:color-mix(in srgb,var(--cy) 25%,transparent);color:var(--tx);border-radius:3px;padding:0 2px}
+.task{position:absolute;left:0;right:0;bottom:0;height:7%;background:color-mix(in srgb,var(--p) 70%,transparent);border-top:1px solid var(--ln)}
+.screen.fs .task{display:none}.screen.fs .win{left:0;top:0;width:100%;height:100%;border-radius:0;border:0}.screen.fs .win:before{content:"Video oynatıcı — tam ekran"}
+.hudscr{position:absolute;inset:0;display:none;place-items:center;background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--rd) 14%,transparent),transparent 55%),var(--bg);color:var(--mu);font:600 12px var(--mono);letter-spacing:.2em}
+.screen.hud .hudscr{display:grid}
+.scrtag{position:absolute;right:10px;bottom:9%;z-index:3;font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fa);background:var(--glass);border:1px solid var(--ln);border-radius:8px;padding:3px 8px}
+.edge{position:absolute;left:35%;right:35%;top:0;height:8px;z-index:5}
+.screen.showedge .edge{background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--cy) 40%,transparent) 0 6px,transparent 6px 12px)}
+/* Centik: 440 px genislik, yukseklik icerige gore (Taby 428, Coucou 640 genislik) */
+.notch{position:absolute;left:50%;top:0;z-index:10;width:440px;max-width:calc(100% - 24px);transform:translate(-50%,-112%);transition:transform .32s cubic-bezier(.2,.9,.25,1.15);
+  background:var(--glass);border:1px solid var(--ln);border-top:0;border-radius:0!important;clip-path:polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px))!important;box-shadow:0 16px 44px rgba(var(--shade),.5);backdrop-filter:blur(16px)}
+.notch.open{transform:translate(-50%,0)}
+.notch:after{content:"";position:absolute;left:24px;right:24px;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--rd) 55%,transparent),transparent)}
+.plate{display:flex;align-items:flex-end;gap:10px;padding:6px 14px 0 8px;height:86px}
+.plate .nixy{width:104px;height:86px;flex:none;margin-bottom:-2px}
+.plate .say{flex:1;min-width:0;padding-bottom:12px}
+.say b{display:block;font-size:13px;font-family:var(--mono)}.say span{display:block;font-size:12px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono)}
+.tools{display:flex;gap:4px;align-self:flex-start;margin-top:6px}
+.tools button{width:26px;height:26px;border:0;border-radius:0!important;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))!important;display:grid;place-items:center;color:var(--fa);font-family:var(--mono)!important}
+.tools button:hover{background:var(--row);color:var(--tx)}
+.ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.inner{padding:0 12px 12px;display:grid;gap:8px}
+/* Sohbet kutusu: sagda simge dugmeleri; yazinca yerini Gonder alir (Taby) */
+.composer{display:flex;align-items:center;gap:4px;padding:4px 4px 4px 12px;border:1px solid var(--ln);border-radius:0!important;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))!important;background:var(--row);font-family:var(--mono)!important}
+.composer input{flex:1;min-width:0;background:transparent;border:0;color:var(--tx);font:inherit;font-family:var(--mono)!important;padding:6px 0}
+.composer input::placeholder{color:var(--fa)}
+.composer .ib{width:30px;height:30px;border:0;border-radius:0!important;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))!important;display:grid;place-items:center;color:var(--mu)}
+.composer .ib:hover,.composer .ib[aria-expanded="true"]{background:color-mix(in srgb,var(--cy) 12%,transparent);color:var(--cy)}
+.composer .send{display:none;padding:5px 12px;border-color:color-mix(in srgb,var(--cy) 55%,transparent);color:var(--cy);border-radius:0!important;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))!important}
+.composer.typing .ib{display:none}.composer.typing .send{display:block}
+/* Hizli eylemler: kutunun altinda acilan izgara */
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.qa{display:grid;justify-items:center;gap:4px;padding:9px 4px 7px;border-radius:0!important;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))!important;font-family:var(--mono)!important;border:1px solid var(--ln);background:var(--row);font-size:11.5px;color:var(--mu);text-align:center}
+.qa .ico{width:18px;height:18px;color:var(--cy)}
+.qa:hover{border-color:color-mix(in srgb,var(--cy) 50%,var(--ln));color:var(--tx)}
+.qa.pin{border-color:color-mix(in srgb,var(--am) 40%,var(--ln))}
+.quickfoot{display:flex;justify-content:space-between;font-size:11px;color:var(--fa)}
+.quickfoot button{border:0;padding:0;color:var(--cy);font-size:11px}
+/* Kucuk formlar */
+.mini{display:grid;gap:6px;padding:10px;border:1px solid var(--ln);border-radius:0!important;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))!important;background:var(--row);font-family:var(--mono)!important}
+.mini .h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600}.mini .h .ico{color:var(--cy)}
+.mini .h button{margin-left:auto;border:0;color:var(--fa);padding:0 4px}
+.mini input,.mini textarea{background:var(--p);color:var(--tx);border:1px solid var(--ln);border-radius:0!important;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))!important;padding:6px 9px;font:inherit;font-family:var(--mono)!important;resize:none}
+.chips{display:flex;gap:5px;flex-wrap:wrap}.chips button{font-size:11.5px;padding:3px 9px;color:var(--mu);border-radius:0!important;clip-path:polygon(0 0,calc(100% - 5px) 0,100% 5px,100% 100%,5px 100%,0 calc(100% - 5px))!important;font-family:var(--mono)!important}
+.chips button[aria-pressed="true"]{border-color:var(--cy);color:var(--cy)}
+.mini .act{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--fa)}
+.mini .act button{padding:4px 12px;border-color:color-mix(in srgb,var(--cy) 55%,transparent);color:var(--cy);font-size:12px;border-radius:0!important;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))!important}
+.card{border:1px solid color-mix(in srgb,var(--rd) 50%,var(--ln));border-radius:0!important;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))!important;padding:9px 11px;background:color-mix(in srgb,var(--rd) 5%,transparent);display:grid;gap:5px;font-family:var(--mono)!important}
+.card b{font:600 11.5px var(--mono)}.card p{margin:0;font-size:12px;color:var(--mu)}
+.card .acts{display:flex;gap:6px}.card .acts button{padding:4px 12px;font-size:12px;border-radius:0!important;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))!important}
+.card .ok{border-color:color-mix(in srgb,var(--gr) 60%,transparent);color:var(--gr)}.card .no{border-color:color-mix(in srgb,var(--rd) 60%,transparent);color:var(--rd)}
+.bubble{border:1px solid var(--ln);border-radius:0!important;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))!important;padding:8px 11px;background:var(--row);font-size:12px;display:grid;gap:2px;font-family:var(--mono)!important}.bubble small{color:var(--fa)}
+.toast{font-size:11.5px;color:var(--gr)}
+.timer{font:600 11.5px var(--mono);color:var(--am)}
+/* Ada */
+.island{position:absolute;left:50%;top:6px;z-index:11;transform:translateX(-50%) scale(.6);opacity:0;pointer-events:none;display:flex;align-items:center;gap:8px;height:32px;width:260px;padding:0 12px 0 4px;border-radius:16px;
+  background:var(--glass);border:1px solid var(--ln);box-shadow:0 8px 24px rgba(var(--shade),.45);font-size:12px;white-space:nowrap;cursor:pointer;transition:transform .28s cubic-bezier(.2,.9,.25,1.2),opacity .2s}
+.island.on{transform:translateX(-50%) scale(1);opacity:1;pointer-events:auto}
+.island .nixy{width:40px;height:32px;flex:none}
+.island.k1{border-color:color-mix(in srgb,var(--am) 60%,transparent)}.island.ap{border-color:color-mix(in srgb,var(--rd) 60%,transparent)}
+.island .grow{flex:1;overflow:hidden;text-overflow:ellipsis}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--rd);box-shadow:0 0 8px var(--rd);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ================= Nixy =================
+   Bicim: ilk taslagin yatay kapsul yuzu (dikdortgenimsi), iki goz, kucuk agiz izi ve minik kuyruk. Kopek bicimi yok;
+   yalniz tepkileri golden retriever'dan: dinlerken bas egme, sevinince ziplama ve kuyruk sallama, calisirken koklama, onayda dikilme, uzulunce cokme. */
+.nixy svg{width:100%;height:100%;overflow:visible}
+.nixy .face{fill:var(--face);stroke:var(--edge);stroke-width:2}
+.nixy .shine{fill:none;stroke:color-mix(in srgb,var(--tx) 18%,transparent);stroke-width:2;stroke-linecap:round}
+.nixy .eye{fill:var(--eye);transition:fill .25s}
+.nixy .glint{fill:var(--glint)}
+.nixy .mark{fill:none;stroke:var(--rd);stroke-width:2;stroke-linecap:round}
+.nixy .line{fill:none;stroke:var(--eye);stroke-width:2.2;stroke-linecap:round}
+.nixy .tailp{fill:var(--face);stroke:var(--edge);stroke-width:2;stroke-linejoin:round}
+.nixy .tongue{fill:var(--tongue);opacity:0;transition:opacity .2s}
+.nixy .closed,.nixy .brow,.nixy .zz,.nixy .bang,.nixy .happyeyes{opacity:0;transition:opacity .2s}
+.nixy g{transform-box:view-box}
+.nixy .tail{transform-origin:90px 60px;animation:wag 1.6s ease-in-out infinite}
+.nixy .head{transform-origin:54px 76px;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.nixy .eyes{transition:transform .25s,opacity .2s}
+.nixy .pupils{transition:transform .12s linear}
+.nixy .blink{transform-origin:54px 46px;animation:blink 5.5s infinite}
+.nixy .whole{transform-origin:54px 78px;animation:breathe 3.4s ease-in-out infinite}
+@keyframes wag{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(18deg)}}
+@keyframes wagfast{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(30deg)}}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,.985)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes hop{0%,100%{transform:translateY(0)}30%{transform:translateY(-8px)}55%{transform:translateY(0)}70%{transform:translateY(-3px)}}
+@keyframes sniff{0%,100%{transform:rotate(0) translateY(0)}50%{transform:rotate(4deg) translateY(2px)}}
+/* Dikkat: kopeklerde oldugu gibi kuyruk dik kalkar ve hafifce titrer (sallanmaz) */
+@keyframes perk{from{transform:translate(0,0) rotate(0) scale(1)}70%{transform:translate(11px,-20px) rotate(-34deg) scale(1.27)}to{transform:translate(11px,-17px) rotate(-30deg) scale(1.25)}}
+@keyframes quiver{0%,100%{transform:translate(11px,-17px) rotate(-30deg) scale(1.25)}50%{transform:translate(11px,-17px) rotate(-26deg) scale(1.25)}}
+@keyframes zz{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(6px,-10px)}}
+/* Tepkiler (golden retriever'dan) ve goz renkleri (ilk taslak): camgobegi bekliyor, yesil dinliyor, kehribar calisiyor, kizil onay */
+[data-mood="listen"] .head{transform:rotate(-14deg)}
+[data-mood="listen"] .eye{fill:var(--gr)}[data-mood="listen"] .tail{animation-duration:1.1s}
+[data-mood="work"] .head{animation:sniff .6s ease-in-out infinite}
+[data-mood="work"] .eye{fill:var(--am)}[data-mood="work"] .eyes{transform:translateY(2px)}[data-mood="work"] .tail{animation-duration:2.4s}
+[data-mood="happy"] .whole{animation:hop .9s ease-out 1}
+[data-mood="happy"] .tail{animation:wagfast .28s ease-in-out infinite}
+[data-mood="happy"] .tongue{opacity:1}[data-mood="happy"] .eyes{opacity:0}[data-mood="happy"] .happyeyes{opacity:1}
+[data-mood="alert"] .head{transform:translateY(-3px) scaleY(1.04)}[data-mood="alert"] .eye{fill:var(--rd)}
+[data-mood="alert"] .brow{opacity:1}[data-mood="alert"] .bang{opacity:1}[data-mood="alert"] .tail{transform:translate(11px,-17px) rotate(-30deg) scale(1.25);animation:perk .45s ease-out 1,quiver .18s linear .45s infinite}
+[data-mood="session"] .eye{fill:var(--am)}[data-mood="session"] .face{stroke:var(--am);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--am) 70%,transparent))}[data-mood="session"] .tail{animation-duration:2.2s}
+[data-mood="sleep"] .eyes{opacity:0}[data-mood="sleep"] .closed{opacity:1}[data-mood="sleep"] .head{transform:translateY(4px) rotate(5deg)}
+[data-mood="sleep"] .tail{animation:none;transform:rotate(-26deg)}[data-mood="sleep"] .zz{animation:zz 2.4s infinite}[data-mood="sleep"] .whole{animation-duration:5s}
+[data-mood="sad"] .head{transform:translateY(4px) scaleY(.94)}[data-mood="sad"] .eyes{transform:translateY(3px) scale(.9)}[data-mood="sad"] .tail{animation:none;transform:rotate(-34deg)}
+[data-mood="sad"] .eye{fill:var(--mu)}
+@media (prefers-reduced-motion:reduce){.nixy *,.notch,.island,.dot{animation:none!important;transition:none!important}}
+/* Galeri ve notlar */
+.gal{width:min(1100px,calc(100% - 32px));margin:18px auto 0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.gal figure{margin:0;padding:8px 4px 6px;border:1px solid var(--ln);border-radius:12px;background:var(--glass);display:grid;justify-items:center;gap:2px;cursor:pointer}
+.gal figure:hover{border-color:color-mix(in srgb,var(--cy) 45%,var(--ln))}
+.gal .nixy{width:92px;height:76px}.gal figcaption{font-size:11.5px}.gal small{display:block;font-size:10.5px;color:var(--fa);text-align:center}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(1100px,calc(100% - 32px));margin:14px auto 40px}
+.box{border:1px solid var(--ln);border-radius:14px;background:var(--glass);padding:12px 14px}
+.box h3{margin:0 0 6px;font:600 10px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--rd)}
+.box ul{margin:0;padding-left:18px;color:var(--mu);font-size:12.5px}.box li{margin:3px 0}.box b{color:var(--tx);font-weight:600}
+@media (max-width:900px){.gal{grid-template-columns:repeat(4,minmax(0,1fr))}.cols{grid-template-columns:1fr}}
+</style></head><body>
+<!-- Nixy: tek SVG isaretlemesi her yerde kopyalanir (mimikler CSS ile) -->
+<template id="nixyTpl"><svg viewBox="0 0 112 92" aria-hidden="true">
+  <g class="whole">
+    <g class="tail"><path class="tailp" d="M88 62 C 96 60, 101 54, 99 46 C 98 51, 94 54, 89 55 Z"/></g>
+    <g class="head">
+      <rect class="face" x="14" y="26" width="80" height="50" rx="24"/>
+      <path class="shine" d="M28 34 q8 -4 18 -4"/>
+      <g class="eyes"><g class="blink"><ellipse class="eye" cx="42" cy="49" rx="5.4" ry="5.8"/><ellipse class="eye" cx="66" cy="49" rx="5.4" ry="5.8"/>
+        <g class="pupils"><circle class="glint" cx="44" cy="46.6" r="1.6"/><circle class="glint" cx="68" cy="46.6" r="1.6"/></g></g></g>
+      <g class="happyeyes"><path class="line" d="M37 51 q5 -6 10 0"/><path class="line" d="M61 51 q5 -6 10 0"/></g>
+      <g class="closed"><path class="line" d="M37 49 q5 4 10 0"/><path class="line" d="M61 49 q5 4 10 0"/></g>
+      <g class="brow"><path class="line" d="M36 39.5 l9 -2"/><path class="line" d="M72 39.5 l-9 -2"/></g>
+      <path class="mark" d="M50 63 h8"/>
+      <path class="tongue" d="M51.4 64 q2.6 7 5.2 0 Z"/>
+      <text class="zz" x="88" y="24" style="font:700 10px var(--mono);fill:var(--mu)">z</text>
+      <text class="bang" x="92" y="26" style="font:800 13px var(--sans);fill:var(--rd)">!</text>
+    </g>
+  </g>
+</svg></template>
+
+<div class="bar" role="toolbar" aria-label="Taslak görünümü">
+  <button type="button" data-st="closed" aria-pressed="true">Kapalı</button>
+  <button type="button" data-st="open">Açık</button>
+  <button type="button" data-st="quick">Hızlı eylemler</button>
+  <button type="button" data-st="note">Not al</button>
+  <button type="button" data-st="remind">Hatırlatıcı</button>
+  <button type="button" data-st="listen">Dinliyor</button>
+  <button type="button" data-st="work">Çalışıyor</button>
+  <button type="button" data-st="done">Bitti</button>
+  <button type="button" data-st="approval">Onay</button>
+  <button type="button" data-st="isl-k1">Ada: serbest çalışma</button>
+  <button type="button" data-st="isl-ap">Ada: onay</button>
+  <button type="button" data-st="sleep">Sessiz saat</button>
+  <span class="sep"></span>
+  <button type="button" data-scr="normal" aria-pressed="true">Ekran: normal</button>
+  <button type="button" data-scr="fs" aria-pressed="false">Tam ekran</button>
+  <button type="button" data-scr="hud" aria-pressed="false">HUD'un ekranı</button>
+  <span class="sep"></span>
+  <button type="button" data-th="dark" aria-pressed="true">Koyu</button>
+  <button type="button" data-th="light" aria-pressed="false">Açık tema</button>
+  <button type="button" id="edgeBtn" aria-pressed="false">Algılama şeridi</button>
+</div>
+<p class="note">Taslak v3 · örnek veri · hiçbir düğme bir şey değiştirmez. "Kapalı"dayken imleci ekranın üst kenarının ortasına getirip çeyrek saniye bekleyin. Nixy gözleriyle imlecinizi izler; aşağıdaki galeriden her mimiği büyük görebilirsiniz (tıklayınca yeniden oynar).</p>
+
+<div class="screen" id="screen">
+  <div class="edge" id="edge" aria-hidden="true"></div>
+  <div class="win"><p>Toplantı notları — 16 Ekim</p><p>Bütçe <mark>üçüncü çeyrekte yüzde on iki arttı</mark>; yeni kanal için iki video planlandı.</p><p>Yapılacaklar: sunumu cumaya hazırla, Ayşe'ye taslağı gönder.</p></div>
+  <div class="task"></div>
+  <div class="hudscr" aria-hidden="true">MERGEN HUD</div>
+  <span class="scrtag" id="scrtag">Ekran 2 · normal</span>
+  <div class="island" id="island" role="button" tabindex="0" aria-label="Nixy"><div class="nixy" data-nixy></div><span class="dot" id="iDot" hidden></span><span class="grow" id="iText"></span><span class="timer" id="iTimer" hidden>04:52</span></div>
+  <div class="notch" id="notch" role="dialog" aria-label="Nixy">
+    <div class="plate"><div class="nixy" data-nixy id="mainNixy"></div>
+      <div class="say"><b id="sayT">Nixy</b><span id="sayS">Buradayım. Ne yapalım?</span></div>
+      <div class="tools"><button type="button" title="HUD'u aç" aria-label="HUD'u aç"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/></svg></button><button type="button" title="Sessize al" aria-label="Sessize al"><svg class="ico" viewBox="0 0 24 24"><path d="M5 9v6h4l5 4V5L9 9z"/><path d="M17 9l4 6M21 9l-4 6"/></svg></button><button type="button" id="x" title="Kapat" aria-label="Kapat"><svg class="ico" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></div>
+    </div>
+    <div class="inner" id="inner"></div>
+  </div>
+</div>
+
+<div class="gal" id="gal"></div>
+
+<div class="cols">
+  <div class="box"><h3>Rakiplerden öğrendiklerimiz</h3><ul>
+    <li><b>Küçük şerit, koca sayfa değil:</b> Taby 428 px, Coucou 640 px genişlik; yükseklik içeriğe göre. Nixy'nin çentiği 440 px; boşta ~140 px, ızgara açıkken ~290 px.</li>
+    <li><b>Taby:</b> sohbet kutusunun sağında simge düğmeleri; yazmaya başlayınca yerlerini "Gönder" alır. Izgara kutunun altında açılır ve sabitlenebilir. Açılma beklemesi uygulamaya göre değişir (tarayıcıda daha uzun, oyunda kapalı).</li>
+    <li><b>Coucou:</b> onay kartı fare ayrılınca kapanmaz; karakter tepki verir (dürtünce kızar, iş bitince zıplar); kısayollar AltGr ile çakışmayacak biçimde seçilir; dosya çentiğe bırakılabilir.</li>
+    <li><b>Ada:</b> serbest çalışma ve onay sırasında 260×32 px ada (Coucou 292×40, Taby 242×24).</li>
+  </ul></div>
+  <div class="box"><h3>Hızlı eylemler (Mergen'de var olanlar)</h3><ul>
+    <li><b>Not al</b>, <b>Hatırlatıcı</b>, <b>Yapılacak</b>, <b>Güne başla</b>: günlük araçlar.</li>
+    <li><b>Özetle</b>, <b>Çevir</b>: seçili metin; <b>Ekranıma bak</b>: yerel ekran okuma (buluta gitmez).</li>
+    <li><b>Dikte</b>, <b>Toplantı kaydı</b>: yerel ses tanıma. <b>Dosya bul</b>: yerel dosya dizini. <b>Onaylar</b>: bekleyenler.</li>
+    <li>Kehribar kenarlı olanlar sabitlenmiş; "Tümü ve düzenle" ile sıra ve sabitler değişir.</li>
+  </ul></div>
+  <div class="box"><h3>Nixy</h3><ul>
+    <li><b>Biçim:</b> ilk taslaktaki yatay kapsül yüz (dikdörtgenimsi), iki göz, kızıl ağız izi ve <b>minik bir kuyruk</b>. Köpek biçimi yok.</li>
+    <li><b>Tepkiler golden retriever'dan:</b> dinlerken başını yana eğer · çalışırken koklar gibi sallanır · iş bitince zıplar, gözleri gülümser, dili hafifçe çıkar, kuyruğu hızlı sallanır · onay isterken dikilir, kaşları ve kuyruğu kalkar (dikkat duruşu) · üzülünce çöker, kuyruğu düşer · sessiz saatte uyur.</li>
+    <li><b>Göz rengi durumu söyler:</b> camgöbeği bekliyor, yeşil dinliyor, kehribar çalışıyor ya da serbest çalışmada, kızıl onay bekliyor. Gözleri imleci izler.</li>
+  </ul></div>
+</div>
+
+<script>
+(function () {
+  var tpl = document.getElementById('nixyTpl').innerHTML;
+  document.querySelectorAll('[data-nixy]').forEach(function (n) { n.innerHTML = tpl; });
+  var notch = document.getElementById('notch'), inner = document.getElementById('inner'), sayT = document.getElementById('sayT'), sayS = document.getElementById('sayS');
+  var island = document.getElementById('island'), iText = document.getElementById('iText'), iDot = document.getElementById('iDot'), iTimer = document.getElementById('iTimer');
+  var screen = document.getElementById('screen');
+  var st = 'closed', scr = 'normal', expanded = false, twoStep = false, chosen = 1, peek = false, hoverT = null, leaveT = null, typed = '';
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var I = {
+    note: '<path d="M5 4h10l4 4v12H5z"/><path d="M14 4v5h5M8 13h8M8 17h5"/>', bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>', check: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>', sum: '<path d="M4 6h16M4 11h11M4 16h7"/>', tr: '<path d="M4 5h8M8 3v2M6 5c0 4 3 7 6 8M10 5c0 3-2 6-5 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', rec: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+    find: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>', ok: '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>', grid: '<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>',
+    clip: '<path d="M20 12l-8 8a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7"/>' };
+  var ico = function (k) { return '<svg class="ico" viewBox="0 0 24 24">' + I[k] + '</svg>'; };
+  var QUICK = [['note', 'Not al', 'note', 1], ['remind', 'Hatırlatıcı', 'bell', 1], ['todo', 'Yapılacak', 'check', 1], ['day', 'Güne başla', 'sun', 1], ['sum', 'Özetle', 'sum'], ['tr', 'Çevir', 'tr'], ['look', 'Ekranıma bak', 'eye'], ['dict', 'Dikte', 'mic'], ['meet', 'Toplantı kaydı', 'rec'], ['find', 'Dosya bul', 'find'], ['appr', 'Onaylar', 'ok'], ['all', 'Tümü', 'grid']];
+  function composer(open) { return '<div class="composer' + (typed ? ' typing' : '') + '"><input id="ci" placeholder="Nixy\'ye yaz…" aria-label="Nixy\'ye yaz" value="' + esc(typed) + '">' +
+    '<button type="button" class="ib" title="Bas-konuş (Ctrl+Alt+M)" aria-label="Bas-konuş">' + ico('mic') + '</button><button type="button" class="ib" title="Dosya ekle" aria-label="Dosya ekle">' + ico('clip') + '</button>' +
+    '<button type="button" class="ib" id="qbtn" title="Hızlı eylemler" aria-label="Hızlı eylemler" aria-expanded="' + (open ? 'true' : 'false') + '">' + ico('grid') + '</button><button type="button" class="send">Gönder</button></div>'; }
+  function grid() { return '<div class="quick">' + QUICK.slice(0, 8).map(function (q) { return '<button type="button" class="qa' + (q[3] ? ' pin' : '') + '" data-go="' + q[0] + '">' + ico(q[2]) + esc(q[1]) + '</button>'; }).join('') + '</div>' +
+    '<div class="quickfoot"><span>Sabitlenenler önce · 12 eylem</span><button type="button">Tümü ve düzenle ›</button></div>'; }
+  var MOOD = { open: 'idle', quick: 'idle', note: 'idle', remind: 'idle', listen: 'listen', work: 'work', done: 'happy', approval: 'alert', session: 'session', sleep: 'sleep', saved: 'happy', rejected: 'sad' };
+  function setMood(m) { document.querySelectorAll('#notch [data-nixy]').forEach(function (n) { n.setAttribute('data-mood', m); }); }
+  function render() {
+    var isl = st === 'isl-k1' || st === 'isl-ap'; var view = isl ? (expanded ? (st === 'isl-k1' ? 'session' : 'approval') : 'closed') : st;
+    if (scr === 'hud') view = 'closed';
+    notch.classList.toggle('open', view !== 'closed' || (peek && scr === 'normal'));
+    island.classList.toggle('on', isl && !expanded && scr !== 'hud'); island.classList.toggle('k1', st === 'isl-k1'); island.classList.toggle('ap', st === 'isl-ap');
+    island.querySelector('[data-nixy]').setAttribute('data-mood', st === 'isl-k1' ? 'session' : 'alert');
+    iDot.hidden = st !== 'isl-ap'; iTimer.hidden = st !== 'isl-k1'; iText.textContent = st === 'isl-k1' ? 'Not Defteri · serbest çalışma' : '1 onay bekliyor';
+    document.getElementById('scrtag').textContent = { normal: 'Ekran 2 · normal', fs: 'Ekran 2 · tam ekran uygulama', hud: 'Ekran 1 · HUD açık: çentik açılmaz' }[scr];
+    var v = view === 'closed' ? 'open' : view, h = '';
+    setMood(MOOD[v] || 'idle');
+    sayT.textContent = 'Nixy';
+    if (v === 'open') { sayS.textContent = 'Buradayım. Ne yapalım?'; h = composer(false); }
+    if (v === 'quick') { sayS.textContent = 'Hızlı eylemler'; h = composer(true) + grid(); }
+    if (v === 'note') { sayS.textContent = 'Not alıyorum'; h = '<div class="mini"><div class="h">' + ico('note') + 'Not al<button type="button" data-go="quick" aria-label="Geri">‹</button></div><textarea id="nt" rows="2" placeholder="Aklındakini yaz…">Sunum için Q3 grafiğini ekle</textarea><div class="act"><span>Notlarda görünür · yerel</span><button type="button" id="save">Kaydet</button></div></div>'; }
+    if (v === 'remind') { sayS.textContent = 'Ne zaman hatırlatayım?'; h = '<div class="mini"><div class="h">' + ico('bell') + 'Hatırlatıcı<button type="button" data-go="quick" aria-label="Geri">‹</button></div><input value="Ayşe\'ye sunum taslağını gönder" aria-label="Ne hatırlatayım"><div class="chips">' +
+      ['1 saat sonra', 'Bu akşam 20:00', 'Yarın 09:00', 'Tarih seç…'].map(function (c, i) { return '<button type="button" data-c="' + i + '" aria-pressed="' + (i === chosen) + '">' + esc(c) + '</button>'; }).join('') + '</div><div class="act"><span>Zamanı gelince Nixy seslenir · sessiz saatte bekler</span><button type="button" id="save">Kur</button></div></div>'; }
+    if (v === 'saved') { sayS.textContent = 'Kaydettim!'; h = composer(false) + '<div class="toast">✓ Kaydedildi. Geri almak için: "son notu sil".</div>'; }
+    if (v === 'listen') { sayS.textContent = 'Dinliyorum… bitince aynı kısayola bas.'; h = ''; }
+    if (v === 'work') { sayS.textContent = 'Seçili metni özetliyorum…'; h = '<div class="bubble">Bütçe üçüncü çeyrekte %12 arttı; yeni kanal için iki video planlandı.<small>yerel model · 1,2 sn</small></div>'; }
+    if (v === 'done') { sayS.textContent = 'Bitti! 3 görev tamamlandı.'; h = '<div class="bubble"><span>Tıkladım: Dosya, Kaydet</span><span>Yazdım: "Sunum cuma 14:00" ↵</span><small>Not Defteri oturumu bitti (Esc ×3) · 4 eylem</small></div>'; }
+    if (v === 'approval') { sayS.textContent = 'Senin onayın lazım'; h = '<div class="card"><b>#214 · gmail_send_draft</b><p>Ayşe\'ye "Sunum taslağı" e-postası gönderilecek. Bu işlem geri alınamaz.</p><div class="acts"><button type="button" class="ok" id="ok">' + (twoStep ? 'Emin misin? Onayla' : 'Onayla') + '</button><button type="button" class="no" id="no">Reddet</button></div></div>'; }
+    if (v === 'session') { sayS.textContent = 'Not Defteri · serbest çalışma · 5 dk'; h = '<div class="bubble"><span class="timer" id="tm">04:52</span><small>Durdurmak için Esc tuşuna arka arkaya 3 kez bas.</small></div>'; }
+    if (v === 'sleep') { sayS.textContent = 'Sessiz saat · 23:00–07:00'; h = '<div class="bubble">Planlı işler bekliyor; sabah özetini 07:00\'de getiririm.<small>Kısayolla her zaman uyandırabilirsin.</small></div>'; }
+    if (v === 'rejected') { sayS.textContent = 'Tamam, göndermedim.'; h = composer(false); }
+    inner.innerHTML = h; wire();
+  }
+  function wire() {
+    var ci = document.getElementById('ci'); if (ci) ci.oninput = function () { typed = ci.value; ci.closest('.composer').classList.toggle('typing', !!typed); };
+    var qb = document.getElementById('qbtn'); if (qb) qb.onclick = function () { set(st === 'quick' ? 'open' : 'quick'); };
+    inner.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { var g = b.getAttribute('data-go'); if (g === 'note' || g === 'remind' || g === 'quick') set(g); else if (g === 'sum') set('work'); else if (g === 'dict') set('listen'); else if (g === 'appr') set('approval'); }; });
+    inner.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { chosen = Number(b.getAttribute('data-c')); render(); }; });
+    var sv = document.getElementById('save'); if (sv) sv.onclick = function () { st = 'saved'; render(); setTimeout(function () { if (st === 'saved') set('open'); }, 2600); };
+    var ok = document.getElementById('ok'); if (ok) ok.onclick = function () { if (!twoStep) { twoStep = true; render(); } else { twoStep = false; st = 'done'; render(); } };
+    var no = document.getElementById('no'); if (no) no.onclick = function () { twoStep = false; st = 'rejected'; render(); };
+  }
+  function set(s) { st = s; expanded = false; twoStep = false; document.querySelectorAll('[data-st]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-st') === s)); }); render(); }
+  document.querySelectorAll('[data-st]').forEach(function (b) { b.onclick = function () { peek = false; set(b.getAttribute('data-st')); }; });
+  document.querySelectorAll('[data-th]').forEach(function (b) { b.onclick = function () { document.documentElement.setAttribute('data-theme', b.getAttribute('data-th')); document.querySelectorAll('[data-th]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }; });
+  document.querySelectorAll('[data-scr]').forEach(function (b) { b.onclick = function () { scr = b.getAttribute('data-scr'); screen.classList.toggle('fs', scr === 'fs'); screen.classList.toggle('hud', scr === 'hud'); document.querySelectorAll('[data-scr]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); render(); }; });
+  document.getElementById('edgeBtn').onclick = function () { var on = !screen.classList.contains('showedge'); screen.classList.toggle('showedge', on); this.setAttribute('aria-pressed', String(on)); };
+  document.getElementById('x').onclick = function () { peek = false; set('closed'); };
+  island.onmouseenter = island.onclick = function () { expanded = true; render(); };
+  notch.addEventListener('mouseleave', function () { if ((st === 'isl-k1' || st === 'isl-ap') && expanded) setTimeout(function () { expanded = false; render(); }, 900); });
+  // Ust kenar: ~250 ms durunca acilir; centikten ayrilinca ~1 sn sonra kapanir; tam ekranda ve HUD ekraninda ust kenar acmaz
+  var edge = document.getElementById('edge');
+  edge.onmouseenter = function () { if (st !== 'closed' || scr !== 'normal') return; hoverT = setTimeout(function () { peek = true; render(); }, 250); };
+  edge.onmouseleave = function () { clearTimeout(hoverT); };
+  notch.addEventListener('mouseenter', function () { clearTimeout(leaveT); });
+  notch.addEventListener('mouseleave', function () { if (!peek) return; leaveT = setTimeout(function () { peek = false; render(); }, 1000); });
+  document.addEventListener('keydown', function (e) { if (e.ctrlKey && e.altKey && e.code === 'Space' && scr !== 'hud') { e.preventDefault(); peek = false; set('open'); } });
+  // Gozler imleci izler (her Nixy kendi konumuna gore)
+  document.addEventListener('mousemove', function (e) { document.querySelectorAll('[data-nixy], #gal .nixy').forEach(function (n) { var r = n.getBoundingClientRect(); if (!r.width) return;
+    var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * .45), d = Math.max(1, Math.hypot(dx, dy)), k = Math.min(1, d / 220);
+    var p = n.querySelector('.pupils'); if (p) p.style.transform = 'translate(' + (dx / d * 1.6 * k).toFixed(2) + 'px,' + (dy / d * 1.3 * k).toFixed(2) + 'px)'; }); });
+  // Geri sayim (yalniz gorunum)
+  var left = 292; setInterval(function () { left = left > 0 ? left - 1 : 300; var t = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0'); iTimer.textContent = t; var tm = document.getElementById('tm'); if (tm) tm.textContent = t; }, 1000);
+  // Mimik galerisi
+  var G = [['idle', 'Boşta', 'nefes, göz kırpma'], ['listen', 'Dinliyor', 'baş yana eğik'], ['work', 'Çalışıyor', 'koklar gibi sallanır'], ['happy', 'Bitti', 'zıplar, kuyruk sallar'], ['alert', 'Onay', 'dikilir, kuyruk kalkar'], ['session', 'Serbest çalışma', 'gözler kehribar'], ['sleep', 'Sessiz saat', 'uyuyor'], ['sad', 'Reddedildi', 'çöker, kuyruk düşer']];
+  document.getElementById('gal').innerHTML = G.map(function (g) { return '<figure data-m="' + g[0] + '"><div class="nixy" data-mood="' + g[0] + '">' + tpl + '</div><figcaption>' + esc(g[1]) + '</figcaption><small>' + esc(g[2]) + '</small></figure>'; }).join('');
+  document.querySelectorAll('#gal figure').forEach(function (f) { f.onclick = function () { var n = f.querySelector('.nixy'), m = f.getAttribute('data-m'); n.removeAttribute('data-mood'); void n.offsetWidth; n.setAttribute('data-mood', m); }; });
+  var q = new URLSearchParams(location.search); if (q.get('theme')) document.documentElement.setAttribute('data-theme', q.get('theme'));
+  if (q.get('scr')) { var sb = document.querySelector('[data-scr="' + q.get('scr') + '"]'); if (sb) sb.click(); } set(q.get('st') || 'closed');
+})();
+</script>
+</body></html>

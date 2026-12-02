@@ -1,0 +1,44 @@
+{
+  "id": "lemo-hologram-hud",
+  "name": {
+    "tr": "Hologram arayüz",
+    "en": "Sci-fi Hologram HUD"
+  },
+  "family": "cinematic",
+  "category": "Information & Keynote",
+  "fitsTypes": [
+    "code_anim"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": null,
+  "motion": "Only glyph scrambling steps, every frame. Target lock: oversized, rotated 45°, faint; snaps to fit in ~0.2 s (cubic ease-out), flashes white 3 frames on the downbeat. Explode along each piece's assembly axis: the shell slides along its own axis, the contents stay in place and glow. Open over a beat or two, close fast.",
+  "camera": "An orbit camera (yaw, pitch, distance, narrow fov) with a screen position for the target, so the subject can sit beside text. A vocabulary, not a route. Opening and ending come from the topic.",
+  "typography": "Rajdhani, all caps: Light for big numbers and the product name (wide tracking), Medium/SemiBold for labels. Share Tech Mono for micro data (coordinates, counters, zoom). Numbers are monospaced so rolls never jitter; the decimal point is a small square (a glowing \".\" reads as a comma).",
+  "do": [
+    "The subject is always a line wireframe made of light above a round projector pad on a near-black stage, never a rendered object.",
+    "Everything reads as scanned data: a scan plane grows the model, parts pull apart along their assembly axes, numbers are computed on screen.",
+    "Three depth layers are always present: a background dot grid (slow parallax), the subject with its pad and floor, and the foreground HUD (corner brackets, rulers that parallax faster, status text)."
+  ],
+  "avoid": [
+    "Not a type-driven keynote (dark-keynote), not a drafting sheet (blueprint), not a product render (glass-product).",
+    "Target boxes balloon → rest pose, skip internal pieces, long attachments box:false.",
+    "Long diagonal leaders point at the wrong part → ring on the part body, flash the part.",
+    "Two parallel boxes moving don't read as an explode → shell slides on its axis, contents stay and glow."
+  ],
+  "uses": [
+    "Spec walkthroughs",
+    "Launch videos",
+    "Trade shows"
+  ],
+  "promptBlock": "An object is scanned into a glowing wireframe. Target boxes lock onto its parts; each opens in a local exploded view, a leader pulls out, and its number rolls from garbage glyphs into the real value. It may light up, once, into a solid hologram. Look: The subject is always a line wireframe made of light above a round projector pad on a near-black stage, never a rendered object. Everything reads as scanned data: a scan plane grows the model, parts pull apart along their assembly axes, numbers are computed on screen. Three depth layers are always present: a background dot grid (slow parallax), the subject with its pad and floor, and the foreground HUD (corner brackets, rulers that parallax faster, status text). Colour: One cold hue plus one warm accent, both parameters (e.g. mint/orange, violet/lime, ice-blue/red; choose from the subject). The hue carries lines, HUD and fills. The accent is spent on locked values only: a number turns accent-coloured at the frame it becomes true. Nothing else ever uses it. Motion: Only glyph scrambling steps, every frame. Target lock: oversized, rotated 45°, faint; snaps to fit in ~0.2 s (cubic ease-out), flashes white 3 frames on the downbeat.",
+  "source": {
+    "repo": "lemomo-ai/lemo-opuscar",
+    "path": "styles/hologram-hud/STYLE.md",
+    "commit": "143f387ad774525dc9abc0ff05fb5f4bfbaa5f02",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 LemoLab"
+  }
+}

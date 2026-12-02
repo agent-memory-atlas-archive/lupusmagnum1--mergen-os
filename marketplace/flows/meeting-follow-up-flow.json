@@ -1,0 +1,37 @@
+{
+  "name": "meeting-follow-up-flow",
+  "title": "Meeting follow-up (fixed steps)",
+  "description": "Transcribes a meeting recording, drafts the follow-up, waits for your approval, then saves it and adds a to-do.",
+  "inputHint": "Attachment id of the recording (12 digits)",
+  "steps": [
+    {
+      "id": "notes",
+      "tool": "meeting_transcript",
+      "args": {
+        "id": "{{trigger.input}}"
+      }
+    },
+    {
+      "id": "draft",
+      "ai": "From the meeting transcript below, write a short follow-up email in the language of the meeting: thank them, list the agreed next steps with owners and dates, and flag any date that was not confirmed instead of inventing one.\n\nTranscript:\n{{notes}}"
+    },
+    {
+      "id": "review",
+      "approve": "Review the follow-up draft:\n{{draft}}"
+    },
+    {
+      "id": "save",
+      "tool": "note_add",
+      "args": {
+        "text": "Meeting follow-up draft\n\n{{draft}}"
+      }
+    },
+    {
+      "id": "todo",
+      "tool": "todo_add",
+      "args": {
+        "text": "Send the meeting follow-up (draft saved in notes)"
+      }
+    }
+  ]
+}

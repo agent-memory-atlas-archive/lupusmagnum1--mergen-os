@@ -1,0 +1,12 @@
+{
+  "name": "business-new-lead",
+  "title": "B2B Yeni Aday → Davet Taslağı",
+  "description": "Yeni hesap/kişi için kayıtlı bilgileri okuyup ≤300 karakterlik davet notu taslağı hazırlar; onay durağından sonra aktivite notu düşer. Hiçbir mesaj otomatik gönderilmez.",
+  "trigger": { "type": "manual" },
+  "steps": [
+    { "id": "accounts", "tool": "biz_account_list", "args": { "limit": 20 } },
+    { "id": "invite_draft", "ai": "Using ONLY the accounts data below, draft a concise B2B LinkedIn invite note (strictly <= 300 characters, no personal phone/email, no unverified claims): {{accounts}}" },
+    { "id": "review_gate", "approve": "Davet notu taslağını gözden geçirin. Onaylarsanız yalnız yerel aktivite notu kaydedilir; gönderimi siz yaparsınız." },
+    { "id": "log_note", "tool": "biz_activity_log", "args": { "kind": "invite", "channel": "linkedin", "text": "Prepared invite draft: {{invite_draft}}" } }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "productId": "ai-content-os",
+  "version": "1.0.0",
+  "state": "draft",
+  "publicTarget": null,
+  "sections": [
+    { "id": "hero", "headline": "Stop restarting your content every week", "body": "One weekly loop with the prompts, templates and checklists for every step.", "cta": "See what is inside" },
+    { "id": "problem", "headline": "The restart problem", "body": "Ideas, drafts and reposts happen ad hoc. Every piece begins from nothing, so publishing slips." },
+    { "id": "loop", "headline": "Plan, draft, repurpose, review", "body": "Four short sessions. Each one hands a finished object to the next." },
+    { "id": "inside", "headline": "What is inside", "body": "A short guide, 32 prompts in 8 groups, 5 templates and 4 checklists, all in plain Markdown." },
+    { "id": "fit", "headline": "Who it is for", "body": "Solo creators, freelancers and small-business owners who write their own content and already use an AI chat assistant." },
+    { "id": "limits", "headline": "What it does not do", "body": "It does not post for you and it makes no promise about income, followers or reach." },
+    { "id": "sample", "headline": "Try a sample first", "body": "Read the one-page Before You Publish checklist. No sign-up is collected by this page.", "cta": "Read the sample" }
+  ],
+  "experiments": [
+    { "id": "A", "headline": "Stop restarting your content every week", "cta": "Get the pack" },
+    { "id": "B", "headline": "A weekly content routine you can actually finish", "cta": "See what is inside" },
+    { "id": "C", "headline": "Plan, draft, repurpose, review: one loop for solo creators", "cta": "Start your first weekly loop" }
+  ],
+  "leadMagnet": { "file": "lead-magnet.md", "title": "Before You Publish: a one-page checklist", "capture": "none", "note": "No e-mail provider is connected. The sample is shown as plain content; no address is collected or stored." },
+  "consentCopy": "[SELLER TO COMPLETE: privacy notice and consent wording, reviewed for your jurisdiction]",
+  "privacyNote": "Draft wording only. No statement of legal compliance is made."
+}

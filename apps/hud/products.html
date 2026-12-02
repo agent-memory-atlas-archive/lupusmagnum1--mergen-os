@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mergen OS · Products</title>
+<style>
+:root{--bg:rgb(var(--s-surf-07080c));--p:rgb(var(--s-surf-0d1017));--ln:rgba(var(--s-ink),.08);--tx:rgb(var(--s-text-e8ecf2));--mu:rgb(var(--s-mute-8a93a3));--rd:rgb(var(--s-red));--cy:rgb(var(--s-cyan));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,rgba(var(--s-red),.12),transparent),radial-gradient(900px 500px at 0% 110%,rgba(var(--s-cyan),.10),transparent),var(--bg);color:var(--tx);font:14px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+h1{font:600 22px/1.2 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:0 0 4px}
+.sub{color:var(--mu);margin-bottom:22px}a{color:var(--cy)}
+.bar{height:6px;border-radius:0;clip-path:polygon(0 0,calc(100% - 3px) 0,100% 3px,100% 100%,3px 100%,0 calc(100% - 3px));background:rgba(var(--s-ink),.06);overflow:hidden;margin:10px 0 26px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rd),var(--cy));transition:width .6s}
+.card{background:linear-gradient(180deg,rgba(var(--s-ink),.03),transparent),var(--p);border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));padding:18px 20px;margin-bottom:16px;position:relative;font-family:ui-monospace,monospace}
+.card h2{font:600 13px/1 ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;margin:0 0 12px;display:flex;gap:10px;align-items:center}
+.st{font:700 10px/1 ui-monospace,monospace;letter-spacing:.12em;padding:5px 8px;border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));border:1px solid var(--ln);color:var(--mu)}
+.st.ok{color:var(--gr);border-color:rgba(var(--s-green),.4)}.st.wait{color:var(--am);border-color:rgba(var(--s-amber),.4)}
+ol{margin:0 0 12px;padding-left:20px;color:rgb(var(--s-mute-c9d0db))}ol li{margin:4px 0}code{background:rgba(var(--s-ink),.06);padding:1px 6px;border-radius:0;clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px));font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}input{flex:1;min-width:220px;background:rgb(var(--s-surf-0a0c12));border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));color:var(--tx);padding:10px 12px;font:13px ui-monospace,monospace}
+button,.btn{background:rgba(var(--s-cyan),.1);border:1px solid rgba(var(--s-cyan),.45);color:var(--cy);border-radius:0;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));padding:10px 14px;font:700 11px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+button.red{background:rgba(var(--s-red),.1);border-color:rgba(var(--s-red),.5);color:var(--rd)}button:disabled{opacity:.4;cursor:default}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.slot{border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));padding:12px}.slot b{display:block;margin-bottom:6px}
+.note{color:var(--mu);font-size:12px;margin-top:8px}.warn{color:var(--am)}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.k{border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));padding:8px 10px;font:600 11px ui-monospace,monospace;letter-spacing:.06em;display:flex;justify-content:space-between}
+@media(max-width:720px){.slots{grid-template-columns:1fr}.keys{grid-template-columns:repeat(2,1fr)}}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:rgb(var(--s-surf-111622));border:1px solid var(--ln);padding:10px 16px;border-radius:0;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));opacity:0;transition:.3s}.toast.on{opacity:1}
+</style><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><div class="wrap" role="main">
+<h1>Product Factory</h1>
+<div class="sub">Mergen designs, writes and packages digital products. You approve before anything is listed for sale. <a href="/">← Back to HUD</a> · <a href="/setup">Setup</a> · <a href="/launch">Revenue Launch</a></div>
+<div class="card"><h2>New ideas</h2><div class="row">
+<button onclick="ideas('ai')">AI &amp; automation</button><button onclick="ideas('crypto')">Crypto education</button><button onclick="ideas('mergen')">Build your own AI</button><span class="note" id="iNote"></span></div></div>
+<div id="list"></div>
+<div class="card"><h2>Selling</h2><div class="note">To list products automatically, add a Gumroad access token (Gumroad → Settings → Advanced → Applications). Until then, download the PDF and cover here and upload them by hand.</div>
+<div class="row"><input id="GUMROAD_ACCESS_TOKEN" type="password" placeholder="Gumroad access token"><button onclick="saveKey()">Save</button></div></div>
+<div class="toast" id="toast"></div></div>
+<style>.pr{display:grid;grid-template-columns:150px 1fr auto;gap:16px;align-items:center}.pr img{width:150px;border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));border:1px solid var(--ln);background:rgb(var(--s-surf-0a0c12));aspect-ratio:16/9;object-fit:cover}
+.pr h3{margin:0 0 4px;font-size:15px;font-family:ui-monospace,monospace}.pr .m{color:var(--mu);font-size:12px;font-family:ui-monospace,monospace}.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}@media(max-width:720px){.pr{grid-template-columns:1fr}}</style>
+<script>
+const $=id=>document.getElementById(id);
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2600)}
+const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const ST={idea:'IDEA',building:'BUILDING…',ready:'READY',listed:'LISTED',failed:'FAILED'};
+async function load(){ const ps=await (await fetch('/api/products')).json();
+  $('list').innerHTML=ps.map(p=>`<div class="card pr">${p.status==='ready'||p.status==='listed'?`<img src="/api/product/${p.id}/cover" alt="">`:'<div style="width:150px;aspect-ratio:16/9;border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));border:1px dashed var(--ln)"></div>'}
+  <div><h3>#${p.id} ${esc(p.title)}</h3><div class="m">${esc(p.subtitle)}</div><div class="m">${p.kind.replace('_',' ')} · ${p.niche} · $${p.price}${p.pages?' · ~'+p.pages+' pages':''}${p.error?' · <span style="color:#ff3056">'+esc(p.error)+'</span>':''}</div></div>
+  <div class="acts"><span class="st ${p.status==='ready'||p.status==='listed'?'ok':p.status==='building'?'wait':''}">${ST[p.status]||p.status}</span>
+  ${p.status==='idea'||p.status==='failed'?`<button onclick="build(${p.id})">Build</button>`:''}
+  ${p.status==='ready'||p.status==='listed'?`<a class="btn" href="/api/product/${p.id}/pdf" target="_blank">PDF</a><a class="btn" href="/api/product/${p.id}/cover" download>Cover</a>`:''}</div></div>`).join('')||'<div class="card note">No products yet. Pick a niche above to get ideas.</div>'; }
+async function ideas(n){ $('iNote').textContent='Thinking…'; const r=await fetch('/api/products',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ideas:n})}); $('iNote').textContent=r.ok?'':'Failed'; load(); }
+async function build(id){ await fetch('/api/products',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({build:id})}); toast('Building #'+id+' — takes a few minutes'); setTimeout(load,800); }
+async function saveKey(){ const v=$('GUMROAD_ACCESS_TOKEN').value.trim(); if(!v) return; const r=await fetch('/api/setup/key',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'GUMROAD_ACCESS_TOKEN',value:v})}); $('GUMROAD_ACCESS_TOKEN').value=''; toast(r.ok?'Saved':'Failed'); }
+load(); setInterval(load,6000);
+</script><script>(function(){ if(!/[?&]embed=1/.test(location.search)||window.top===window) return; document.documentElement.classList.add('embed');
+ const st=document.createElement('style'); st.textContent='.sub a[href="/"]{display:none}'; document.head.appendChild(st);
+ document.addEventListener('click',e=>{ const a=e.target.closest('a'); if(!a) return; const h=a.getAttribute('href')||''; if(h==='/'){ e.preventDefault(); parent.postMessage({mergen:'close'},location.origin); }
+   else if(/^\/(performance|products|setup)$/.test(h)){ e.preventDefault(); parent.postMessage({mergen:'open',url:h,title:a.textContent},location.origin); }
+   else if(/^https?:/.test(h)&&!a.target){ a.target='_blank'; a.rel='noopener'; } },true); })();</script><script src="/assets/hud-tabs.js" defer></script>
+</body></html>

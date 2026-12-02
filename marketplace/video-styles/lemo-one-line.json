@@ -1,0 +1,49 @@
+{
+  "id": "lemo-one-line",
+  "name": {
+    "tr": "Tek çizgi",
+    "en": "One-line Drawing"
+  },
+  "family": "cinematic",
+  "category": "Hand-drawn & Painting",
+  "fitsTypes": [
+    "code_anim"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": {
+    "bg": "#F4EFE4",
+    "fg": "#1D1A17",
+    "accent": []
+  },
+  "motion": "Timing = chapter windows + curvature: within a window, time per point is weighted by 1 + K·turn (sharp turns get more time, smoothed so speed never jumps). A stop is two marks at the same place. Speeds: ~300–700 units/s for travelling lines, ~50–150 for small details. The most important stroke is usually the slowest. Retracing over an existing line is legal and invisible (it only thickens slightly).",
+  "camera": "A vocabulary, not a route.",
+  "typography": "Text is written, like the line: a handwriting face (e.g. Hold ≥ max(1.8 s, speech + 0.6 s). Titles in a monoline connected script (e.g. Sacramento: itself a one-line drawing), written on in empty paper away from the drawing, gone before the camera moves into them.",
+  "do": [
+    "One continuous line on warm white paper. The pen never lifts: in code the whole film can literally be one point array, from the first touch of the nib to the last frame.",
+    "Everything is a line: characters, places, objects, even time. No fills, no shading, no second line weight, no background art.",
+    "We watch the line being drawn: the camera follows the nib with a little lag and anticipation.",
+    "Besides ink there is only the paper and a soft shadow of the pen (the real world above the paper). One accent colour at most, used once."
+  ],
+  "avoid": [
+    "Not a whiteboard explainer (no hand, no marker, no erasing, no text-heavy boards), not ink wash (no tones, no brush bloom as a look), not a line-art animation with cuts and many strokes.",
+    "Stray connectors ruin a reveal: every extra line reads as a wrinkle, beard or mask. Fix the topology (where each chapter enters and leaves), not the drawing.",
+    "Each region of a final picture is drawn exactly once; connectors must fall on natural lines of that picture.",
+    "Test the reveal early and often: render the whole path at once at final scale after every change."
+  ],
+  "uses": [
+    "Brand stories",
+    "Life milestones",
+    "Minimal ads"
+  ],
+  "promptBlock": "A single ink line that never leaves the paper. Everything on screen is that one line being drawn; scenes don't cut, they morph. Look: One continuous line on warm white paper. The pen never lifts: in code the whole film can literally be one point array, from the first touch of the nib to the last frame. Everything is a line: characters, places, objects, even time. No fills, no shading, no second line weight, no background art. We watch the line being drawn: the camera follows the nib with a little lag and anticipation. Colour: Ink on paper. A warm black (around #1D1A17) on warm white; nothing else fills the frame. One accent at most, used once, on a stretch of the line that means something; it returns to ink afterwards and stays visible in the final picture if the picture is revealed. Motion: Timing = chapter windows + curvature: within a window, time per point is weighted by 1 + K·turn (sharp turns get more time, smoothed so speed never jumps). A stop is two marks at the same place. Speeds: ~300–700 units/s for travelling lines, ~50–150 for small details. The most important stroke is usually the slowest.",
+  "source": {
+    "repo": "lemomo-ai/lemo-opuscar",
+    "path": "styles/one-line/STYLE.md",
+    "commit": "143f387ad774525dc9abc0ff05fb5f4bfbaa5f02",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 LemoLab"
+  }
+}

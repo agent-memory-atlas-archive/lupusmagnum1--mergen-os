@@ -1,0 +1,36 @@
+{
+  "id": "mg-variety-captions",
+  "name": {
+    "tr": "Şov altyazısı",
+    "en": "Variety Show Kinetic Captions (Hanazi)"
+  },
+  "family": "kinetic",
+  "category": "Motion graphics",
+  "fitsTypes": [
+    "kinetic",
+    "code_anim"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": null,
+  "motion": "moments synced to beats: title \"\" (fill gradient + thick white stroke + coloured outer stroke + drop shadow, rounded heavy font), \"\" bouncing question marks, \"!!\" inside a radial with speed lines + flash, \"\" small aside, \"\" with sparkles, sweat drops, a \"\" stamp. Motion: pop 0 → 1.15 → 1.0 in ~8 frames, per-character bounce with 2-frame stagger, slight rotation, gentle wiggle while holding; appear",
+  "camera": "",
+  "typography": "moments synced to beats: title \"\" (fill gradient + thick white stroke + coloured outer stroke + drop shadow, rounded heavy font), \"\" bouncing question marks, \"!!\" inside a radial with speed lines + flash, \"\" small aside, \"\" with sparkles, sweat drops, a \"\" stamp.",
+  "do": [
+    "Base layer that feels like footage: CC0/PD cat or dog photos from /assets/images with slow Ken Burns, subtle handheld shake, snap punch-in zooms on 'moments' (you may also build a stylised scene if photos look weak).",
+    "moments synced to beats: title \"\" (fill gradient + thick white stroke + coloured outer stroke + drop shadow, rounded heavy font), \"\" bouncing question marks, \"!!\" inside a radial with speed lines + flash, \"\" small aside, \"\" with sparkles, sweat drops, a \"\"…",
+    "Motion: pop 0 → 1.15 → 1.0 in ~8 frames, per-character bounce with 2-frame stagger, slight rotation, gentle wiggle while holding; appear 2–3 frames after the audio/visual moment. High-saturation pink/yellow/cyan with white strokes."
+  ],
+  "avoid": [],
+  "uses": [],
+  "promptBlock": "Variety Show Kinetic Captions (Hanazi). Idea: vlog in its native habitat — reactive captions over a pet vlog. Look: Base layer that feels like footage: CC0/PD cat or dog photos from /assets/images with slow Ken Burns, subtle handheld shake, snap punch-in zooms on 'moments' (you may also build a stylised scene if photos look weak). moments synced to beats: title \"\" (fill gradient + thick white stroke + coloured outer stroke + drop shadow, rounded heavy font), \"\" bouncing question marks, \"!!\" inside a radial with speed lines + flash, \"\" small aside, \"\" with sparkles, sweat drops, a \"\"… Motion: pop 0 → 1.15 → 1.0 in ~8 frames, per-character bounce with 2-frame stagger, slight rotation, gentle wiggle while holding; appear 2–3 frames after the audio/visual moment. High-saturation pink/yellow/cyan with white strokes. Route: HTML DOM/SVG: multi-layer text-stroke components + spring pops + SVG burst/sweat/sparkle decorations over a pet-vlog footage layer (CC0 photos with Ken Burns + handheld shake + punch-ins).",
+  "source": {
+    "repo": "Vincentwei1021/mg-styles-15",
+    "path": "prompts/18-hanazi.md",
+    "commit": "269f6ed788cf60aaf9c276b110c548d6e7d353e1",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 Vincentwei1021"
+  }
+}

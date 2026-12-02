@@ -1,0 +1,26 @@
+{
+  "name": "paper-trading-analyst",
+  "version": "1.0.0",
+  "description": "Paper trading kayitlarini salt-okunur analiz eder; emir vermez, borsa uc noktasi cagirmaz, tavsiye vermez.",
+  "risk": "read",
+  "defaultMode": "active",
+  "requiresApproval": false,
+  "externalEffects": false,
+  "allowedTools": [],
+  "blockedTools": [
+    "youtube_publish",
+    "trade_market",
+    "run_powershell"
+  ],
+  "inputs": [],
+  "outputs": [
+    "analiz",
+    "komisyon senaryosu"
+  ],
+  "evidence": [
+    "skill_runs",
+    "trust_ledger"
+  ],
+  "rollback": "Salt-okunur; geri alinacak etki yok.",
+  "testModeBehavior": "run"
+}

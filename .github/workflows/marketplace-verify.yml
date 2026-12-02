@@ -1,0 +1,18 @@
+# Mergen magaza katalogu: YALNIZ dogrulama (imza, paket SHA-256, SKILL.md adi). Gizli anahtar burada yoktur ve olmamalidir.
+name: marketplace-verify
+on:
+  push:
+    paths: ['marketplace/**', 'config/marketplace-keys.json', 'services/skills/catalog.js', 'scripts/catalog-verify.js']
+  pull_request:
+    paths: ['marketplace/**', 'config/marketplace-keys.json', 'services/skills/catalog.js', 'scripts/catalog-verify.js']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/catalog-verify.js marketplace

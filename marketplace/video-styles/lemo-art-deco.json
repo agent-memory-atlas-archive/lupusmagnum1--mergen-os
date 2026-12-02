@@ -1,0 +1,45 @@
+{
+  "id": "lemo-art-deco",
+  "name": {
+    "tr": "Art Deco",
+    "en": "Art Deco"
+  },
+  "family": "cinematic",
+  "category": "Graphic & Type",
+  "fitsTypes": [
+    "code_anim",
+    "kinetic"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": null,
+  "motion": "A stepped camera reads as stutter. Everything unfolds from the centre: a point → a hairline → bars open symmetrically → text rises → wings and sparkle. Bulbs have an ignition overshoot (~1.6× flash settling in ~0.18 s) and a relay \"chunk\"; once a sign is lit, a fast chase may run across it.",
+  "camera": "A vocabulary, not a route. Opening and ending come from the topic.",
+  "typography": "Titles are architecture: a stepped gold title bar over an arch or sunburst, optional badge and wings; drawn on in gold, then a sheen sweep. Hold ≥ max(1.8 s, speech + 0.6 s).",
+  "do": [
+    "A world built from gold keylines on warm black, filled with airbrushed hard-edged volumes (Cassandre, Lempicka), organised around one vertical axis.",
+    "Ornament is the picture: sunbursts are backgrounds, stepped arches are frames, a dial is a progress bar, a bulb marquee is a reveal.",
+    "Motion is mechanical and symmetrical: things unfold from the centre, doors split along the seam, lights switch on in counted order."
+  ],
+  "avoid": [
+    "Not a gold-foil slideshow (things move and have volume), not Art Nouveau (no whiplash curves, no flowers), not a flat vector poster (volumes are airbrushed and rimmed), not a 60s spy title (no…",
+    "Bulb signs from glyph skeletons break on curves (G, S, R): Zhang–Suen staircase pixels fool a neighbour-count junction test → use the crossing number and weld chain ends within ~14 px.",
+    "A generic cartoon character looks pasted in → characters are deco (§2).",
+    "Fish-scale reads as brickwork → lower half-circles row by row, each overlapping the previous row, plus an inner arc."
+  ],
+  "uses": [
+    "Luxury & hospitality",
+    "Galas",
+    "Invitations"
+  ],
+  "promptBlock": "Black lacquer, engraved gold line and airbrushed geometry: a 1930s poster that moves. Every composition has a centre axis, transitions open or close along it, and light arrives as bulbs switching on one by one. Look: A world built from gold keylines on warm black, filled with airbrushed hard-edged volumes (Cassandre, Lempicka), organised around one vertical axis. Ornament is the picture: sunbursts are backgrounds, stepped arches are frames, a dial is a progress bar, a bulb marquee is a reveal. Motion is mechanical and symmetrical: things unfold from the centre, doors split along the seam, lights switch on in counted order. Colour: Three constants: warm black ground, gold line and metal, ivory for paper, gloves, light and type. One saturated accent reserved for the protagonist (or the one object the story follows). It is the only large saturated area, so the eye finds it in any wide shot. Motion: A stepped camera reads as stutter. Everything unfolds from the centre: a point → a hairline → bars open symmetrically → text rises → wings and sparkle.",
+  "source": {
+    "repo": "lemomo-ai/lemo-opuscar",
+    "path": "styles/art-deco/STYLE.md",
+    "commit": "143f387ad774525dc9abc0ff05fb5f4bfbaa5f02",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 LemoLab"
+  }
+}

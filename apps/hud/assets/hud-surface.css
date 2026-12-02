@@ -1,0 +1,341 @@
+/* Mergen HUD — gomulu sayfa yuzeyi. YALNIZCA HUD icindeki iframe sheet'te (?embed=1) etkin: hud-surface.js <html>'e
+   .hx-embed ekler. Bagimsiz (standalone) sayfalar degismez. Is mantigi, dugme isleyicileri veya uclar degismez;
+   yalnizca renk, cam yuzey, form kontrolleri, odak ve kaydirma cubugu. */
+html.hx-embed{
+  --bg:rgb(var(--s-surf-05070b)); --p:rgba(var(--s-surf-0d1016),.74); --ln:rgba(var(--s-ink),.09); --tx:rgb(var(--s-text-e8ecf2)); --mu:rgb(var(--s-mute-a3acba));
+  --cy:rgb(var(--s-cyan)); --rd:rgb(var(--s-red)); --gr:rgb(var(--s-green)); --am:rgb(var(--s-amber));
+  --hs-glass:rgba(var(--s-surf-0d1016),.74); --hs-field:rgba(var(--s-surf-07090e),.78); --hs-field-line:rgba(var(--s-ink),.14); --hs-focus:rgb(var(--s-cyan)); --hs-neutral:rgb(var(--s-mute-8a93a3));
+  color-scheme:dark;
+  background:radial-gradient(1100px 600px at 82% -12%,rgba(var(--s-red),.09),transparent 70%),radial-gradient(900px 520px at -5% 112%,rgba(var(--s-cyan),.08),transparent 70%),rgb(var(--s-surf-05070b));
+  scrollbar-color:rgba(var(--s-ink),.18) transparent; scrollbar-width:thin;
+}
+html.hx-embed body{background:transparent!important;color:var(--tx)}
+html.hx-embed #hxAmbient{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;opacity:.55}
+html.hx-embed .hx-standalone-only{display:none!important}
+
+/* Tipografi: ana HUD olcegi */
+html.hx-embed h1{font-weight:700;letter-spacing:.01em;font-size:clamp(20px,2.2vw,26px)}
+html.hx-embed h2{letter-spacing:.01em}
+
+/* Cam kartlar */
+html.hx-embed .card{background:var(--hs-glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:inset 0 1px 0 rgba(var(--s-ink),.04),0 10px 30px rgba(var(--s-shade),.28);border-color:rgba(var(--s-ink),.09)}
+
+/* Form kontrolleri: tarayici varsayilani beyaz kutu yok. Renkler kesin; dolgu/yazi tipi yalniz sayfada tanimli degilse. */
+:where(html.hx-embed) :where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){padding:8px 11px;font:inherit;border-radius:10px}
+html.hx-embed input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),
+html.hx-embed select,html.hx-embed textarea{background-color:var(--hs-field);color:var(--tx);border:1px solid var(--hs-field-line);box-shadow:inset 0 1px 0 rgba(var(--s-ink),.03);max-width:100%;box-sizing:border-box}
+html.hx-embed ::placeholder{color:rgba(var(--s-text-e8ecf2),.55);opacity:1}
+html.hx-embed textarea{resize:vertical;min-height:44px}
+html.hx-embed select{appearance:none;-webkit-appearance:none;padding-right:32px;background-repeat:no-repeat;background-position:right 11px center;background-size:12px 12px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4.5l4 4 4-4' fill='none' stroke='%2328d9ec' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+html.hx-embed[dir="rtl"] select{padding-right:11px;padding-left:32px;background-position:left 11px center}
+html.hx-embed option,html.hx-embed optgroup{background:rgb(var(--s-surf-0b0e14));color:rgb(var(--s-text-e8ecf2))}
+html.hx-embed input:hover:not(:disabled),html.hx-embed select:hover:not(:disabled),html.hx-embed textarea:hover:not(:disabled){border-color:rgba(var(--s-cyan),.32)}
+html.hx-embed input:focus-visible,html.hx-embed select:focus-visible,html.hx-embed textarea:focus-visible{outline:2px solid var(--hs-focus);outline-offset:1px;border-color:rgba(var(--s-cyan),.6)}
+html.hx-embed input:user-invalid,html.hx-embed textarea:user-invalid,html.hx-embed select:user-invalid{border-color:rgba(var(--s-amber),.7)}
+html.hx-embed [aria-invalid="true"]{border-color:rgba(var(--s-red),.75)!important}
+html.hx-embed input:disabled,html.hx-embed select:disabled,html.hx-embed textarea:disabled{opacity:.5;cursor:not-allowed}
+html.hx-embed input[type=checkbox],html.hx-embed input[type=radio],html.hx-embed input[type=range]{accent-color:var(--cy)}
+html.hx-embed input[type=checkbox]:focus-visible,html.hx-embed input[type=radio]:focus-visible{outline:2px solid var(--hs-focus);outline-offset:2px}
+
+/* Dugmeler: mevcut renk/anlam korunur (pri/danger vb.); yalniz odak halkasi ve devre disi gorunumu */
+html.hx-embed button:focus-visible,html.hx-embed a:focus-visible,html.hx-embed summary:focus-visible{outline:2px solid var(--hs-focus);outline-offset:2px}
+html.hx-embed button:disabled{opacity:.45;cursor:not-allowed}
+
+/* Tablolar, listeler, ayrintilar, kod */
+html.hx-embed table{border-color:var(--ln)}
+html.hx-embed th{color:var(--mu);font-weight:600}
+html.hx-embed th,html.hx-embed td{border-color:var(--ln)}
+html.hx-embed details>summary{cursor:pointer}
+html.hx-embed code,html.hx-embed pre{background:rgba(var(--s-ink),.04);border-radius:6px}
+html.hx-embed code{padding:1px 5px}
+
+/* Bos durumlar */
+html.hx-embed .empty,html.hx-embed .muted:only-child{color:var(--hs-neutral)}
+
+/* Kucuk ekran / %200 yakinlastirma: yatay tasma yok */
+html.hx-embed body{overflow-x:hidden;overflow-wrap:anywhere}
+html.hx-embed img,html.hx-embed video,html.hx-embed canvas:not(#hxAmbient){max-width:100%}
+
+@media (prefers-reduced-motion:reduce){html.hx-embed #hxAmbient{display:none}}
+html.hx-embed.hx-motion-off #hxAmbient{display:none}
+
+/* Crimson surekliligi (ana HUD panel dili): sayfa basligi izi ve kart kenar sicakligi. Durum renkleri degismez. */
+html.hx-embed h1::after{content:"";display:block;width:72px;height:2px;margin-top:8px;border-radius:2px;background:linear-gradient(90deg,rgb(var(--s-red)),transparent)}
+html.hx-embed .card:hover{border-color:rgba(var(--s-red),.28)}
+/* HUD v2: her sayfada ana HUD'nin kizil dili. Kart kenarinda kisa kizil iz, bolum basliginda kizil nokta, yuvarlak koseler. Durum renkleri degismez. */
+html.hx-embed .card{position:relative;border-radius:14px}
+html.hx-embed .card::after{content:"";position:absolute;left:-1px;top:16px;width:2px;height:22px;border-radius:2px;background:rgb(var(--s-red));box-shadow:0 0 10px rgba(var(--s-red),.55);pointer-events:none}
+html.hx-embed[dir="rtl"] .card::after{left:auto;right:-1px}
+html.hx-embed h2::before{content:"";display:inline-block;width:6px;height:6px;margin-right:8px;border-radius:50%;background:rgb(var(--s-red));box-shadow:0 0 8px rgba(var(--s-red),.65);vertical-align:middle}
+html.hx-embed[dir="rtl"] h2::before{margin-right:0;margin-left:8px}
+html.hx-embed h1{text-shadow:0 0 22px rgba(var(--s-red),.18)}
+
+/* ---------- Eylem dugmesi aileleri (yalniz gorunum; isleyici, id, data-a, uc ve etkin/devre disi kosullari ayni) ---------- */
+/* Birincil guvenli eylem: tam cyan blok yerine koyu HUD merkezi + kontrollu teal kenar; metin buz beyazi (#E8F7FA). */
+html.hx-embed{--hs-ice:rgb(var(--s-acc-e8f7fa)); --hs-btn-c1:rgb(var(--s-surf-101722)); --hs-btn-c2:rgb(var(--s-surf-0a1018)); --hs-btn-sh:rgb(var(--s-surf-07131b))}
+html.hx-embed button.primary{
+  background:linear-gradient(180deg,var(--hs-btn-c1),var(--hs-btn-c2)) padding-box,
+    linear-gradient(135deg,rgba(var(--s-cyan),.85),rgba(var(--s-cyan),.22) 45%,rgba(var(--s-cyan),.6)) border-box!important;
+  border:1px solid transparent!important;color:var(--hs-ice)!important;border-radius:0!important;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px))!important;
+  box-shadow:0 6px 16px var(--hs-btn-sh),inset 0 0 14px rgba(var(--s-cyan),.1)!important}
+html.hx-embed button.primary:hover:not(:disabled){box-shadow:0 6px 18px var(--hs-btn-sh),inset 0 0 18px rgba(var(--s-cyan),.2)!important}
+/* Onay gerektiren baglanti: ayni koyu teal aile + amber onay isareti (sol ic kenar); otomatik onay gibi gorunmez */
+html.hx-embed button.primary[data-a="connect"]{box-shadow:0 6px 16px var(--hs-btn-sh),inset 3px 0 0 rgba(var(--s-amber),.85),inset 0 0 14px rgba(var(--s-cyan),.08)!important}
+html.hx-embed[dir="rtl"] button.primary[data-a="connect"]{box-shadow:0 6px 16px var(--hs-btn-sh),inset -3px 0 0 rgba(var(--s-amber),.85),inset 0 0 14px rgba(var(--s-cyan),.08)!important}
+/* Eski parlak cyan -> kirmizi gecisli dugmeler (Setup Wizard ilerle, Long videos birincil): koyu HUD -> dusuk yogunluklu crimson kenar */
+html.hx-embed[data-hx-page="welcome"] .btn:not(.ghost),html.hx-embed button.pri{
+  background:linear-gradient(180deg,var(--hs-btn-c1),var(--hs-btn-c2)) padding-box,
+    linear-gradient(120deg,rgba(var(--s-red),.75),rgba(var(--s-red),.2) 50%,rgba(var(--s-red),.55)) border-box!important;
+  border:1px solid transparent!important;color:var(--hs-ice)!important;border-radius:0!important;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))!important;
+  box-shadow:0 6px 16px var(--hs-btn-sh),inset 0 0 14px rgba(var(--s-red),.08)!important}
+html.hx-embed[data-hx-page="welcome"] .btn:not(.ghost):hover:not(:disabled),html.hx-embed button.pri:hover:not(:disabled){box-shadow:0 6px 18px var(--hs-btn-sh),inset 0 0 18px rgba(var(--s-red),.16)!important}
+/* Yikici/riskli eylemler kendi crimson ailesinde kalir; metin pembe degil buz beyazi */
+html.hx-embed button.danger,html.hx-embed button.red{color:var(--hs-ice)!important;border-color:rgba(var(--s-red),.6)!important;background:rgba(var(--s-red),.08)!important}
+html.hx-embed button.ok{background:linear-gradient(180deg,rgb(var(--s-surf-0e1d17)),rgb(var(--s-surf-07120e)))!important;border:1px solid rgba(var(--s-green),.75)!important;color:var(--hs-ice)!important;box-shadow:0 0 14px rgba(var(--s-green),.35),inset 0 0 10px rgba(var(--s-green),.12)!important}
+html.hx-embed button.no{background:linear-gradient(180deg,rgb(var(--s-surf-1f0d13)),rgb(var(--s-surf-12070a)))!important;border:1px solid rgba(var(--s-red),.75)!important;color:var(--hs-ice)!important;box-shadow:0 0 14px rgba(var(--s-red),.35),inset 0 0 10px rgba(var(--s-red),.12)!important}
+html.hx-embed button:disabled{color:rgba(var(--s-acc-e8f7fa),.6)!important}
+@media (prefers-reduced-motion:reduce){html.hx-embed button{transition:none!important}}
+
+/* ---------- Crimson/kirmizi yuzeylerde metin: pembe yerine buz beyazi ---------- */
+html.hx-embed .warn:not(:empty){color:var(--hs-ice)}
+html.hx-embed .err{color:var(--hs-ice)!important;border-left:2px solid rgba(var(--s-red),.75);padding-left:7px}
+html.hx-embed .meta span.bad{color:var(--hs-ice)!important}
+/* Ancak amber renkli anlamsal uyari metinleri (".warn" bir metin rengi olarak kullanildiginda) amber kalir */
+html.hx-embed[data-hx-page="performance"] .warn,html.hx-embed[data-hx-page="products"] .warn,html.hx-embed[data-hx-page="setup"] .warn,
+html.hx-embed[data-hx-page="safety"] .warn,html.hx-embed[data-hx-page="operator"] .warn,html.hx-embed[data-hx-page="creator"] .warn,
+html.hx-embed[data-hx-page="devops"] .warn,html.hx-embed[data-hx-page="skills"] .warn,html.hx-embed[data-hx-page="privacy"] .warn{color:var(--am)}
+
+/* ---------- Dekoratif amber cerceveler -> ana HUD crimson (anlamsal amber durumlar degismez) ---------- */
+/* LLM bulut bilgi notu ve Social aciklama bandi bilgi amacli cercevelerdir (durum degil) */
+html.hx-embed[data-hx-page="llm"] .warn,html.hx-embed[data-hx-page="social"] .banner{
+  border-color:rgba(var(--s-red),.45)!important;background:rgba(var(--s-red),.06)!important;color:var(--hs-ice)}
+
+/* ---------- HUD v2: acik tema gomulu sayfalarda da gecerli (koyu tema degismez) ---------- */
+html.hx-embed[data-theme="light"]{
+  --bg:rgb(var(--s-text-e9ecf2)); --p:rgba(var(--s-ink),.78); --ln:rgba(var(--s-surf-0f172a),.14); --tx:rgb(var(--s-surf-1d2736)); --mu:rgb(var(--s-mute-566273));
+  --cy:rgb(var(--s-acc-077a91)); --rd:rgb(var(--s-acc-d61f45)); --gr:rgb(var(--s-acc-04805e)); --am:rgb(var(--s-acc-a85507));
+  --hs-glass:rgba(var(--s-ink),.78); --hs-field:rgb(var(--s-ink)); --hs-field-line:rgba(var(--s-surf-0f172a),.2); --hs-focus:rgb(var(--s-acc-077a91)); --hs-neutral:rgb(var(--s-mute-667284));
+  --hs-ice:rgb(var(--s-surf-1d2736)); --hs-btn-c1:rgb(var(--s-ink)); --hs-btn-c2:rgb(var(--s-text-f1f3f7)); --hs-btn-sh:rgba(var(--s-surf-0f172a),.10);
+  color-scheme:light;
+  background:radial-gradient(1100px 600px at 82% -12%,rgba(var(--s-acc-d61f45),.07),transparent 70%),radial-gradient(900px 520px at -5% 112%,rgba(var(--s-acc-077a91),.07),transparent 70%),rgb(var(--s-text-e9ecf2));
+  scrollbar-color:rgba(var(--s-surf-0f172a),.25) transparent;
+}
+html.hx-embed[data-theme="light"] .card{box-shadow:inset 0 1px 0 rgba(var(--s-ink),.6),0 10px 26px rgba(var(--s-surf-0f172a),.08);border-color:rgba(var(--s-surf-0f172a),.12)}
+html.hx-embed[data-theme="light"] ::placeholder{color:rgb(var(--s-mute-7a8594))}
+html.hx-embed[data-theme="light"] option,html.hx-embed[data-theme="light"] optgroup{background:rgb(var(--s-ink));color:rgb(var(--s-surf-1d2736))}
+html.hx-embed[data-theme="light"] code,html.hx-embed[data-theme="light"] pre{background:rgba(var(--s-surf-0f172a),.06)}
+html.hx-embed[data-theme="light"] button:disabled{color:rgba(var(--s-surf-1d2736),.55)!important}
+html.hx-embed[data-theme="light"] #hxAmbient{opacity:.22}
+html.hx-embed[data-theme="light"] .card::after,html.hx-embed[data-theme="light"] h2::before{background:rgb(var(--s-acc-d61f45));box-shadow:none}
+html.hx-embed[data-theme="light"] h1{text-shadow:none}
+
+/* ---------- Sistem sayfalari sade duzen (2026-10-16, docs/SISTEM-MERKEZI-SADELESTIRME-PLANI.md §3.2-3.3) ----------
+   Hem bagimsiz hem gomulu sayfada, iki temada gecerli (yalniz bu siniflari kullanan yeni ogeleri bicimler; mevcut ogeler ve koyu tema degismez). Yalniz sayfalarin ortak degiskenleri (--cy --am --rd --mu --ln --p --tx); yeni renk yok.
+   .hx-intro: "bu sayfa ne ise yarar"; .hx-ex: her ayarin uc satiri (Ne yapar / Acinca-degistirince / Geri alma); .hx-bdg: rozetler;
+   details.hx-adv: kapali baslayan "Gelismis" bolumu (teknik kartlar icinde aynen durur). */
+.hx-intro{margin:0 0 14px;color:var(--mu);font-size:14px;max-width:72ch}
+.hx-ex{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:10px 0 0;font-size:12.5px;color:var(--mu)}
+.hx-ex dt{font:600 10.5px ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--mu);opacity:.8;padding-top:2px}
+.hx-ex dd{margin:0}
+.hx-bdg{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 0}
+.hx-b{font:600 9.5px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:0!important;clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px))!important;border:1px solid var(--ln);color:var(--mu)}
+.hx-b.loc{color:var(--cy);border-color:color-mix(in srgb,var(--cy) 45%,transparent)}
+.hx-b.cloud{color:var(--am);border-color:color-mix(in srgb,var(--am) 50%,transparent)}
+.hx-b.cost{color:var(--am);border-color:color-mix(in srgb,var(--am) 50%,transparent);background:color-mix(in srgb,var(--am) 8%,transparent)}
+.hx-b.appr{color:var(--rd);border-color:color-mix(in srgb,var(--rd) 55%,transparent)}
+.hx-b.undo{color:var(--rd);border-color:color-mix(in srgb,var(--rd) 55%,transparent);background:color-mix(in srgb,var(--rd) 8%,transparent)}
+.hx-b.rst{color:var(--mu);border-color:var(--ln)}
+details.hx-adv{border:1px solid var(--ln);border-radius:0!important;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))!important;padding:10px 14px;margin:14px 0}
+details.hx-adv>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;color:var(--mu)}
+details.hx-adv>summary::-webkit-details-marker{display:none}
+details.hx-adv>summary::before{content:"\203a";display:inline-block;transition:transform .2s;color:var(--rd);font-size:16px}
+details.hx-adv[open]>summary::before{transform:rotate(90deg)}
+details.hx-adv>summary b{font:600 10.5px ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase}
+details.hx-adv>summary small{margin-left:auto;font-size:12px;opacity:.85;text-align:right}
+html[dir="rtl"] details.hx-adv>summary small{margin-left:0;margin-right:auto;text-align:left}
+.hx-advnote{margin:10px 0 0;color:var(--mu);font-size:12.5px}
+details.hx-adv summary:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+@media (max-width:640px){.hx-ex{grid-template-columns:1fr}.hx-ex dt{padding-top:6px}}
+@media (prefers-reduced-motion:reduce){details.hx-adv>summary::before{transition:none}}
+
+/* ---------- Sayfa iskeleti kiti (U2, docs/ARAYUZ-SADELESTIRME-PLANI.md §6) ve ekran okuyucu (V4 §10) ----------
+   Hem bagimsiz hem gomulu sayfada, iki temada; yalniz bu siniflari kullanan ogeler bicimlenir (mevcut ogeler ve koyu tema degismez).
+   .hx-list gruplu liste (iOS Ayarlar gibi), .hx-row satir (simge · ad · deger · ›), .hx-toggle anahtar (role="switch"),
+   .hx-empty bos durum, .hx-result sonuc karti (ne oldu, nerede, geri al), .hx-sr yalniz ekran okuyucuya gorunen metin.
+   Yalniz sayfalarin ortak degiskenleri (--cy --rd --mu --ln --p --tx --gr --am); yeni renk yok. */
+.hx-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.hx-list{list-style:none;margin:8px 0 18px;padding:0;border:1px solid var(--ln);border-radius:0!important;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))!important;background:var(--p);overflow:hidden}
+.hx-list-h{margin:18px 4px 6px;font:600 10.5px ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mu)}
+.hx-row{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;color:var(--tx);text-decoration:none;border-top:1px solid var(--ln);background:transparent;width:100%;font:inherit;text-align:inherit;box-sizing:border-box}
+.hx-list>.hx-row:first-child,.hx-list>li:first-child>.hx-row{border-top:0}
+a.hx-row,button.hx-row{cursor:pointer}
+html a.hx-row,html a.hx-row:visited{color:var(--tx)}
+a.hx-row:hover,button.hx-row:hover{background:color-mix(in srgb,var(--cy) 6%,transparent)}
+.hx-row .hx-ic{flex:0 0 auto;width:22px;text-align:center;color:var(--cy)}
+.hx-row .hx-nm{flex:1 1 auto;min-width:0}
+.hx-row .hx-nm small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
+.hx-row .hx-val{flex:0 0 auto;color:var(--mu);font-size:13px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:45%}
+.hx-row.hx-wrap{flex-wrap:wrap}
+.hx-row label{color:inherit;cursor:pointer}
+.hx-row .hx-ctl{flex:0 1 auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin-left:auto;max-width:100%}
+html[dir="rtl"] .hx-row .hx-ctl{margin-left:0;margin-right:auto}
+.hx-row .hx-ctl input:not([type=checkbox]):not([type=radio]){max-width:100%}
+a.hx-row::after{content:"\203a";flex:0 0 auto;color:var(--rd);font-size:18px;line-height:1}
+html[dir="rtl"] a.hx-row::after{content:"\2039"}
+html[dir="rtl"] .hx-row .hx-val{text-align:left}
+.hx-toggle{flex:0 0 auto;position:relative;width:40px;height:20px;padding:0;border-radius:0!important;clip-path:polygon(0 0,calc(100% - 5px) 0,100% 5px,100% 100%,5px 100%,0 calc(100% - 5px))!important;border:1px solid var(--ln);background:var(--p);cursor:pointer;transition:background .2s,border-color .2s}
+.hx-toggle::before{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:0!important;clip-path:polygon(0 0,calc(100% - 3px) 0,100% 3px,100% 100%,3px 100%,0 calc(100% - 3px))!important;background:var(--tx);transition:transform .2s ease,background .2s ease}
+.hx-toggle[aria-checked="true"]{background:color-mix(in srgb,var(--cy) 45%,var(--p))!important;border-color:var(--cy)!important}
+.hx-toggle[aria-checked="true"]::before{transform:translateX(20px)!important;background:var(--cy)!important}
+html[dir="rtl"] .hx-toggle::before{left:auto;right:2px}
+html[dir="rtl"] .hx-toggle[aria-checked="true"]::before{transform:translateX(-20px)!important}
+.hx-toggle:disabled{opacity:.45;cursor:not-allowed}
+.hx-empty{margin:12px 0;padding:22px 16px;border:1px dashed var(--ln);border-radius:0!important;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))!important;text-align:center;color:var(--mu)}
+.hx-empty b{display:block;color:var(--tx);margin-bottom:4px;font-weight:600}
+.hx-result{position:relative;margin:12px 0;padding:12px 40px 12px 16px;border:1px solid var(--ln);border-left:3px solid var(--gr);border-radius:0!important;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))!important;background:var(--p);color:var(--tx)}
+.hx-result.fail{border-left-color:var(--rd)}
+.hx-result.wait{border-left-color:var(--am)}
+html[dir="rtl"] .hx-result{padding:12px 16px 12px 40px;border-left:1px solid var(--ln);border-right:3px solid var(--gr)}
+html[dir="rtl"] .hx-result.fail{border-right-color:var(--rd)}
+html[dir="rtl"] .hx-result.wait{border-right-color:var(--am)}
+.hx-result b{display:block;font-weight:600;margin-bottom:2px}
+.hx-result p{margin:2px 0 0;color:var(--mu);font-size:13px}
+.hx-result .hx-ra{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.hx-result .hx-rx{position:absolute;top:8px;right:8px;width:28px;height:28px;padding:0;border-radius:0!important;clip-path:polygon(0 0,calc(100% - 5px) 0,100% 5px,100% 100%,5px 100%,0 calc(100% - 5px))!important;border:1px solid transparent;background:transparent;color:var(--mu);cursor:pointer;font-size:15px}
+html[dir="rtl"] .hx-result .hx-rx{right:auto;left:8px}
+.hx-result .hx-rx:hover{border-color:var(--ln);color:var(--tx)}
+/* Odak halkasi: yalniz klavyeyle gezinirken; bagimsiz sayfada da belirtec renginde (gomulu kipteki kural ayni) */
+:where(.hx-row,.hx-toggle,.hx-rx):focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.hx-toggle,.hx-toggle::before{transition:none}}
+
+/* ================= CYBERPUNK CHAMFER (KESIKLI) & MONOSPACE NORMALIZATION FOR EMBEDDED PAGES ================= */
+html.hx-embed .card,
+html.hx-embed .grp,
+html.hx-embed .slot,
+html.hx-embed .pr,
+html.hx-embed .cell,
+html.hx-embed .kpis div,
+html.hx-embed .grid > div,
+html.hx-embed .hx-list,
+html.hx-embed .hx-empty,
+html.hx-embed .hx-result,
+html.hx-embed .diff-box,
+html.hx-embed details.hx-adv,
+html.hx-embed pre,
+html.hx-embed blockquote,
+html.hx-embed .tw,
+html.hx-embed .notice,
+html.hx-embed .sum,
+html.hx-embed .banner,
+html.hx-embed .lace div,
+html.hx-embed .slots,
+html.hx-embed .keys,
+html.hx-embed .box,
+html.hx-embed .panel,
+html.hx-embed .item,
+html.hx-embed .idea,
+html.hx-embed .vid,
+html.hx-embed .vid-thumb-wrap,
+html.hx-embed .sc-card,
+html.hx-embed .vbox,
+html.hx-embed .wf-box,
+html.hx-embed .wf-flow,
+html.hx-embed .wf-node,
+html.hx-embed .empty,
+html.hx-embed .form,
+html.hx-embed .pat,
+html.hx-embed .tools,
+html.hx-embed .spatial-card,
+html.hx-embed .ask,
+html.hx-embed .ready,
+html.hx-embed .kpi,
+html.hx-embed .transcript-box,
+html.hx-embed .action-card,
+html.hx-embed .whisper-card,
+html.hx-embed .sim-box,
+html.hx-embed .timeline-card,
+html.hx-embed .speech-bubble {
+  border-radius: 0 !important;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)) !important;
+  font-family: var(--mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace) !important;
+  letter-spacing: .06em;
+}
+
+html.hx-embed button,
+html.hx-embed .btn,
+html.hx-embed input,
+html.hx-embed select,
+html.hx-embed textarea,
+html.hx-embed .st,
+html.hx-embed .badge,
+html.hx-embed .tag,
+html.hx-embed .hx-b,
+html.hx-embed .k,
+html.hx-embed .chip,
+html.hx-embed .toast,
+html.hx-embed .hx-rx,
+html.hx-embed .hx-toggle,
+html.hx-embed .opp-prep-btn,
+html.hx-embed .acts button,
+html.hx-embed .acts .btn,
+html.hx-embed .pr img,
+html.hx-embed .cell img,
+html.hx-embed .cell video,
+html.hx-embed .cell .doc,
+html.hx-embed button.ok,
+html.hx-embed button.no,
+html.hx-embed button.primary,
+html.hx-embed button.pri,
+html.hx-embed button.danger,
+html.hx-embed button.red,
+html.hx-embed .seg,
+html.hx-embed .seg button,
+html.hx-embed .opt,
+html.hx-embed .meta span,
+html.hx-embed .bar,
+html.hx-embed .bar i,
+html.hx-embed .sc,
+html.hx-embed .sc-thumb,
+html.hx-embed .sc-badge,
+html.hx-embed .sc-time,
+html.hx-embed .vclose,
+html.hx-embed .hud-tag,
+html.hx-embed .hud-back,
+html.hx-embed .thumbs img,
+html.hx-embed .ov-st,
+html.hx-embed .cx-prog,
+html.hx-embed .cx-qr,
+html.hx-embed .prog,
+html.hx-embed .ready .bar,
+html.hx-embed .neon-pill,
+html.hx-embed .dec,
+html.hx-embed .ico,
+html.hx-embed .warn,
+html.hx-embed .wf-row input,
+html.hx-embed .st-active,
+html.hx-embed .btn-detail,
+html.hx-embed .btn-act,
+html.hx-embed .btn-group,
+html.hx-embed .hx-toggle::before,
+html.hx-embed code {
+  border-radius: 0 !important;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px)) !important;
+  font-family: var(--mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace) !important;
+  letter-spacing: .08em;
+}
+
+html.hx-embed .card::after,
+html.hx-embed h1::after,
+html.hx-embed h2::before {
+  border-radius: 0 !important;
+}
+
+
+/* Telefon genisligi (2026-11-01): genis tablolar sayfayi yana tasirmaz, kendi kutusunda yana kayar; gorsel ve form ogeleri ekrana sigar */
+@media (max-width: 700px) {
+  html.hx-embed table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  html.hx-embed :is(td, th) { min-width: 6em; }
+  html.hx-embed :is(img, canvas, video, select, input, textarea) { max-width: 100%; }
+}

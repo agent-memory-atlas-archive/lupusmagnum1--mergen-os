@@ -1,0 +1,11 @@
+{
+  "allowedModules": [
+    "services/creator/research"
+  ],
+  "network": false,
+  "fsWrite": "workspace/research",
+  "cloudLLM": false,
+  "budgetUSD": 0,
+  "maxRunMs": 10000,
+  "scopes": []
+}

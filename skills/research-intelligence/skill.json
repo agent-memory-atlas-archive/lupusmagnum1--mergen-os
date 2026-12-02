@@ -1,0 +1,29 @@
+{
+  "name": "research-intelligence",
+  "version": "1.0.0",
+  "description": "Arastirma sorusu ve verilen kaynaklardan provenance manifesti olusturur; veri cekmez, kaynak uydurmaz.",
+  "risk": "internal",
+  "defaultMode": "active",
+  "requiresApproval": false,
+  "externalEffects": false,
+  "allowedTools": [],
+  "blockedTools": [
+    "youtube_publish",
+    "trade_market",
+    "run_powershell"
+  ],
+  "inputs": [
+    "question",
+    "sources[]",
+    "notes"
+  ],
+  "outputs": [
+    "manifest dosyasi + sha256"
+  ],
+  "evidence": [
+    "research_runs",
+    "workspace/research"
+  ],
+  "rollback": "Manifest dosyasi silinmeden karantinaya alinabilir.",
+  "testModeBehavior": "mock"
+}

@@ -1,0 +1,25 @@
+{
+  "name": "cost-guard",
+  "version": "1.0.0",
+  "description": "LLM harcama tahmini ve butce durumu (ok, warning, blocked); butceyi degistirmez.",
+  "risk": "read",
+  "defaultMode": "active",
+  "requiresApproval": false,
+  "externalEffects": false,
+  "allowedTools": [],
+  "blockedTools": [
+    "youtube_publish",
+    "trade_market",
+    "run_powershell"
+  ],
+  "inputs": [],
+  "outputs": [
+    "kapsam bazli durum"
+  ],
+  "evidence": [
+    "skill_runs",
+    "trust_ledger"
+  ],
+  "rollback": "Salt-okunur; geri alinacak etki yok.",
+  "testModeBehavior": "run"
+}

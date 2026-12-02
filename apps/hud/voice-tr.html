@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Ses ve Konuşma</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,-apple-system,'Segoe UI',system-ui,sans-serif;overflow-x:hidden}
+main{max-width:760px;margin:0 auto;padding:24px 16px 60px}a{color:var(--cy)}
+h1{font:600 14px ui-monospace,monospace;letter-spacing:.3em;color:var(--cy);margin:0 0 6px;text-transform:uppercase}
+.muted{color:var(--mu);font-size:13.5px}.card{border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));font-family:ui-monospace,monospace;letter-spacing:.06em;background:var(--p);padding:14px 16px;margin-top:12px;overflow-wrap:anywhere}
+.card h3{margin:0 0 8px;font:600 11px ui-monospace,monospace;letter-spacing:.14em;color:var(--mu);text-transform:uppercase}
+button{border-radius:0;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));border:1px solid rgba(var(--s-ink),.14);background:linear-gradient(180deg,rgb(var(--s-surf-101722)),rgb(var(--s-surf-0a1018)));color:rgb(var(--s-acc-e8f7fa));padding:8px 14px;font:700 11px ui-monospace,monospace;letter-spacing:.08em;cursor:pointer;margin:6px 6px 0 0;max-width:100%;box-shadow:0 0 10px rgba(var(--s-shade),.5);transition:all .18s ease}
+button:hover:not(:disabled){border-color:rgba(var(--s-ink),.3);box-shadow:0 0 12px rgba(var(--s-ink),.15)}
+button:disabled{opacity:.5;cursor:not-allowed}button.rec{border-color:rgba(var(--s-red),.6);color:var(--rd)}
+textarea{width:100%;min-height:70px;border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));background:rgba(var(--s-ink),.03);color:var(--tx);padding:8px 10px;font:13px ui-monospace,monospace;letter-spacing:.06em;margin-top:8px;resize:vertical}
+.st{display:inline-flex;font:700 10.5px ui-monospace,monospace;letter-spacing:.08em;border-radius:0;clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px));padding:3px 9px;border:1px solid var(--ln)}.st.ok{color:var(--cy);border-color:rgba(var(--s-cyan),.5)}.st.no{color:var(--rd);border-color:rgba(var(--s-red),.5)}
+.hint{font-size:12.5px;color:var(--mu);margin-top:8px}
+</style><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>Ses ve konuşma</h1>
+<p class="hx-intro">Mergen'le sesli konuşma. Sesiniz bilgisayarda yazıya çevrilir; yanıt sesi bilgisayarda üretilir.</p>
+<p class="muted">Yerel konuşma tanıma ve yerel Türkçe ses. Ses kaydı bilgisayardan çıkmaz ve saklanmaz. Mergen'e gönderilen metin ise dil modeline (Gemini) gider. <a href="/">← HUD</a></p>
+<div class="card" id="set-voice"><h3>Sesli yanıt ve "Hey Mergen"</h3>
+<dl class="hx-ex"><dt>Sesli yanıt</dt><dd>Mergen'in yanıtlarını sesli okur. Açıp kapatmak için ana ekranda Ayarlar menüsündeki "Sesli yanıtlar" anahtarını kullanın.</dd><dt>"Hey Mergen"</dt><dd>Açıkken mikrofon yalnız bu sözcüğü bekler; sözcük duyulana kadar hiçbir şey kaydedilmez.</dd><dt>Sessiz saatler</dt><dd>Mergen'in kendiliğinden konuşmadığı ve planlı işleri atladığı saatler.</dd><dt>Geri almak için</dt><dd>Her ayar her an kapatılabilir.</dd></dl>
+<p class="hx-bdg"><span class="hx-b loc">Yerel</span></p>
+<p class="hint"><a class="hx-go" href="/review#quiet">Sessiz saatleri aç</a></p></div>
+<div class="card" id="set-talk"><h3>1 · Konuş</h3><button type="button" id="rec">● Kaydı başlat</button><div class="hint" id="recHint">Mikrofon izni tarayıcı tarafından sorulur.</div>
+ <div id="audioDropzone" class="card" style="border:1px dashed rgba(var(--s-cyan),.4);background:rgba(var(--s-cyan),.03);clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));padding:12px;text-align:center;cursor:pointer;margin:10px 0;transition:all .18s ease">
+  <input type="file" id="audioFileInput" accept=".mp3,.wav,.m4a,.aac,.ogg,.webm,.flac" aria-label="Ses dosyası yükleme" style="display:none">
+  <div style="font:700 11.5px ui-monospace,monospace;color:var(--cy);letter-spacing:.08em">🎙️ SES DOSYASI SÜRÜKLEYİN VEYA SEÇİN (.mp3, .wav, .m4a, .aac, .ogg, .webm, .flac)</div>
+  <div class="hint" style="font-size:11px;margin-top:3px">Ses dosyası doğrudan yerel Faster-Whisper ile yazıya çevrilir ve metin alanına yazılır.</div>
+  <div id="dropHint" class="hint" style="font-size:11px;margin-top:4px;display:none;color:var(--cy)"></div>
+ </div>
+ <textarea id="txt" placeholder="Tanınan metin burada görünür; düzeltebilirsiniz."></textarea>
+ <button type="button" id="ask" disabled>Mergen'e gönder</button><button type="button" id="say" disabled>Bu metni seslendir</button>
+<dl class="hx-ex"><dt>Ne yapar</dt><dd>Sesinizi yazıya çevirir; metni düzeltip Mergen'e gönderirsiniz. "Bu metni seslendir" sesi denemek içindir.</dd><dt>Kaydedince</dt><dd>Kayıt yalnız bu bilgisayarda işlenir ve saklanmaz. Gönderdiğiniz metin seçili dil modeline gider.</dd></dl>
+<p class="hx-bdg"><span class="hx-b loc">Yerel</span><span class="hx-b cloud">Buluta veri gider</span></p></div>
+<div class="card"><h3>2 · Yanıt</h3><div id="reply" class="muted">—</div><audio id="au" controls style="width:100%;margin-top:8px" hidden></audio>
+ <div class="hint">Yanıt yalnız siz "Mergen'e gönder" dediğinizde istenir. Onay gerektiren işler yine Onaylar ekranına düşer.</div></div>
+<details class="hx-adv" id="advanced"><summary><b>Gelişmiş</b><small>ses motoru durumu, ses paketleri</small></summary>
+<p class="hx-advnote">Konuşma tanıma ve ses motorunun durumu. Günlük kullanım için gerekmez. <a class="hx-go" href="/voice-packs">Ses paketleri</a></p>
+<div class="card"><h3>Durum</h3><span class="st" id="st">…</span><div class="hint" id="stHint"></div></div>
+</details>
+</main>
+<script>
+const $=id=>document.getElementById(id); let rec=null, chunks=[], busy=false;
+const setBusy=b=>{ busy=b; $('rec').disabled=b&&!rec; $('ask').disabled=b||!$('txt').value.trim(); $('say').disabled=b||!$('txt').value.trim(); };
+$('txt').oninput=()=>setBusy(busy);
+async function health(){ try{ const j=await (await fetch('/api/voice-tr/health')).json(); $('st').textContent=j.ok?'HAZIR':'KULLANILAMIYOR'; $('st').className='st '+(j.ok?'ok':'no'); $('stHint').textContent=j.ok?('Tanıma: '+j.sttModel+' · Ses: '+j.voice+' · Ağ: yok'):('Neden: '+(j.reason||'bilinmiyor')); }catch(e){ $('st').textContent='OKUNAMADI'; $('st').className='st no'; } }
+async function speak(text){ const r=await fetch('/api/voice-tr/speak',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})}); if(!r.ok){ const j=await r.json().catch(()=>({})); throw new Error(j.code||'Seslendirilemedi'); } const b=await r.blob(); const a=$('au'); a.src=URL.createObjectURL(b); a.hidden=false; a.play().catch(()=>{}); }
+$('rec').onclick=async()=>{ if(rec){ rec.stop(); return; }
+  try{ const s=await navigator.mediaDevices.getUserMedia({audio:true}); chunks=[]; rec=new MediaRecorder(s); rec.ondataavailable=e=>chunks.push(e.data);
+   rec.onstop=async()=>{ s.getTracks().forEach(t=>t.stop()); const type=rec.mimeType||'audio/webm'; rec=null; $('rec').textContent='● Kaydı başlat'; $('rec').className=''; $('recHint').textContent='Tanınıyor…'; setBusy(true);
+    try{ const r=await fetch('/api/voice-tr/transcribe',{method:'POST',headers:{'Content-Type':type.split(';')[0]},body:new Blob(chunks,{type})}); const j=await r.json(); if(!r.ok) throw new Error(j.code||'Tanınamadı'); $('txt').value=j.text||''; $('recHint').textContent=j.text?('Tanındı ('+j.seconds+' sn).'):'Konuşma algılanmadı.'; }catch(e){ $('recHint').textContent='Hata: '+e.message; } setBusy(false); };
+   rec.start(); $('rec').textContent='■ Kaydı bitir'; $('rec').className='rec'; $('recHint').textContent='Kaydediliyor…'; }catch(e){ $('recHint').textContent='Mikrofon açılamadı: '+e.message; } };
+$('say').onclick=async()=>{ setBusy(true); try{ await speak($('txt').value.trim().slice(0,1500)); }catch(e){ $('recHint').textContent='Hata: '+e.message; } setBusy(false); };
+$('ask').onclick=async()=>{ const q=$('txt').value.trim(); if(!q) return; setBusy(true); $('reply').textContent='Mergen düşünüyor…';
+  try{ const r=await fetch('/command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({command:q,client:'voice-tr',voice:true})}); const j=await r.json(); const t=String(j.reply||j.response||j.error||'').trim(); $('reply').textContent=t||'Yanıt alınamadı.'; if(t&&r.ok) await speak(t.replace(/[*_#`>\[\]]/g,'').slice(0,1500)); }catch(e){ $('reply').textContent='Hata: '+e.message; } setBusy(false); };
+const aDz = $('audioDropzone');
+const aInput = $('audioFileInput');
+aDz.onclick = e => { if (e.target.closest('button')) return; aInput.click(); };
+aInput.onchange = () => { if (aInput.files.length) handleAudioFile(aInput.files[0]); };
+
+['dragenter', 'dragover'].forEach(ev => aDz.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); aDz.style.borderColor = 'var(--gr)'; aDz.style.background = 'rgba(53,224,161,.1)'; }));
+['dragleave', 'drop'].forEach(ev => aDz.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); aDz.style.borderColor = 'rgba(40,217,236,.4)'; aDz.style.background = 'rgba(40,217,236,.03)'; }));
+aDz.addEventListener('drop', e => {
+  e.preventDefault(); e.stopPropagation();
+  const dt = e.dataTransfer;
+  if (dt && dt.files && dt.files.length) handleAudioFile(dt.files[0]);
+});
+
+async function handleAudioFile(file) {
+  const dh = $('dropHint');
+  dh.style.display = 'block';
+  dh.textContent = `Ses dosyası deşifre ediliyor: ${file.name}…`;
+  setBusy(true);
+  try {
+    const type = file.type || 'audio/wav';
+    const r = await fetch('/api/voice-tr/transcribe', {
+      method: 'POST',
+      headers: {
+        'Content-Type': type.split(';')[0] || 'audio/wav',
+        'X-File-Name': encodeURIComponent(file.name)
+      },
+      body: file
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.code || j.error || 'Deşifre edilemedi');
+    $('txt').value = j.text || '';
+    dh.textContent = j.text ? `Deşifre edildi (${j.seconds || j.audioSeconds || 0} sn).` : 'Ses kaydında konuşma algılanmadı.';
+    dh.style.color = 'var(--gr)';
+    $('recHint').textContent = 'Dosya başarıyla deşifre edildi.';
+  } catch(e) {
+    dh.textContent = 'Hata: ' + e.message;
+    dh.style.color = 'var(--rd)';
+  }
+  setBusy(false);
+  aInput.value = '';
+}
+
+health();
+</script></body></html>

@@ -1,0 +1,127 @@
+{
+  "schema": "mergen.voice.model-manifest/1",
+  "provider": "kokoro_local",
+  "model": "Kokoro-82M",
+  "version": "kokoro-v1.0 (kokoro-onnx model-files-v1.0)",
+  "license": "Apache-2.0",
+  "license_scope_note": "Model weights are Apache-2.0. Runtime phonemizer/espeak-ng are GPL-3.0 (local use only; see model registry).",
+  "allowed_use": [
+    "explicit_user_hud_preview",
+    "assistant_explicit_voice_reply",
+    "approved_video_canary",
+    "approved_video_render",
+    "approved_local_upload_preparation"
+  ],
+  "prohibited_use": [
+    "public_publish",
+    "workflow",
+    "schedule",
+    "background",
+    "automatic_reply",
+    "batch",
+    "email",
+    "dm",
+    "message_attachment",
+    "connector",
+    "social_post",
+    "voice_cloning",
+    "voice_blend",
+    "cross_language_voice"
+  ],
+  "location": "outside the repository: <MERGEN_HOME>/skills/studio/kokoro (override: KOKORO_DIR)",
+  "runtime": {
+    "python": "3.13.15",
+    "kokoro_onnx": "0.6.1",
+    "onnxruntime": "1.30.0",
+    "venv": "existing studio venv (no new install)"
+  },
+  "voice": {
+    "policy": "one official upstream voice per locale; no blends, no cross-language use, no cloning",
+    "default_video_locale": "en-US"
+  },
+  "installed_at": "2026-09-26",
+  "manifest_created_at": "2026-10-04",
+  "upstream_release": {
+    "repo": "thewh1teagle/kokoro-onnx",
+    "tag": "model-files-v1.0",
+    "published_at": "2025-01-28T21:39:16Z",
+    "sha256_published_by_upstream": false
+  },
+  "verification": "Byte sizes match the upstream release metadata (checked 2026-10-04). Upstream publishes no SHA-256 digests, so the hashes below are pinned from the locally installed files (trust on first use). A mismatch means the model is not loaded.",
+  "files": [
+    {
+      "name": "kokoro-v1.0.onnx",
+      "source_url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx",
+      "bytes": 325532387,
+      "sha256": "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5",
+      "upstream_bytes_match": true
+    },
+    {
+      "name": "voices-v1.0.bin",
+      "source_url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin",
+      "bytes": 28214398,
+      "sha256": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
+      "upstream_bytes_match": true
+    }
+  ],
+  "locales": {
+    "en-US": {
+      "lang": "en-us",
+      "voice": "am_michael"
+    },
+    "en-GB": {
+      "lang": "en-gb",
+      "voice": "bm_george"
+    },
+    "es": {
+      "lang": "es",
+      "voice": "ef_dora"
+    },
+    "fr": {
+      "lang": "fr-fr",
+      "voice": "ff_siwis",
+      "attribution": "CC BY (SIWIS dataset), see upstream VOICES.md"
+    },
+    "hi": {
+      "lang": "hi",
+      "voice": "hf_alpha"
+    },
+    "it": {
+      "lang": "it",
+      "voice": "if_sara"
+    },
+    "ja": {
+      "lang": "ja",
+      "voice": "jf_alpha"
+    },
+    "pt-BR": {
+      "lang": "pt-br",
+      "voice": "pf_dora"
+    },
+    "zh-CN": {
+      "lang": "cmn",
+      "voice": "zf_xiaobei"
+    }
+  },
+  "text_only_locales": [
+    "tr",
+    "ar",
+    "ru",
+    "ko"
+  ],
+  "video_narration": {
+    "locales": [
+      "en-US",
+      "en-GB"
+    ],
+    "contexts": [
+      "approved_video_canary",
+      "approved_video_render"
+    ]
+  },
+  "locale_smoke": {
+    "at": "2026-10-04",
+    "result": "9/9 locales produced audio with the pinned voice (one short fixed sentence each; technical check only, not a quality review)",
+    "g2p": "espeak-based phonemization of the installed runtime; upstream notes non-English support may be thin"
+  }
+}

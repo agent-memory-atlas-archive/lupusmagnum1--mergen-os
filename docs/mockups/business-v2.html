@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mergen · Business Komuta Merkezi (G5-0 Taslak — Uydurma Veri)</title>
+  <link rel="stylesheet" href="../../apps/hud/assets/hud-theme.css">
+  <style>
+    /* G5-0 Taslak v3: Yalniz hud-theme.css belirtecleri; sabit hex renk YOK.
+       Tek kaynak veri + pipeline.js asama sozlugu; kirmizi yalniz uyari/gecikme/kritik/kayip. */
+    :root {
+      --bg: rgb(var(--s-surf-05070b));
+      --panel: rgba(var(--s-surf-0c0f16), .90);
+      --panel-hi: rgba(var(--s-surf-10141e), .96);
+      --ln: rgba(var(--s-ink), .10);
+      --ln-hi: rgba(var(--s-ink), .22);
+      --tx: rgb(var(--s-text-e9edf3));
+      --mu: rgb(var(--s-mute-8e97a6));
+      --rd: rgb(var(--s-red));
+      --cy: rgb(var(--s-cyan));
+      --gr: rgb(var(--s-green));
+      --am: rgb(var(--s-amber));
+      --glow-rd: 0 0 16px rgba(var(--s-red), .22), inset 0 0 0 1px rgba(var(--s-red), .38);
+      --glow-cy: 0 0 16px rgba(var(--s-cyan), .20), inset 0 0 0 1px rgba(var(--s-cyan), .36);
+      --glow-gr: 0 0 14px rgba(var(--s-green), .18), inset 0 0 0 1px rgba(var(--s-green), .38);
+    }
+    html[data-theme="light"] {
+      --bg: rgb(var(--s-surf-05070b));
+      --panel: rgba(var(--s-surf-0c0f16), .96);
+      --panel-hi: rgba(var(--s-surf-010305), .99);
+      --ln: rgba(var(--s-ink), .12);
+      --ln-hi: rgba(var(--s-ink), .26);
+      --glow-rd: 0 2px 10px rgba(var(--s-red), .15), inset 0 0 0 1px rgba(var(--s-red), .42);
+      --glow-cy: 0 2px 10px rgba(var(--s-cyan), .14), inset 0 0 0 1px rgba(var(--s-cyan), .40);
+      --glow-gr: 0 2px 10px rgba(var(--s-green), .14), inset 0 0 0 1px rgba(var(--s-green), .40);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; background: var(--bg); color: var(--tx); font: 14px/1.45 Inter, -apple-system, 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background-image:
+        linear-gradient(rgba(var(--s-ink), .03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--s-ink), .03) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .mono { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .lbl { font: 700 10.5px/1 ui-monospace, Consolas, monospace; letter-spacing: .13em; text-transform: uppercase; color: var(--mu); }
+    .shell { max-width: 1720px; margin: 0 auto; padding: 14px 20px 36px; }
+
+    /* Ust Komuta Cubugu */
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 14px; border: 1px solid var(--ln); border-radius: 12px; background: var(--panel);
+      backdrop-filter: blur(8px); margin-bottom: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gr); display: inline-block; box-shadow: 0 0 8px rgba(var(--s-green), .55); }
+    .dot.rd { background: var(--rd); box-shadow: 0 0 8px rgba(var(--s-red), .55); }
+    .dot.am { background: var(--am); box-shadow: 0 0 8px rgba(var(--s-amber), .5); }
+    .title { font: 700 13.5px/1 ui-monospace, Consolas, monospace; letter-spacing: .18em; color: var(--tx); text-transform: uppercase; }
+    .title span { color: var(--cy); }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+      border: 1px solid var(--ln); background: rgba(var(--s-ink), .03); font-size: 11.5px; color: var(--mu);
+    }
+    .pill.cy { color: var(--cy); border-color: rgba(var(--s-cyan), .36); }
+    .pill.rd { color: var(--rd); border-color: rgba(var(--s-red), .42); }
+    .pill.am { color: var(--am); border-color: rgba(var(--s-amber), .40); }
+    .pill.gr { color: var(--gr); border-color: rgba(var(--s-green), .38); }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .search-in { width: 230px; padding: 6px 10px; font-size: 12.5px; }
+
+    /* Dugmeler ve Girdiler */
+    button, select, input, textarea {
+      font: inherit; color: var(--tx); background: rgba(var(--s-ink), .04);
+      border: 1px solid var(--ln); border-radius: 8px; padding: 6px 11px;
+      transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+    }
+    button { cursor: pointer; font-weight: 600; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; }
+    button:hover { border-color: var(--ln-hi); background: rgba(var(--s-ink), .08); }
+    button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--cy); outline-offset: 2px; }
+    button.ok { border-color: rgba(var(--s-green), .52); color: var(--gr); background: rgba(var(--s-green), .09); }
+    button.ok:hover { box-shadow: var(--glow-gr); }
+    button.cy { border-color: rgba(var(--s-cyan), .52); color: var(--cy); background: rgba(var(--s-cyan), .09); }
+    button.cy:hover { box-shadow: var(--glow-cy); }
+    button.danger { border-color: rgba(var(--s-red), .48); color: var(--rd); background: rgba(var(--s-red), .07); }
+    button.danger:hover { box-shadow: var(--glow-rd); }
+    button.sm { padding: 4px 8px; font-size: 11.5px; border-radius: 6px; }
+
+    /* Gruplanmis 11 Sekme Seridi */
+    .tabs {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px;
+      padding: 7px 10px; border: 1px solid var(--ln); border-radius: 10px; background: var(--panel);
+    }
+    .tgroup { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding-right: 10px; border-right: 1px solid var(--ln); }
+    .tgroup:last-child { border-right: 0; padding-right: 0; }
+    .tg-lbl { font: 700 9.5px/1 ui-monospace, Consolas, monospace; letter-spacing: .14em; color: var(--mu); text-transform: uppercase; margin-right: 4px; }
+    .tab {
+      border: 1px solid transparent; background: transparent; color: var(--mu);
+      padding: 6px 10px; border-radius: 7px; font: 600 12px/1 Inter, sans-serif;
+    }
+    .tab[aria-selected="true"] {
+      color: var(--tx); border-color: rgba(var(--s-cyan), .56);
+      background: rgba(var(--s-cyan), .11); box-shadow: var(--glow-cy);
+    }
+    .tab .cnt { margin-left: 3px; padding: 1px 5px; border-radius: 99px; font-size: 10px; background: rgba(var(--s-ink), .09); color: var(--tx); }
+
+    /* Panel + HUD Kose Isaretleri */
+    .panel {
+      position: relative; border: 1px solid var(--ln); border-radius: 12px;
+      background: var(--panel); padding: 12px 14px; backdrop-filter: blur(6px);
+    }
+    .panel::before, .panel::after {
+      content: ""; position: absolute; width: 9px; height: 9px; pointer-events: none;
+      border-color: rgba(var(--s-cyan), .38); border-style: solid;
+    }
+    .panel::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; border-top-left-radius: 12px; }
+    .panel::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; border-bottom-right-radius: 12px; }
+    .panel.crit { border-color: rgba(var(--s-red), .45); box-shadow: var(--glow-rd); }
+    .panel.crit::before, .panel.crit::after { border-color: var(--rd); }
+
+    /* 12 Sutun Izgara */
+    .grid12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 11px; }
+    .c2 { grid-column: span 2; } .c3 { grid-column: span 3; } .c4 { grid-column: span 4; }
+    .c5 { grid-column: span 5; } .c6 { grid-column: span 6; } .c7 { grid-column: span 7; }
+    .c8 { grid-column: span 8; } .c12 { grid-column: span 12; }
+
+    /* KPI Kartlari */
+    .kpi { cursor: pointer; display: flex; flex-direction: column; gap: 5px; min-height: 98px; justify-content: space-between; }
+    .kpi:hover { border-color: rgba(var(--s-cyan), .46); }
+    .kpi-val { font: 700 24px/1.1 ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; color: var(--tx); }
+    .kpi-rates { display: flex; flex-direction: column; gap: 3px; font: 700 13.5px/1.25 ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .kpi-sub { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; color: var(--mu); }
+    .delta.up { color: var(--gr); } .delta.dn { color: var(--rd); }
+
+    /* Uyari Seridi */
+    .alerts {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      padding: 8px 13px; border: 1px solid rgba(var(--s-amber), .38);
+      border-radius: 10px; background: rgba(var(--s-amber), .07); margin-bottom: 11px; font-size: 12.5px;
+    }
+
+    /* Tablolar ve Listeler */
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12.5px; }
+    th, td { text-align: left; padding: 7px 7px; border-bottom: 1px solid var(--ln); vertical-align: middle; }
+    th { font: 700 10px/1 ui-monospace, Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--mu); }
+    tbody tr:hover { background: rgba(var(--s-ink), .03); }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+
+    /* Ertele ▾ acilir menu (4) */
+    .snooze-wrap { position: relative; display: inline-block; }
+    .snooze-menu {
+      position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; min-width: 155px;
+      background: var(--panel-hi); border: 1px solid rgba(var(--s-cyan), .38); border-radius: 8px;
+      padding: 4px; box-shadow: 0 8px 24px rgba(var(--s-shade), .4); display: none; flex-direction: column; gap: 2px;
+    }
+    .snooze-menu.open { display: flex; }
+    .snooze-menu button { border: 0; background: transparent; justify-content: flex-start; width: 100%; padding: 5px 8px; font-size: 11.5px; }
+    .snooze-menu button:hover { background: rgba(var(--s-cyan), .12); }
+
+    /* Zaman Cizelgesi */
+    .tl { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+    .tl-item { display: flex; gap: 9px; align-items: flex-start; padding-bottom: 7px; border-bottom: 1px solid var(--ln); font-size: 12.5px; }
+    .tl-item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .tl-time { min-width: 52px; color: var(--mu); font-size: 11.5px; }
+
+    /* SVG Grafik Kutusu */
+    .chart-box { margin-top: 8px; }
+    .chart-box svg { width: 100%; height: auto; display: block; }
+    .chart-cap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; font-size: 11px; color: var(--mu); }
+
+    /* Pazarlar & Yaklasan Fuarlar Seridi */
+    .mkt-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+    .mkt-card { border: 1px solid var(--ln); border-radius: 9px; background: rgba(var(--s-ink), .02); padding: 9px 11px; display: flex; flex-direction: column; gap: 4px; }
+
+    /* Kanban (6 sutun: Lead / Temas / Nitelikli / Teklif / Pazarlik / Sonuc) */
+    .kanban { display: grid; grid-template-columns: repeat(6, minmax(195px, 1fr)); gap: 9px; overflow-x: auto; padding-bottom: 4px; }
+    .k-col { border: 1px solid var(--ln); border-radius: 10px; background: rgba(var(--s-ink), .02); padding: 9px; display: flex; flex-direction: column; gap: 8px; }
+    .k-col.closed { opacity: .90; }
+    .k-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 6px; border-bottom: 1px solid var(--ln); gap: 6px; }
+    .k-card {
+      border: 1px solid var(--ln); border-radius: 9px; background: var(--panel-hi); padding: 9px;
+      display: flex; flex-direction: column; gap: 5px; cursor: pointer;
+    }
+    .k-card:hover { border-color: rgba(var(--s-cyan), .48); box-shadow: var(--glow-cy); }
+    .k-card.overdue { border-color: rgba(var(--s-red), .50); }
+    .k-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .grip { color: var(--mu); opacity: .45; font: 700 13px/1 ui-monospace, monospace; letter-spacing: -1px; cursor: grab; user-select: none; }
+    .cc { padding: 2px 6px; border-radius: 5px; font: 700 10.5px ui-monospace, monospace; background: rgba(var(--s-cyan), .12); color: var(--cy); }
+    .loss-box { display: none; flex-direction: column; gap: 4px; margin-top: 4px; padding: 6px; border: 1px solid rgba(var(--s-red), .45); border-radius: 6px; background: rgba(var(--s-red), .06); }
+    .loss-box.open { display: flex; }
+
+    /* Taslak Studyosu */
+    .draft-grid { display: grid; grid-template-columns: 360px 1fr; gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .draft-ta { width: 100%; min-height: 210px; resize: vertical; line-height: 1.55; }
+    .rule-bar {
+      padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(var(--s-cyan), .35);
+      background: rgba(var(--s-cyan), .06); font-size: 12px; color: var(--cy); margin-bottom: 10px;
+    }
+
+    /* Hesap Detay Cekmecesi (Drawer) */
+    .drawer-back { position: fixed; inset: 0; background: rgba(var(--s-shade), .52); z-index: 40; display: none; justify-content: flex-end; }
+    .drawer-back.open { display: flex; }
+    .drawer {
+      width: min(560px, 96vw); height: 100%; overflow-y: auto; background: var(--panel-hi);
+      border-left: 1px solid rgba(var(--s-cyan), .38); padding: 18px 20px;
+      box-shadow: -8px 0 32px rgba(var(--s-shade), .45); display: flex; flex-direction: column; gap: 12px;
+    }
+    .quick-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    @media (max-width: 1366px) {
+      .c2 { grid-column: span 4; }
+      .mkt-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 960px) {
+      .c2, .c3, .c4, .c5, .c6, .c7, .c8 { grid-column: span 12; }
+      .draft-grid, .mkt-strip { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Ust Komuta Cubugu (6): taslak cekmece dugmesi kaldirildi -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot" aria-hidden="true"></span>
+        <div>
+          <div class="title">MERGEN · <span>BUSINESS</span> KOMUTA MERKEZİ</div>
+          <div style="font-size:12px;color:var(--mu)">Aktif Profil: <strong style="color:var(--tx)">KuzeyTech Safety Systems</strong> · Yerel Oturum</div>
+        </div>
+      </div>
+      <div class="actions">
+        <input type="search" class="search-in" placeholder="Hesap, kişi, SKU ara… (/)" aria-label="Business içinde ara">
+        <button type="button" class="ok" id="btnNew">+ Yeni</button>
+        <button type="button" class="cy" id="btnAskMergen">Mergen’e sor</button>
+        <button type="button" id="btnTheme" aria-label="Açık veya koyu temaya geç">Açık / Koyu</button>
+      </div>
+    </header>
+
+    <!-- 11 Sekme (Satis / Katalog / Analiz) — rozetler tek veri modelinden -->
+    <nav class="tabs" role="tablist" aria-label="Business modülü sekmeleri">
+      <div class="tgroup">
+        <span class="tg-lbl">Satış</span>
+        <button type="button" class="tab" role="tab" aria-selected="true" data-tab="overview">Özet</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="followups">Takipler <span class="cnt mono" id="cntFollowups">4</span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="accounts">Hesaplar <span class="cnt mono">15</span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="kanban">Fırsatlar <span class="cnt mono" id="cntDeals">5</span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="drafts">Taslaklar</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="quotes">Teklifler</button>
+      </div>
+      <div class="tgroup">
+        <span class="tg-lbl">Katalog</span>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="catalog">Katalog</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="certs">Sertifikalar</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="prices">Fiyatlar <span class="cnt mono">12</span></button>
+      </div>
+      <div class="tgroup">
+        <span class="tg-lbl">Analiz</span>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="markets">Pazarlar &amp; Fuarlar</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="reports">Rapor &amp; İçe Aktar</button>
+      </div>
+    </nav>
+
+    <!-- 1. KOMUTA MERKEZI (OZET) -->
+    <section class="view active" id="view-overview" role="tabpanel">
+      <!-- (5) Sifir degerli uyarilar gizli (yalniz >0 olanlar) -->
+      <div class="alerts" id="alertBar" role="status"></div>
+
+      <!-- 6 KPI Karti — tek veri modelinden -->
+      <div class="grid12" style="margin-bottom:11px">
+        <div class="panel crit kpi c2" data-goto="followups" tabindex="0" role="button">
+          <div class="lbl">Bugün Takip</div>
+          <div class="kpi-val" style="color:var(--rd)" id="kpiDue">4</div>
+          <div class="kpi-sub"><span id="kpiDueSub">2 geciken · 2 bugün</span><span class="delta dn mono">▲ +1</span></div>
+        </div>
+        <div class="panel kpi c2" data-goto="followups" tabindex="0" role="button">
+          <div class="lbl">Sıcak Yanıtlar</div>
+          <div class="kpi-val" style="color:var(--cy)">3</div>
+          <div class="kpi-sub"><span>son 72 saat</span><span class="delta up mono">▲ +2</span></div>
+        </div>
+        <div class="panel kpi c2" data-goto="kanban" tabindex="0" role="button">
+          <div class="lbl">Ağırlıklı Pipeline</div>
+          <div class="kpi-val" id="kpiPipe">$71.2K</div>
+          <div class="kpi-sub"><span id="kpiPipeSub">5 açık fırsat</span><span class="delta up mono">▲ +18%</span></div>
+        </div>
+        <div class="panel kpi c2" data-goto="reports" tabindex="0" role="button">
+          <div class="lbl">Haftalık Aktivite</div>
+          <div class="kpi-val">27</div>
+          <div class="kpi-sub"><span>14 davet · 8 DM · 5 kat.</span><span class="delta up mono">▲ +9%</span></div>
+        </div>
+        <div class="panel kpi c2" data-goto="reports" tabindex="0" role="button">
+          <div class="lbl">Dönüşüm Oranları</div>
+          <div class="kpi-rates">
+            <span>Davet→Kabul <span style="color:var(--cy)">%58</span></span>
+            <span>Kabul→Yanıt <span style="color:var(--gr)">%57</span></span>
+          </div>
+          <div class="kpi-sub"><span>son 30 gün</span><span class="mono">—</span></div>
+        </div>
+        <div class="panel kpi c2" data-goto="prices" tabindex="0" role="button">
+          <div class="lbl">Doğrulanmamış Fiyat</div>
+          <div class="kpi-val" style="color:var(--am)">12</div>
+          <div class="kpi-sub"><span>38 doğrulandı</span><span class="mono">onay bekler</span></div>
+        </div>
+      </div>
+
+      <!-- Orta Alan: 3 Tek-Ton Grafik -->
+      <div class="grid12" style="margin-bottom:11px">
+        <!-- (1) Temas Hunisi (kisi bazli): Davet -> Kabul -> Yanit -> Nitelikli -->
+        <div class="panel c5">
+          <div class="lbl">Temas Hunisi (Kişi Bazlı)</div>
+          <div class="chart-box">
+            <svg viewBox="0 0 470 154" role="img" aria-label="Kişi bazlı temas hunisi: Davet, Kabul, Yanıt, Nitelikli">
+              <g font-family="ui-monospace,Consolas,monospace" font-size="11.5" fill="currentColor">
+                <text x="0" y="24" fill="rgb(var(--s-mute-8e97a6))">DAVET</text>
+                <rect x="86" y="10" width="270" height="22" rx="4" fill="rgba(var(--s-cyan),.64)" stroke="rgb(var(--s-cyan))"/>
+                <text x="410" y="25" text-anchor="end" font-weight="700">24</text>
+                <text x="466" y="25" text-anchor="end" fill="rgb(var(--s-mute-8e97a6))">%100</text>
+
+                <text x="0" y="60" fill="rgb(var(--s-mute-8e97a6))">KABUL</text>
+                <rect x="86" y="46" width="158" height="22" rx="4" fill="rgba(var(--s-cyan),.40)" stroke="rgba(var(--s-cyan),.7)"/>
+                <text x="410" y="61" text-anchor="end">14</text>
+                <text x="466" y="61" text-anchor="end" fill="rgb(var(--s-cyan))">→%58</text>
+
+                <text x="0" y="96" fill="rgb(var(--s-mute-8e97a6))">YANIT</text>
+                <rect x="86" y="82" width="90" height="22" rx="4" fill="rgba(var(--s-cyan),.30)" stroke="rgba(var(--s-cyan),.6)"/>
+                <text x="410" y="97" text-anchor="end">8</text>
+                <text x="466" y="97" text-anchor="end" fill="rgb(var(--s-cyan))">→%57</text>
+
+                <text x="0" y="132" fill="rgb(var(--s-mute-8e97a6))">NİTELİKLİ</text>
+                <rect x="86" y="118" width="56" height="22" rx="4" fill="rgba(var(--s-cyan),.24)" stroke="rgba(var(--s-cyan),.55)"/>
+                <text x="410" y="133" text-anchor="end">5</text>
+                <text x="466" y="133" text-anchor="end" fill="rgb(var(--s-cyan))">→%63</text>
+              </g>
+            </svg>
+          </div>
+          <div class="chart-cap mono">Davet 24 → Kabul 14 (%58) → Yanıt 8 (%57) → Nitelikli 5 (%63)</div>
+        </div>
+
+        <div class="panel c4">
+          <div class="lbl">Ülke Dağılımı (Aktif Hesap)</div>
+          <div class="chart-box">
+            <svg viewBox="0 0 330 154" role="img" aria-label="Ülke dağılımı yatay çubuk grafiği">
+              <g font-family="ui-monospace,Consolas,monospace" font-size="11" fill="currentColor">
+                <text x="0" y="21" font-weight="700" fill="rgb(var(--s-cyan))">AE</text>
+                <rect x="36" y="9" width="242" height="17" rx="4" fill="rgba(var(--s-cyan),.68)" stroke="rgb(var(--s-cyan))"/>
+                <text x="292" y="21" font-weight="700">5</text>
+
+                <text x="0" y="51">DE</text><rect x="36" y="39" width="194" height="17" rx="4" fill="rgba(var(--s-cyan),.36)"/><text x="244" y="51">4</text>
+                <text x="0" y="81">ES</text><rect x="36" y="69" width="145" height="17" rx="4" fill="rgba(var(--s-cyan),.28)"/><text x="195" y="81">3</text>
+                <text x="0" y="111">SE</text><rect x="36" y="99" width="97" height="17" rx="4" fill="rgba(var(--s-cyan),.22)"/><text x="147" y="111">2</text>
+                <text x="0" y="141">PL</text><rect x="36" y="129" width="48" height="17" rx="4" fill="rgba(var(--s-cyan),.18)"/><text x="98" y="141">1</text>
+              </g>
+            </svg>
+          </div>
+          <div class="chart-cap mono">AE 5 (en yüksek) · DE 4 · ES 3 · SE 2 · PL 1</div>
+        </div>
+
+        <div class="panel c3">
+          <div class="lbl">Haftalık Aktivite (Son 8 Hafta)</div>
+          <div class="chart-box">
+            <svg viewBox="0 0 280 154" role="img" aria-label="Son 8 hafta aktivite grafiği">
+              <g stroke="rgba(var(--s-ink),.08)" stroke-width="1">
+                <line x1="22" y1="18" x2="266" y2="18"/>
+                <line x1="22" y1="52" x2="266" y2="52"/>
+                <line x1="22" y1="86" x2="266" y2="86"/>
+                <line x1="22" y1="120" x2="266" y2="120"/>
+              </g>
+              <g font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="rgb(var(--s-mute-8e97a6))">
+                <text x="2" y="21">30</text><text x="2" y="55">20</text><text x="2" y="89">10</text><text x="8" y="123">0</text>
+              </g>
+              <polyline fill="none" stroke="rgb(var(--s-cyan))" stroke-width="2.2"
+                points="32,96 64,86 96,92 128,68 160,74 192,48 224,38 256,24"/>
+              <g fill="rgb(var(--s-cyan))">
+                <circle cx="32" cy="96" r="3"/><circle cx="64" cy="86" r="3"/>
+                <circle cx="96" cy="92" r="3"/><circle cx="128" cy="68" r="3"/>
+                <circle cx="160" cy="74" r="3"/><circle cx="192" cy="48" r="3"/>
+                <circle cx="224" cy="38" r="3"/>
+                <circle cx="256" cy="24" r="7" fill="rgba(var(--s-cyan),.26)"/>
+                <circle cx="256" cy="24" r="4"/>
+              </g>
+              <g font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="rgb(var(--s-mute-8e97a6))" text-anchor="middle">
+                <text x="32" y="142">H1</text><text x="64" y="142">H2</text>
+                <text x="96" y="142">H3</text><text x="128" y="142">H4</text>
+                <text x="160" y="142">H5</text><text x="192" y="142">H6</text>
+                <text x="224" y="142">H7</text><text x="256" y="142" fill="rgb(var(--s-cyan))">H8</text>
+              </g>
+            </svg>
+          </div>
+          <div class="chart-cap mono">H1: 9 · … · H7: 23 · H8: 27 (en yüksek)</div>
+        </div>
+      </div>
+
+      <!-- Alt Alan: Bugun Yapilacaklar (tek modelden 4 satir) + Son Aktiviteler -->
+      <div class="grid12" style="margin-bottom:11px">
+        <div class="panel c7">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="lbl">Bugün Yapılacaklar</div>
+            <span class="pill rd mono" id="ovDueBadge">4 BEKLEYEN</span>
+          </div>
+          <table>
+            <thead><tr><th>Öğe</th><th>Hesap / Kişi</th><th>Durum</th><th>Eylem</th></tr></thead>
+            <tbody id="ovDueRows"></tbody>
+          </table>
+        </div>
+
+        <div class="panel c5">
+          <div class="lbl">Son Aktiviteler (Zaman Çizelgesi)</div>
+          <div class="tl">
+            <div class="tl-item"><span class="tl-time mono">16:40</span><div><span class="pill gr">YANIT</span> <strong>Tariq Al-Mansoor</strong> (AE) — "KZ-OPT-400 için FOB fiyat ve EN54 sertifikası paylaşabilir misiniz?"</div></div>
+            <div class="tl-item"><span class="tl-time mono">14:15</span><div><span class="pill cy">KATALOG</span> <strong>Elena Morales</strong> (IberiaSafe SL · ES) — Hemşire çağrı broşürü elle gönderildi.</div></div>
+            <div class="tl-item"><span class="tl-time mono">11:05</span><div><span class="pill">KABUL</span> <strong>Lukas Lindqvist</strong> (SE) — LinkedIn bağlantısı kabul edildi.</div></div>
+            <div class="tl-item"><span class="tl-time mono">Dün</span><div><span class="pill am">TEKLİF</span> <strong>RheinGuard GmbH</strong> (DE) — Proforma taslağı Q-2026-014 ($46,200) oluşturuldu.</div></div>
+            <div class="tl-item"><span class="tl-time mono">19 Kas</span><div><span class="pill">DAVET</span> <strong>Marek Kowalski</strong> (BalticAlarm · PL) — Karar verici davet notu kaydedildi.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pazarlar & Yaklasan Fuarlar Seridi -->
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="lbl">Öncelikli Pazarlar ve Yaklaşan Fuarlar</div>
+          <button type="button" class="sm cy" data-goto="markets">Tüm Pazarlar →</button>
+        </div>
+        <div class="mkt-strip">
+          <div class="mkt-card">
+            <div style="display:flex;justify-content:space-between"><strong class="mono">AE · BAE</strong><span class="pill cy">Öncelik 1</span></div>
+            <div style="font-size:12px;color:var(--mu)">5 hesap · EN54 + Civil Defence gereksinimi</div>
+          </div>
+          <div class="mkt-card">
+            <div style="display:flex;justify-content:space-between"><strong class="mono">DE · Almanya</strong><span class="pill cy">Öncelik 1</span></div>
+            <div style="font-size:12px;color:var(--mu)">4 hesap · VdS / EN54-7 odaklı distribütörler</div>
+          </div>
+          <div class="mkt-card">
+            <div style="display:flex;justify-content:space-between"><strong>Intersec Dubai 2027</strong><span class="pill am mono">54 gün</span></div>
+            <div style="font-size:12px;color:var(--mu)">14–16 Oca · 5 hedef hesap görüşme listesinde</div>
+          </div>
+          <div class="mkt-card">
+            <div style="display:flex;justify-content:space-between"><strong>SICUR Madrid 2027</strong><span class="pill mono">96 gün</span></div>
+            <div style="font-size:12px;color:var(--mu)">25–28 Şub · 3 İspanya hesabı eşleşti</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TAKIPLER (2, 4): Tumu (6) > Bugun+Geciken (4), Ertele ▾ menusu -->
+    <section class="view" id="view-followups" role="tabpanel">
+      <div class="panel">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+          <div class="lbl" id="fuHead">Takip Motoru</div>
+          <div class="row-actions" id="fuFilters"></div>
+        </div>
+        <table>
+          <thead><tr><th>Tarih</th><th>Kural</th><th>Hesap / Kişi</th><th>Önerilen Adım</th><th>Eylemler</th></tr></thead>
+          <tbody id="fuRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. FIRSATLAR KANBAN (1, 2, 3): pipeline.js asamalari, tutamac, Sonuc filtresi, Kayip nedeni -->
+    <section class="view" id="view-kanban" role="tabpanel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div class="lbl">Fırsat Hattı (Sürükle-Bırak ve Klavye Menüsü)</div>
+        <button type="button" class="ok">+ Yeni Fırsat</button>
+      </div>
+      <div class="kanban" id="kanbanBoard"></div>
+    </section>
+
+    <!-- 4. TASLAK STUDYOSU -->
+    <section class="view" id="view-drafts" role="tabpanel">
+      <div class="rule-bar"><strong>Güvenlik kuralı:</strong> Mergen mesaj göndermez, sen kopyalayıp kendi kanalından gönderirsin. Kayıtsız fiyat veya sertifika numarası taslağa girmez.</div>
+      <div class="draft-grid">
+        <div class="panel">
+          <div class="lbl" style="margin-bottom:10px">Taslak Parametreleri</div>
+          <div class="field"><label class="lbl" for="dContact">Kişi / Hesap</label><select id="dContact"><option>Tariq Al-Mansoor — Al-Mansoor Fire Eng. (AE)</option><option>Lukas Lindqvist — NordicShield AB (SE)</option><option>Stefan Weber — RheinGuard GmbH (DE)</option></select></div>
+          <div class="field"><label class="lbl" for="dKind">Taslak Türü</label><select id="dKind"><option value="invite">LinkedIn Davet Notu (≤300 krk)</option><option value="dm">LinkedIn DM</option><option value="followup">Takip Mesajı</option><option value="email">E-posta</option><option value="quote_cover">Teklif Ön Yazısı</option></select></div>
+          <div class="field"><label class="lbl" for="dLang">Dil</label><select id="dLang"><option value="en">İngilizce (EN)</option><option value="tr">Türkçe (TR)</option><option value="ar">Arapça (AR · RTL)</option><option value="fr">Fransızca (FR)</option><option value="ru">Rusça (RU)</option></select></div>
+          <div class="field"><label class="lbl" for="dNote">Ek Not (İsteğe Bağlı)</label><input id="dNote" placeholder="ör. EN54-7 sertifikasını ve teslim süresini vurgula"></div>
+          <div class="row-actions"><button type="button" class="cy">Taslak Üret</button><button type="button">LinkedIn Şirket Postu</button></div>
+        </div>
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div class="lbl">Taslak Metni</div>
+            <span class="pill cy mono" id="dCount">184 / 300</span>
+          </div>
+          <textarea class="draft-ta" id="dText" aria-label="Taslak metni">Hello Tariq, thank you for your inquiry on our KZ-OPT-400 optical detectors. I have prepared the EN54 datasheet pack and verified FOB pricing summary. Would Tuesday work for a brief call?</textarea>
+          <div class="row-actions" style="margin-top:10px">
+            <button type="button" class="cy">Panoya Kopyala</button>
+            <button type="button" class="ok">Gönderdim Olarak İşaretle</button>
+            <button type="button" class="danger">At</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-placeholder" role="tabpanel">
+      <div class="panel"><div class="lbl" id="phTitle">Sekme Önizlemesi</div><p style="color:var(--mu);margin:8px 0 0">Bu sekme G5-3 .. G5-8 paketlerinde aynı tema ve etkileşim deseniyle doldurulacaktır.</p></div>
+    </section>
+  </div>
+
+  <!-- SAGDAN KAYAN HESAP DETAY CEKMECESI (yalniz hesap satirindan/dugmesinden acilir) -->
+  <div class="drawer-back" id="drawerBack" role="dialog" aria-modal="true" aria-labelledby="drTitle">
+    <aside class="drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div class="lbl">Hesap Detay Çekmecesi</div>
+          <h2 id="drTitle" style="margin:4px 0 0;font-size:17px">Al-Mansoor Fire Eng.</h2>
+        </div>
+        <button type="button" id="drClose" aria-label="Çekmeceyi kapat">✕ Kapat</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="pill cy mono">AE · Distribütör</span>
+        <span class="pill am">Öncelik: Yüksek</span>
+        <span class="pill gr">Durum: Aktif</span>
+      </div>
+      <div class="panel" style="padding:10px 12px">
+        <div class="lbl" style="margin-bottom:8px">Hızlı Aktivite Kaydı</div>
+        <div class="quick-bar">
+          <button type="button" class="sm">Davet attım</button>
+          <button type="button" class="sm">Kabul etti</button>
+          <button type="button" class="sm">DM attım</button>
+          <button type="button" class="sm cy">Yanıt geldi</button>
+          <button type="button" class="sm ok">Katalog gönderdim</button>
+        </div>
+      </div>
+      <div class="panel" style="padding:10px 12px">
+        <div class="lbl" style="margin-bottom:6px">Kişiler (Bağlantı Durumu Değiştirilebilir)</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln)">
+          <div><strong>Tariq Al-Mansoor</strong><br><span style="font-size:12px;color:var(--mu)">Procurement Director · EN/AR</span></div>
+          <select aria-label="Bağlantı durumu" style="font-size:11.5px;padding:4px 7px"><option>Yok</option><option>Davet</option><option>Bağlı</option><option selected>Yanıtladı</option></select>
+        </div>
+      </div>
+      <div class="panel" style="padding:10px 12px">
+        <div class="lbl" style="margin-bottom:6px">Açık Fırsatlar</div>
+        <div style="display:flex;justify-content:space-between;font-size:12.5px">
+          <span>Dubai Lojistik Faz-2 (Nitelikli)</span><strong class="mono">$44,000</strong>
+        </div>
+      </div>
+      <div class="panel" style="padding:10px 12px">
+        <div class="lbl" style="margin-bottom:6px">Hesap Aktivite Geçmişi</div>
+        <div class="tl">
+          <div class="tl-item"><span class="tl-time mono">16:40</span><div>Yanıt geldi — EN54 datasheet ve FOB fiyat istendi.</div></div>
+          <div class="tl-item"><span class="tl-time mono">18 Kas</span><div>DM gönderildi — Ürün ailesi tanıtımı.</div></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    (function () {
+      // (2) Tek veri modeli: tum KPI, rozet ve tablo sayilari buradan hesaplanir.
+      var ALERTS = [
+        { count: 12, text: '12 fiyat kalemi doğrulanmamış (teklife girmez)' },
+        { count: 1, text: '1 sertifika 45 gün içinde doluyor (CE-KZ-2026)' },
+        { count: 0, text: 'Yarıda kalan iş: 0' } // (5) count=0 oldugu icin gizlenir
+      ];
+
+      var FOLLOWUPS = [
+        { id: 'f1', bucket: 'overdue', date: '2026-11-19', rule: 'Sıcak Yanıt', account: 'Al-Mansoor Fire Eng.', cc: 'AE', contact: 'Tariq Al-Mansoor', desc: 'Fiyat listesi ve EN54 datasheet istendi', step: 'Doğrulanmış fiyat + EN54 paketi hazırla' },
+        { id: 'f2', bucket: 'overdue', date: '2026-11-20', rule: 'Fiyat Doğrulama', account: 'IberiaSafe SL', cc: 'ES', contact: 'Elena Morales', desc: 'Teklif öncesi 2026 listesini doğrula', step: '2026 listesini doğrula, sonra teklif taslağı aç' },
+        { id: 'f3', bucket: 'today', date: '2026-11-21', rule: 'Katalog Takip', account: 'NordicShield AB', cc: 'SE', contact: 'Lukas Lindqvist', desc: '5 iş günü yanıt gelmedi', step: 'Kısa 2. takip DM\'i hazırla' },
+        { id: 'f4', bucket: 'today', date: '2026-11-21', rule: 'Teklif Hatırlatma', account: 'RheinGuard GmbH', cc: 'DE', contact: 'Stefan Weber', desc: 'Q-2026-014 · 3 gün kaldı', step: 'Proforma Q-2026-014 geçerlilik teyidi' },
+        { id: 'f5', bucket: 'week', date: '2026-11-24', rule: 'Davet Sonrası', account: 'BalticAlarm Sp.', cc: 'PL', contact: 'Marek Kowalski', desc: 'Bağlantı kabulü kontrolü', step: 'Kabul ettiyse kısa tanışma DM\'i' },
+        { id: 'f6', bucket: 'week', date: '2026-11-25', rule: 'Fuar Hazırlık', account: 'Al-Mansoor Fire Eng.', cc: 'AE', contact: 'Tariq Al-Mansoor', desc: 'Intersec Dubai randevu teyidi', step: 'Stand görüşme saati öner' }
+      ];
+
+      // (1) pipeline.js asama sozlugu ile birebir: Lead · Temas (contacted/connected/replied) · Nitelikli (qualified/catalog_sent) · Teklif (quote_sent) · Pazarlik (negotiation) · Sonuc (won/lost)
+      var KANBAN_COLS = [
+        { key: 'lead', label: '1 · Lead', stages: ['lead'], prob: 0.05 },
+        { key: 'contact', label: '2 · Temas', stages: ['contacted', 'connected', 'replied'], prob: 0.20 },
+        { key: 'qualified', label: '3 · Nitelikli', stages: ['qualified', 'catalog_sent'], prob: 0.38 },
+        { key: 'quote_sent', label: '4 · Teklif', stages: ['quote_sent'], prob: 0.55 },
+        { key: 'negotiation', label: '5 · Pazarlık', stages: ['negotiation'], prob: 0.75 },
+        { key: 'closed', label: '6 · Sonuç', stages: ['won', 'partner', 'lost', 'disqualified'], closed: true }
+      ];
+
+      var DEALS = [
+        { id: 'd1', title: 'Madrid Hastane Projesi', account: 'IberiaSafe SL', cc: 'ES', stage: 'lead', amount: 28000, next: 'Teknik çağrı · 2026-11-25', overdue: false },
+        { id: 'd2', title: 'Gdansk Konut Bloğu', account: 'BalticAlarm Sp.', cc: 'PL', stage: 'replied', amount: 21500, next: 'Katalog gönderimi · 2026-11-24', overdue: false },
+        { id: 'd3', title: 'Dubai Lojistik Faz-2', account: 'Al-Mansoor Fire Eng.', cc: 'AE', stage: 'qualified', amount: 44000, next: 'Gecikmiş: EN54 paket · 2026-11-19', overdue: true },
+        { id: 'd4', title: 'Hamburg Depo Yangın', account: 'RheinGuard GmbH', cc: 'DE', stage: 'quote_sent', amount: 46200, next: 'Proforma teyit · 2026-11-24', overdue: false },
+        { id: 'd5', title: 'Stockholm Distribütör', account: 'NordicShield AB', cc: 'SE', stage: 'negotiation', amount: 30300, next: 'Ödeme şartı · 2026-11-26', overdue: false },
+        { id: 'd6', title: 'Varşova Pilot', account: 'BalticAlarm Sp.', cc: 'PL', stage: 'won', amount: 19500, next: 'Tamamlandı', overdue: false },
+        { id: 'd7', title: 'Bremen Ek Panel', account: 'RheinGuard GmbH', cc: 'DE', stage: 'won', amount: 14000, next: 'Tamamlandı', overdue: false },
+        { id: 'd8', title: 'Bilbao İhale Deneme', account: 'IberiaSafe SL', cc: 'ES', stage: 'lost', amount: 12000, next: 'Neden: Fiyat farkı', overdue: false }
+      ];
+
+      var STAGE_OPTS = [
+        ['lead', 'Lead'], ['replied', 'Temas (Yanıtladı)'], ['qualified', 'Nitelikli'],
+        ['quote_sent', 'Teklif'], ['negotiation', 'Pazarlık'], ['won', 'Kazanıldı'], ['lost', 'Kayıp']
+      ];
+
+      var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); };
+
+      // (5) Uyari seridi: yalniz count > 0
+      var activeAlerts = ALERTS.filter(function (a) { return a.count > 0; });
+      var ab = document.getElementById('alertBar');
+      if (!activeAlerts.length) ab.style.display = 'none';
+      else ab.innerHTML = '<span class="dot am"></span><strong>Dikkat:</strong> ' + activeAlerts.map(function (a) { return '<span>' + esc(a.text) + '</span>'; }).join(' · ');
+
+      // (2) KPI + rozet senkronizasyonu
+      var overdueList = FOLLOWUPS.filter(function (f) { return f.bucket === 'overdue'; });
+      var todayList = FOLLOWUPS.filter(function (f) { return f.bucket === 'today'; });
+      var dueList = overdueList.concat(todayList);
+      var openDeals = DEALS.filter(function (d) { return d.stage !== 'won' && d.stage !== 'lost' && d.stage !== 'partner' && d.stage !== 'disqualified'; });
+      var weighted = openDeals.reduce(function (sum, d) {
+        var col = KANBAN_COLS.find(function (c) { return c.stages.indexOf(d.stage) >= 0; });
+        return sum + d.amount * (col && col.prob ? col.prob : 0.2);
+      }, 0);
+
+      document.getElementById('cntFollowups').textContent = String(dueList.length);
+      document.getElementById('kpiDue').textContent = String(dueList.length);
+      document.getElementById('kpiDueSub').textContent = overdueList.length + ' geciken · ' + todayList.length + ' bugün';
+      document.getElementById('ovDueBadge').textContent = dueList.length + ' BEKLEYEN';
+      document.getElementById('cntDeals').textContent = String(openDeals.length);
+      document.getElementById('kpiPipe').textContent = '$' + (weighted / 1000).toFixed(1) + 'K';
+      document.getElementById('kpiPipeSub').textContent = openDeals.length + ' açık fırsat';
+
+      function snoozeHtml(id) {
+        return '<span class="snooze-wrap">' +
+          '<button type="button" class="sm" data-snz-btn="' + id + '">Ertele ▾</button>' +
+          '<div class="snooze-menu" data-snz-menu="' + id + '">' +
+            '<button type="button" data-snz-pick="+1 iş günü">+1 iş günü</button>' +
+            '<button type="button" data-snz-pick="+3 iş günü">+3 iş günü</button>' +
+            '<button type="button" data-snz-pick="Tarih seç">Tarih seç…</button>' +
+          '</div></span>';
+      }
+
+      // Ozet: Bugun Yapilacaklar (tam dueList = 4 satir)
+      document.getElementById('ovDueRows').innerHTML = dueList.map(function (f) {
+        var pill = f.bucket === 'overdue' ? '<span class="pill rd">Geciken</span>' : '<span class="pill am">Bugün</span>';
+        return '<tr>' +
+          '<td><strong>' + esc(f.rule) + '</strong><br><span style="color:var(--mu)">' + esc(f.desc) + '</span></td>' +
+          '<td><a href="#" style="color:var(--tx);text-decoration:none;font-weight:600" data-open-drawer="' + esc(f.account) + '">' + esc(f.account) + ' (' + esc(f.cc) + ')</a><br><span style="color:var(--mu)">' + esc(f.contact) + '</span></td>' +
+          '<td>' + pill + '</td>' +
+          '<td class="row-actions">' +
+            '<button type="button" class="sm ok">Yapıldı</button>' +
+            snoozeHtml('ov-' + f.id) +
+            '<button type="button" class="sm cy" data-open-draft="' + esc(f.contact) + '">Taslak</button>' +
+            '<button type="button" class="sm" data-open-drawer="' + esc(f.account) + '">Hesap</button>' +
+          '</td></tr>';
+      }).join('');
+
+      // Takipler sekmesi: Tumu (6) > Bugun+Geciken (4) > Geciken (2)
+      var fuFilter = 'all';
+      function renderFollowups() {
+        var weekList = FOLLOWUPS; // Tumu = 6 (2 geciken + 2 bugun + 2 hafta ici)
+        var shown = fuFilter === 'overdue' ? overdueList : fuFilter === 'today' ? todayList : fuFilter === 'due' ? dueList : weekList;
+        document.getElementById('fuHead').textContent = 'Takip Motoru (' + shown.length + ' kayıt)';
+        document.getElementById('fuFilters').innerHTML =
+          '<button type="button" class="sm ' + (fuFilter === 'all' ? 'cy' : '') + '" data-fuf="all">Tümü (' + weekList.length + ')</button>' +
+          '<button type="button" class="sm ' + (fuFilter === 'due' ? 'cy' : '') + '" data-fuf="due">Bugün + Geciken (' + dueList.length + ')</button>' +
+          '<button type="button" class="sm ' + (fuFilter === 'overdue' ? 'danger' : '') + '" data-fuf="overdue">Geciken (' + overdueList.length + ')</button>' +
+          '<button type="button" class="sm ' + (fuFilter === 'today' ? 'cy' : '') + '" data-fuf="today">Bugün (' + todayList.length + ')</button>';
+        document.getElementById('fuRows').innerHTML = shown.map(function (f) {
+          var cls = f.bucket === 'overdue' ? 'rd' : f.bucket === 'today' ? 'am' : 'cy';
+          return '<tr>' +
+            '<td class="mono" style="color:var(--' + cls + ')">' + esc(f.date) + '</td>' +
+            '<td><span class="pill ' + cls + '">' + esc(f.rule) + '</span></td>' +
+            '<td><strong style="cursor:pointer" data-open-drawer="' + esc(f.account) + '">' + esc(f.account) + '</strong> · ' + esc(f.contact) + ' (' + esc(f.cc) + ')</td>' +
+            '<td>' + esc(f.step) + '</td>' +
+            '<td class="row-actions">' +
+              '<button type="button" class="sm ok">Yapıldı</button>' +
+              snoozeHtml('fu-' + f.id) +
+              '<button type="button" class="sm cy" data-open-draft="' + esc(f.contact) + '">Taslak</button>' +
+              '<button type="button" class="sm" data-open-drawer="' + esc(f.account) + '">Hesap</button>' +
+            '</td></tr>';
+        }).join('');
+        document.querySelectorAll('[data-fuf]').forEach(function (b) { b.onclick = function () { fuFilter = b.dataset.fuf; renderFollowups(); bindDynamic(); }; });
+      }
+
+      // Kanban: pipeline.js sutunlari + tutamac + Sonuc filtresi + Kayip nedeni
+      var closedFilter = 'all';
+      function renderKanban() {
+        var wonCnt = DEALS.filter(function (d) { return d.stage === 'won' || d.stage === 'partner'; }).length;
+        var lostCnt = DEALS.filter(function (d) { return d.stage === 'lost' || d.stage === 'disqualified'; }).length;
+        document.getElementById('kanbanBoard').innerHTML = KANBAN_COLS.map(function (col) {
+          var list = DEALS.filter(function (d) { return col.stages.indexOf(d.stage) >= 0; });
+          if (col.closed && closedFilter !== 'all') {
+            list = list.filter(function (d) { return closedFilter === 'won' ? (d.stage === 'won' || d.stage === 'partner') : (d.stage === 'lost' || d.stage === 'disqualified'); });
+          }
+          var sum = list.reduce(function (s, d) { return s + d.amount; }, 0);
+          var headRight = col.closed
+            ? '<span class="mono" style="font-size:11px">' + wonCnt + 'K / ' + lostCnt + 'Y</span>'
+            : '<span class="mono" style="font-size:11px">$' + (sum / 1000).toFixed(1) + 'K</span>';
+          var filterBar = col.closed
+            ? '<div class="row-actions" style="margin-bottom:4px">' +
+                '<button type="button" class="sm ' + (closedFilter === 'all' ? 'cy' : '') + '" data-cf="all">Tümü (' + (wonCnt + lostCnt) + ')</button>' +
+                '<button type="button" class="sm ' + (closedFilter === 'won' ? 'ok' : '') + '" data-cf="won">Kazanıldı (' + wonCnt + ')</button>' +
+                '<button type="button" class="sm ' + (closedFilter === 'lost' ? 'danger' : '') + '" data-cf="lost">Kayıp (' + lostCnt + ')</button>' +
+              '</div>' : '';
+          var cards = list.map(function (d) {
+            var stPill = d.stage === 'won' ? '<span class="pill gr">Kazanıldı</span>' : d.stage === 'lost' ? '<span class="pill rd">Kayıp</span>' : '<span class="cc">' + esc(d.cc) + '</span>';
+            var opts = STAGE_OPTS.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === d.stage ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('');
+            return '<div class="k-card ' + (d.overdue ? 'overdue' : '') + '" data-open-drawer="' + esc(d.account) + '">' +
+              '<div class="k-top"><span style="display:flex;align-items:center;gap:5px"><span class="grip" title="Sürükle" aria-hidden="true">⋮⋮</span><strong>' + esc(d.title) + '</strong></span>' + stPill + '</div>' +
+              '<div style="font-size:12px;color:var(--mu)">' + esc(d.account) + ' · ' + esc(d.cc) + '</div>' +
+              '<div class="mono" style="font-weight:700">$' + d.amount.toLocaleString('en-US') + '</div>' +
+              '<div style="font-size:11.5px;color:' + (d.overdue || d.stage === 'lost' ? 'var(--rd)' : 'var(--mu)') + '">' + esc(d.next) + '</div>' +
+              (!col.closed ? '<select class="k-stage" data-deal="' + d.id + '" aria-label="Aşama değiştir" style="font-size:11.5px;padding:3px 6px">' + opts + '</select>' +
+                '<div class="loss-box" data-loss="' + d.id + '"><span style="font-size:11px;color:var(--rd)">Kayıp nedeni zorunludur:</span><input type="text" placeholder="ör. Fiyat / teslim süresi" aria-label="Kayıp nedeni" style="font-size:11.5px;padding:4px 6px"><button type="button" class="sm danger">Kaydet</button></div>' : '') +
+            '</div>';
+          }).join('');
+          return '<div class="k-col ' + (col.closed ? 'closed' : '') + '"><div class="k-head"><span class="lbl">' + esc(col.label) + '</span>' + headRight + '</div>' + filterBar + cards + '</div>';
+        }).join('');
+        document.querySelectorAll('[data-cf]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); closedFilter = b.dataset.cf; renderKanban(); bindDynamic(); }; });
+        document.querySelectorAll('.k-stage').forEach(function (sel) {
+          sel.onclick = function (e) { e.stopPropagation(); };
+          sel.onchange = function (e) {
+            e.stopPropagation();
+            var lb = document.querySelector('[data-loss="' + sel.dataset.deal + '"]');
+            if (lb) lb.classList.toggle('open', sel.value === 'lost');
+          };
+        });
+      }
+
+      var tabs = document.querySelectorAll('.tab');
+      var views = document.querySelectorAll('.view');
+      function showTab(id) {
+        tabs.forEach(function (t) { t.setAttribute('aria-selected', t.dataset.tab === id ? 'true' : 'false'); });
+        var target = document.getElementById('view-' + id);
+        views.forEach(function (v) { v.classList.remove('active'); });
+        if (target) target.classList.add('active');
+        else { document.getElementById('phTitle').textContent = id.toUpperCase() + ' — Önizleme'; document.getElementById('view-placeholder').classList.add('active'); }
+      }
+      tabs.forEach(function (t) { t.onclick = function () { showTab(t.dataset.tab); }; });
+      document.querySelectorAll('[data-goto]').forEach(function (el) { el.onclick = function () { showTab(el.dataset.goto); }; });
+
+      var back = document.getElementById('drawerBack'), drTitle = document.getElementById('drTitle');
+      function openDrawer(name) { if (name) drTitle.textContent = name; back.classList.add('open'); }
+      function closeDrawer() { back.classList.remove('open'); }
+      document.getElementById('drClose').onclick = closeDrawer;
+      back.onclick = function (e) { if (e.target === back) closeDrawer(); };
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+      document.addEventListener('click', function () { document.querySelectorAll('.snooze-menu.open').forEach(function (m) { m.classList.remove('open'); }); });
+
+      function bindDynamic() {
+        document.querySelectorAll('[data-open-drawer]').forEach(function (b) {
+          b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); openDrawer(b.dataset.openDrawer); };
+        });
+        document.querySelectorAll('[data-open-draft]').forEach(function (b) {
+          b.onclick = function (e) { e.stopPropagation(); showTab('drafts'); };
+        });
+        document.querySelectorAll('[data-snz-btn]').forEach(function (b) {
+          b.onclick = function (e) {
+            e.stopPropagation();
+            var m = document.querySelector('[data-snz-menu="' + b.dataset.snzBtn + '"]');
+            var was = m && m.classList.contains('open');
+            document.querySelectorAll('.snooze-menu.open').forEach(function (x) { x.classList.remove('open'); });
+            if (m && !was) m.classList.add('open');
+          };
+        });
+      }
+
+      document.getElementById('btnTheme').onclick = function () {
+        var h = document.documentElement;
+        if (h.getAttribute('data-theme') === 'light') h.removeAttribute('data-theme');
+        else h.setAttribute('data-theme', 'light');
+      };
+
+      var ta = document.getElementById('dText'), cnt = document.getElementById('dCount'), lang = document.getElementById('dLang');
+      function updCount() { var n = ta.value.length; cnt.textContent = n + ' / 300'; cnt.className = 'pill mono ' + (n > 300 ? 'rd' : 'cy'); }
+      ta.oninput = updCount; updCount();
+      lang.onchange = function () { ta.dir = lang.value === 'ar' ? 'rtl' : 'ltr'; };
+
+      renderFollowups();
+      renderKanban();
+      bindDynamic();
+    })();
+  </script>
+</body>
+</html>

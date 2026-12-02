@@ -1,0 +1,11 @@
+{
+  "allowedModules": [
+    "services/devops/repo-guardian"
+  ],
+  "network": false,
+  "fsWrite": false,
+  "cloudLLM": false,
+  "budgetUSD": 0,
+  "maxRunMs": 90000,
+  "scopes": []
+}

@@ -1,0 +1,23 @@
+{
+  "id": "llm-gemini",
+  "area": "llm",
+  "connection": "llm",
+  "minutes": 4,
+  "title": { "tr": "Gemini anahtarını bağla", "en": "Connect a Gemini key" },
+  "summary": { "tr": "Google AI Studio'dan ücretsiz bir Gemini anahtarı alıp Mergen'in kasasına kaydederiz.", "en": "We get a free Gemini key from Google AI Studio and save it in Mergen's vault." },
+  "steps": [
+    { "say": { "tr": "Google AI Studio anahtar sayfasını açıyorum. Google hesabınızla girin, Create API key ile bir anahtar oluşturup kopyalayın. Ücretsiz katman vardır. Bitince tamam deyin.",
+               "en": "I am opening the Google AI Studio keys page. Sign in with your Google account, press Create API key and copy the key. There is a free tier. Say okay when done." },
+      "open": "https://aistudio.google.com/apikey", "userOnly": true },
+    { "say": { "tr": "Yapay zekâ modeli sayfasının anahtar bölümündeyiz. Ayar adı listesinden GEMINI_API_KEY'i seçin, anahtarı değer kutusuna yapıştırın ve Kasaya kaydet'e basın. Anahtarı bana söylemeyin.",
+               "en": "We are on the key section of the language model page. Choose GEMINI_API_KEY in the setting list, paste the key into the value box and press Save to vault. Do not read the key to me." },
+      "go": "/llm#set-key", "focus": "set-key", "userOnly": true, "done": { "key": "GEMINI_API_KEY" } },
+    { "say": { "tr": "Kalıcı seçimde Varsayılan olarak Google Gemini'yi seçip kaydedin. Başka bir modelle devam etmek isterseniz bu adımı atlayıp tamam deyin; Gemini o zaman yedek ve kademeli yönlendirmede kullanılır.",
+               "en": "In the permanent choice, set Default to Google Gemini and save. To keep another model, skip this and say okay; Gemini is then used for fallback and tiered routing." },
+      "focus": "set-model", "userOnly": true },
+    { "say": { "tr": "Sağlayıcılar tablosunda Google Gemini satırındaki Dene düğmesine basın. Kısa bir yanıt gelirse anahtar çalışıyor.",
+               "en": "In the providers table press Test on the Google Gemini row. A short answer means the key works." },
+      "focus": "set-providers", "userOnly": true },
+    { "say": { "tr": "Gemini bağlandı. Rehber bitti.", "en": "Gemini is connected. The guide is finished." } }
+  ]
+}

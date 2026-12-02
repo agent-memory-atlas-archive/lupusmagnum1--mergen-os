@@ -1,0 +1,55 @@
+{
+  "id": "lemo-spy-titles",
+  "name": {
+    "tr": "Casus filmi jeneriği",
+    "en": "60s Spy Title Sequence"
+  },
+  "family": "cinematic",
+  "category": "Graphic & Type",
+  "fitsTypes": [
+    "code_anim",
+    "kinetic"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": {
+    "bg": "#1B1714",
+    "fg": "#ECE6D6",
+    "accent": [
+      "#EFE4C9",
+      "#D23A22",
+      "#E2A52A",
+      "#161A22"
+    ]
+  },
+  "motion": "Run cycles of ~8 drawings, one step per beat, a strong lean, the accent flying back. Walks one step per beat, coats swinging. Stop-time: at a stab the whole picture freezes (background scroll included) for a couple of beats in total silence, then resumes. Shattering: a scene sliced into strips parallel to a cut line that slide off alternately along the diagonal.",
+  "camera": "A vocabulary, not a route. Graphic, flat, decisive. Opening and ending come from the topic.",
+  "typography": "League Spartan 600, ~44 px). Light strip on dark scenes, dark strip on light scenes; slides in from the left in ~0.18 s. Hold ≥ max(1.8 s, speech + 0.6 s).",
+  "do": [
+    "Flat, opaque inks on paper: four colours, no gradients.",
+    "Hand-cut edges on every shape; pieces layered with cut gaps and small paper shadows.",
+    "Abstraction down to silhouettes: figures in profile, all acting in outline and timing.",
+    "A title sequence is a story in itself: one goal, a few locations, one reveal."
+  ],
+  "avoid": [
+    "Not flat vector motion graphics (the edges are cut, the paper is physical), not a halftone print style (no dots), not a Swiss grid (diagonals, jaunty type, playful), not a spy parody with gadgets and…",
+    "Every internal piece outlined with a gap looks like a mannequin diagram → merge pieces in an offscreen layer, cut only joint slits (destination-out), outline the whole figure.",
+    "A clear that resets the transform silently kills the camera.",
+    "A figure fully hidden behind a letter reads as \"nobody there\" → let hat, nose and accent stick out. A stiff streamer reads as a tongue → multi-segment ribbon with a travelling sine."
+  ],
+  "uses": [
+    "Title sequences",
+    "Event openers",
+    "Trailers"
+  ],
+  "promptBlock": "A cut-paper, four-ink opening title sequence for a film that never existed: silhouettes move through sets built out of the credits themselves, every brass stab is a cut, and a title is assembled from the pieces. Look: Flat, opaque inks on paper: four colours, no gradients. Hand-cut edges on every shape; pieces layered with cut gaps and small paper shadows. Abstraction down to silhouettes: figures in profile, all acting in outline and timing. Colour: Four inks: ink black, paper cream, one hot colour, one warm secondary. Darker \"shadow paper\" variants of those inks only for depth. One dominant ground colour per scene, changing with the location; figures and type in the other inks. Motion: Run cycles of ~8 drawings, one step per beat, a strong lean, the accent flying back. Walks one step per beat, coats swinging. Stop-time: at a stab the whole picture freezes (background scroll included) for a couple of beats in total silence, then resumes. Shattering: a scene sliced into strips parallel to a cut line that slide off alternately along the diagonal.",
+  "source": {
+    "repo": "lemomo-ai/lemo-opuscar",
+    "path": "styles/spy-titles/STYLE.md",
+    "commit": "143f387ad774525dc9abc0ff05fb5f4bfbaa5f02",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 LemoLab"
+  }
+}

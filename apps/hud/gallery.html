@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Galeri</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:26px 20px 60px}h1{font-size:20px;margin:0 0 6px}a{color:var(--cy)}
+.muted{color:var(--mu)}.hint{color:var(--mu);font-size:13px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+button{font:700 11px ui-monospace,monospace;letter-spacing:.08em;color:inherit;background:transparent;border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));padding:7px 12px;min-height:34px;cursor:pointer}
+button[aria-pressed="true"]{border-color:var(--cy);color:var(--cy)}button:focus-visible,a:focus-visible,img:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:16px}
+.cell{border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));background:var(--p);padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0;font-family:ui-monospace,monospace}
+.cell img,.cell video{width:100%;height:160px;object-fit:cover;border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));display:block;background:var(--bg)}.cell img{cursor:zoom-in}
+.cell .doc{height:160px;display:flex;align-items:center;justify-content:center;border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));border:1px dashed var(--ln);color:var(--mu);font:600 18px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em}
+.name{font-size:12px;overflow-wrap:anywhere}.meta{font-size:11.5px;color:var(--mu);display:flex;justify-content:space-between;gap:8px}
+</style><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>Galeri</h1>
+<p class="hx-standalone-only"><a href="/">← HUD</a></p>
+<p class="muted">Mergen'in ürettiği görseller, videolar ve belgeler; en yenisi üstte. Bu sayfa salt-okunurdur; dosyalar bilgisayarınızda durur.</p>
+<div class="row" id="filters"><button type="button" data-k="" aria-pressed="true">Tümü</button><button type="button" data-k="image" aria-pressed="false">Görseller</button><button type="button" data-k="video" aria-pressed="false">Videolar</button><button type="button" data-k="doc" aria-pressed="false">Belgeler</button><span class="hint" id="msg" aria-live="polite"></span></div>
+<div class="grid" id="grid"></div>
+</main>
+<script src="/assets/hud-media.js"></script>
+<script>
+const $=id=>document.getElementById(id); let kind='';
+const size=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+function cell(it){
+  const c=document.createElement('div'); c.className='cell'; const u=window.MergenMedia.fileUrl(it.rel);
+  if(it.kind==='image'){ const im=document.createElement('img'); im.src=u; im.alt=it.name; im.loading='lazy'; im.tabIndex=0; im.onclick=()=>window.MergenMedia.openBox(u,it.name); im.onkeydown=e=>{ if(e.key==='Enter') window.MergenMedia.openBox(u,it.name); }; c.appendChild(im); }
+  else if(it.kind==='video'){ const v=document.createElement('video'); v.src=u; v.controls=true; v.preload='metadata'; c.appendChild(v); }
+  else { const d=document.createElement('div'); d.className='doc'; d.textContent=(it.name.split('.').pop()||'').toUpperCase(); c.appendChild(d); }
+  const n=document.createElement('div'); n.className='name'; n.textContent=it.rel; c.appendChild(n);
+  const m=document.createElement('div'); m.className='meta'; const t=document.createElement('span'); t.textContent=new Date(it.mtime).toLocaleString(); const a=document.createElement('a'); a.href=u; a.target='_blank'; a.rel='noopener'; a.textContent=it.kind==='doc'?'İndir':'Aç'; m.appendChild(t); m.appendChild(a); c.appendChild(m); return c;
+}
+async function load(){
+  $('msg').textContent='Yükleniyor…';
+  try{ const r=await fetch('/api/outputs?limit=200'+(kind?'&kind='+kind:'')); if(!r.ok) throw 0; const j=await r.json(); const g=$('grid'); g.textContent=''; j.items.forEach(it=>g.appendChild(cell(it))); $('msg').textContent=j.items.length?'':(kind?'Henüz çıktı yok.':'Henüz çıktı yok. Mergen’in ürettiği görseller, videolar ve belgeler burada toplanır. Deneyin: “dağ manzarası görseli üret”.'); }
+  catch(e){ $('msg').textContent='Liste okunamadı.'; }
+}
+$('filters').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; kind=b.dataset.k; document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); load(); };
+load();
+</script></body></html>

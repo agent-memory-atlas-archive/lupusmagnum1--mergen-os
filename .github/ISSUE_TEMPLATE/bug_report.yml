@@ -1,0 +1,37 @@
+name: Hata bildirimi / Bug report
+description: Bir şey beklediğiniz gibi çalışmadı
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Güvenlik açığı mı?** Burada açmayın; `SECURITY.md` yolunu kullanın.
+        **Gizli değer yapıştırmayın** (API anahtarı, token, parola, kişisel veri).
+  - type: textarea
+    id: ne
+    attributes:
+      label: Ne oldu / ne bekliyordunuz?
+    validations:
+      required: true
+  - type: textarea
+    id: adimlar
+    attributes:
+      label: Adımlar
+      placeholder: "1. ... 2. ..."
+  - type: input
+    id: surum
+    attributes:
+      label: Sürüm / commit
+  - type: input
+    id: os
+    attributes:
+      label: İşletim sistemi
+  - type: input
+    id: model
+    attributes:
+      label: Dil modeli sağlayıcısı (anahtarı yazmayın)
+  - type: textarea
+    id: log
+    attributes:
+      label: İlgili günlük satırları (gizli değerleri silin)
+      render: text

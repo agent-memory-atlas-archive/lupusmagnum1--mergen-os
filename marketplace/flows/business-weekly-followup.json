@@ -1,0 +1,12 @@
+{
+  "name": "business-weekly-followup",
+  "title": "B2B İş Günü Takip Brifingi",
+  "description": "İş günü sabahı vadesi gelen takipler ve brifingi okur, öncelikli takip taslakları önerir ve onay durağında bekler. Otomatik gönderme yoktur.",
+  "trigger": { "type": "manual" },
+  "steps": [
+    { "id": "brief", "tool": "biz_brief", "args": {} },
+    { "id": "followups", "tool": "biz_followups", "args": {} },
+    { "id": "plan_drafts", "ai": "Summarize today's due B2B follow-ups and draft short, honest follow-up messages based strictly on the verified data below (never invent numbers or promises): {{brief}} | {{followups}}" },
+    { "id": "review_gate", "approve": "İş günü takip özetini ve taslaklarını inceleyin. Hiçbir mesaj otomatik gönderilmez." }
+  ]
+}

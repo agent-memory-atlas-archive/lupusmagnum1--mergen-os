@@ -1,0 +1,27 @@
+{
+  "name": "hn-digest-to-notes",
+  "title": "Tech news digest to notes",
+  "description": "Every morning: reads the HackerNews front page, picks the five most useful items and saves them as a note.",
+  "schedule": "08:00",
+  "steps": [
+    {
+      "id": "feed",
+      "tool": "feed_read",
+      "args": {
+        "source": "hackernews",
+        "limit": 12
+      }
+    },
+    {
+      "id": "pick",
+      "ai": "Pick the five most useful items for a builder from the list below. For each: title, one sentence on why it matters, and the link.\n\n{{feed}}"
+    },
+    {
+      "id": "save",
+      "tool": "note_add",
+      "args": {
+        "text": "Tech digest\n\n{{pick}}"
+      }
+    }
+  ]
+}

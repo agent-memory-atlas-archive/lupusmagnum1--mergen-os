@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="tr" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mergen HUD v2 · Taslak</title>
+<style>
+:root{--bg:#05070b;--bg2:#080b12;--p:#0c0f16;--p2:#111622;--ln:rgba(255,255,255,.09);--ln2:rgba(255,255,255,.18);--tx:#e9edf3;--mu:#8e97a6;--cy:#28d9ec;--rd:#ff3056;--gr:#35e0a1;--am:#ffb547;--glass:rgba(10,14,22,.55);--bubble:rgba(17,22,34,.5);--bubble-me:rgba(40,217,236,.16);--pa:.5;--mono:ui-monospace,Consolas,monospace;--r:14px}
+/* Acik tema: parlak beyaz yerine yumusak, soguk gri; parcaciklar ve parlamalar kisilir */
+html[data-theme="light"]{--bg:#cfd6e0;--bg2:#c6ced9;--p:#e4e9f0;--p2:#d9e0e9;--ln:rgba(18,28,48,.14);--ln2:rgba(18,28,48,.26);--tx:#141b29;--mu:#4f5a6b;--cy:#087f92;--rd:#c8163f;--gr:#0a7d56;--am:#935c08;--glass:rgba(228,233,240,.66);--bubble:rgba(228,233,240,.5);--bubble-me:rgba(8,127,146,.16);--pa:.2}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--cy) 40%,transparent) transparent}
+html,body{height:100%}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 16%,color-mix(in srgb,var(--rd) 12%,transparent),transparent 46%),radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--cy) 7%,transparent),transparent 62%)}
+#bgfx{position:fixed;inset:0;z-index:0;pointer-events:none}
+button{font:inherit;color:inherit;background:transparent;border:1px solid var(--ln);border-radius:9px;padding:6px 12px;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.mono{font-family:var(--mono);letter-spacing:.06em}.mu{color:var(--mu)}.cy{color:var(--cy)}.rd{color:var(--rd)}.gr{color:var(--gr)}.am{color:var(--am)}
+.row{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}
+/* ---- Ust: ayri bir cubuk degil; arka planin ustunde yari saydam kutular. Arama tam ortada. */
+.htop{position:fixed;top:10px;left:14px;right:14px;z-index:5;display:grid;grid-template-columns:1fr minmax(240px,460px) 1fr;align-items:center;gap:12px;pointer-events:none}
+.htop>*{pointer-events:auto}.hl{display:flex;gap:8px;align-items:center}.hr{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:nowrap}
+.gl{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border:1px solid color-mix(in srgb,var(--cy) 24%,var(--ln));border-radius:11px;background:var(--glass);backdrop-filter:blur(10px);font:600 11px var(--mono);letter-spacing:.1em;color:var(--mu);white-space:nowrap}
+.gl.r{border-color:color-mix(in srgb,var(--rd) 40%,var(--ln))}.gl b{color:var(--tx);font-weight:600}.gl .led{width:7px;height:7px;border-radius:50%;background:var(--gr);box-shadow:0 0 8px var(--gr)}
+.brand{font-weight:700;letter-spacing:.24em;color:var(--tx)}.brand i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--rd),#5a0a1c 70%);box-shadow:0 0 12px color-mix(in srgb,var(--rd) 70%,transparent)}
+.find{width:100%;justify-content:flex-start;cursor:text;font:13px system-ui;letter-spacing:0}.find kbd{margin-left:auto;font:10.5px var(--mono);border:1px solid var(--ln);border-radius:5px;padding:1px 6px}
+button.gl{cursor:pointer}button.gl:hover{color:var(--tx)}
+/* ---- Ray: sabit degil; kenardaki tutamaca gelince acilir, igneyle sabitlenir (eski sag tepsi gibi) */
+.rail{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:6;display:flex;align-items:center}
+.rail .tab{width:14px;height:96px;border:1px solid color-mix(in srgb,var(--cy) 30%,var(--ln));border-left:0;border-radius:0 10px 10px 0;background:var(--glass);backdrop-filter:blur(10px);display:grid;place-items:center;color:var(--cy);font-size:10px;cursor:pointer}
+.rail .body{display:flex;flex-direction:column;gap:4px;padding:8px 6px;border:1px solid color-mix(in srgb,var(--cy) 26%,var(--ln));border-left:0;border-radius:0 16px 16px 0;background:var(--glass);backdrop-filter:blur(12px);width:0;padding-left:0;padding-right:0;overflow:hidden;opacity:0;transition:width .22s ease,opacity .18s ease,padding .22s ease}
+.rail:hover .body,.rail:focus-within .body,.rail.pin .body{width:150px;padding:8px 6px;opacity:1}.rail:hover .tab,.rail:focus-within .tab,.rail.pin .tab{display:none}
+.rail button{display:flex;align-items:center;gap:10px;width:136px;padding:8px 10px;border-color:transparent;color:var(--mu);font-size:13px;white-space:nowrap;position:relative}
+.rail button svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rail button[aria-current="page"]{color:var(--cy);background:color-mix(in srgb,var(--cy) 10%,transparent);border-color:color-mix(in srgb,var(--cy) 36%,transparent);box-shadow:inset 2px 0 0 var(--rd)}
+.rail .badge{margin-left:auto;min-width:18px;height:18px;border-radius:9px;background:var(--rd);color:#fff;font:700 10px/18px var(--mono);text-align:center;padding:0 4px}
+.rail hr{width:100%;border:0;border-top:1px solid var(--ln);margin:4px 0}.rail .kill{color:var(--rd)}.rail .pinb{justify-content:center;color:var(--rd);opacity:.7}.rail .pinb:hover{opacity:1}.rail .pinb[aria-pressed="true"]{opacity:1;background:color-mix(in srgb,var(--rd) 14%,transparent);border-color:color-mix(in srgb,var(--rd) 45%,transparent)}.rail .pinb[aria-pressed="true"] svg{fill:var(--rd)}
+/* ---- Ekranlar */
+main{position:fixed;inset:54px 0 34px 0;z-index:1;overflow:auto;padding:8px 22px 20px}.screen{display:none}.screen.on{display:block}
+body[data-screen="today"] main{overflow:hidden;bottom:96px}
+/* HUD paneli: yuvarlak kose + kose yaylari */
+.hp,.card{position:relative;border:1px solid color-mix(in srgb,var(--cy) 22%,var(--ln));border-radius:var(--r);background:linear-gradient(180deg,color-mix(in srgb,var(--p) 82%,transparent),color-mix(in srgb,var(--bg2) 74%,transparent));backdrop-filter:blur(7px)}
+.hp{padding:9px 12px 9px;font-size:12.5px;min-width:0}.card{padding:14px 16px}
+.hp:before,.hp:after,.card:before,.card:after{content:"";position:absolute;width:20px;height:20px;pointer-events:none;border:2px solid var(--cy)}
+.hp:before,.card:before{left:-1px;top:-1px;border-right:0;border-bottom:0;border-top-left-radius:var(--r)}.hp:after,.card:after{right:-1px;bottom:-1px;border-left:0;border-top:0;border-bottom-right-radius:var(--r)}
+.r.hp,.r.card{border-color:color-mix(in srgb,var(--rd) 30%,var(--ln))}.r.hp:before,.r.hp:after,.r.card:before,.r.card:after{border-color:var(--rd)}
+.card:after{border-color:var(--rd)}   /* her kartta bir kizil kose: sayfalar tek renk kalmasin */
+.hp h2,.card h2{display:flex;align-items:center;gap:7px;margin:0 0 8px;font:600 10px var(--mono);letter-spacing:.22em;color:var(--cy);text-transform:uppercase}.r h2{color:var(--rd)}
+.hp h2 i,.card h2 i{width:6px;height:6px;background:currentColor;box-shadow:0 0 8px currentColor;transform:rotate(45deg);flex:none}.hp h2 span,.card h2 span{margin-left:auto;color:var(--mu);letter-spacing:.1em}
+.tap{cursor:pointer}.tap:hover{border-color:var(--cy)}.r.tap:hover{border-color:var(--rd)}
+.kv{display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px dashed var(--ln)}.kv:first-of-type{border-top:0}.kv .grow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kv b{font:700 13px var(--mono)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--mu)}.dot.rd{background:var(--rd)}.dot.am{background:var(--am)}.dot.gr{background:var(--gr)}.dot.cy{background:var(--cy)}
+.tag{font:600 9px var(--mono);letter-spacing:.08em;padding:1px 6px;border:1px solid var(--ln);border-radius:5px;color:var(--mu)}.tag.rd{color:var(--rd);border-color:color-mix(in srgb,var(--rd) 45%,transparent)}.tag.cy{color:var(--cy);border-color:color-mix(in srgb,var(--cy) 45%,transparent)}.tag.am{color:var(--am);border-color:color-mix(in srgb,var(--am) 45%,transparent)}
+.bar{height:7px;border-radius:5px;background:var(--p2);overflow:hidden;border:1px solid var(--ln)}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--rd),var(--cy))}
+.num{font:700 22px var(--mono)}
+/* ---- Bugun */
+#today{height:100%}#today.on{display:block}
+.hud{display:grid;grid-template-columns:minmax(220px,292px) minmax(360px,1fr) minmax(220px,292px);gap:26px;height:100%;max-width:1560px;margin:0 auto;position:relative}
+.side{display:grid;gap:9px;align-content:start;min-width:0;overflow:auto;padding:2px}
+#links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
+#links .ln{fill:none;stroke-width:1;stroke-opacity:.17;transition:stroke-opacity .4s ease}#links .ln.run{stroke-opacity:.6;stroke-width:1.3}#links .ln.wait{stroke-opacity:.5;animation:lpulse 2.8s ease-in-out infinite}#links .nd{opacity:.45}#links .nd.run,#links .nd.wait{opacity:1}@keyframes lpulse{50%{stroke-opacity:.14}}
+.core{display:flex;flex-direction:column;align-items:center;min-width:0;min-height:0;position:relative;z-index:1}
+.st{font:600 10.5px var(--mono);letter-spacing:.34em;color:var(--cy);text-shadow:0 0 10px color-mix(in srgb,var(--cy) 60%,transparent)}
+.orbw{position:relative;width:216px;height:216px;margin:2px 0 2px;cursor:pointer;flex:none}.orbw canvas{position:absolute;inset:-44px;width:calc(100% + 88px);height:calc(100% + 88px)}
+.orb{position:absolute;inset:26px;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(8,14,22,.96) 0,rgba(10,18,28,.9) 46%,rgba(255,48,86,.34) 70%,transparent 74%);box-shadow:0 0 60px rgba(255,48,86,.34),0 0 120px rgba(40,217,236,.12),inset 0 0 36px rgba(40,217,236,.28);display:grid;place-items:center}
+.orb:before,.orb:after{content:"";position:absolute;inset:-14px;border-radius:50%;border:1.5px solid rgba(40,217,236,.7);border-left-color:transparent;border-bottom-color:transparent;animation:spin 12s linear infinite}.orb:after{inset:-26px;border:1px dashed rgba(255,48,86,.75);border-right-color:transparent;animation-duration:22s;animation-direction:reverse}
+.orb svg{width:70px;height:70px;filter:drop-shadow(0 0 12px rgba(40,217,236,.9))}@keyframes spin{to{transform:rotate(360deg)}}
+/* Cekirdek durumlari (bir bakista durum) */
+.orbw[data-state="thinking"] .orb:before{animation-duration:2.2s}.orbw[data-state="thinking"] .orb:after{animation-duration:4s}
+.orbw[data-state="waiting"] .orb{animation:opulse 1.9s ease-in-out infinite}@keyframes opulse{50%{box-shadow:0 0 90px rgba(255,48,86,.75),0 0 150px rgba(255,48,86,.28),inset 0 0 36px rgba(255,48,86,.4)}}
+.orbw[data-state="killed"] .orb{filter:grayscale(1) brightness(.55);box-shadow:none}.orbw[data-state="killed"] .orb:before,.orbw[data-state="killed"] .orb:after{animation:none;opacity:.35}.orbw[data-state="killed"] canvas{opacity:.15}
+.st[data-state="waiting"]{color:var(--rd);text-shadow:0 0 10px color-mix(in srgb,var(--rd) 60%,transparent)}.st[data-state="killed"]{color:var(--mu);text-shadow:none}.st[data-state="thinking"]{color:var(--am)}
+.hello{font-size:15px;font-weight:600}.hello+div{color:var(--mu);font-size:12.5px;text-align:center;margin-bottom:6px}
+/* Sohbet: arka plan tamamen seffaf; yalniz balonlar %50 dolgulu */
+.msgs{flex:1;min-height:0;width:100%;max-width:760px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:6px 4px 10px;background:transparent}
+.msg{max-width:84%;padding:8px 12px;border:1px solid var(--ln);border-radius:14px 14px 14px 4px;background:var(--bubble);backdrop-filter:blur(4px);font-size:13px}
+.msg.me{align-self:flex-end;border-radius:14px 14px 4px 14px;background:var(--bubble-me);border-color:color-mix(in srgb,var(--cy) 36%,transparent)}
+.soc{display:grid;grid-template-columns:1fr 1fr;gap:7px}.soc div{border:1px solid var(--ln);border-radius:9px;padding:6px 8px;background:color-mix(in srgb,var(--bg2) 60%,transparent)}.soc small{display:block;font:600 9.5px var(--mono);letter-spacing:.14em;color:var(--mu)}.soc b{font:700 15px var(--mono)}.soc em{font:600 10.5px var(--mono);font-style:normal;margin-left:5px}.soc svg{display:block;width:100%;height:16px;margin-top:3px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tiles div{text-align:center;border:1px solid var(--ln);border-radius:9px;padding:5px 2px}.tiles b{display:block;font:700 18px var(--mono)}.tiles small{font:600 9px var(--mono);letter-spacing:.1em;color:var(--mu)}
+.steps{position:relative;padding-left:14px}.steps:before{content:"";position:absolute;left:3px;top:6px;bottom:6px;width:1px;background:color-mix(in srgb,var(--cy) 40%,transparent)}.steps div{position:relative;display:flex;gap:9px;padding:3px 0}.steps div:before{content:"";position:absolute;left:-14px;top:8px;width:7px;height:7px;border-radius:50%;border:1px solid var(--cy);background:var(--bg)}.steps .done{opacity:.55}.steps .now:before{background:var(--rd);border-color:var(--rd);box-shadow:0 0 9px var(--rd)}.steps b{font:600 10px var(--mono);color:var(--mu);width:60px;flex:none;padding-top:2px}.steps .now b{color:var(--rd)}.steps span{flex:1}
+.thumbs{display:flex;gap:6px}.thumbs i{flex:1;aspect-ratio:9/16;max-height:50px;border-radius:7px;border:1px solid var(--ln);background:linear-gradient(160deg,color-mix(in srgb,var(--cy) 22%,var(--p2)),var(--bg2))}.thumbs i:nth-child(2){background:linear-gradient(160deg,color-mix(in srgb,var(--gr) 22%,var(--p2)),var(--bg2))}.thumbs i:nth-child(3){background:linear-gradient(160deg,color-mix(in srgb,var(--rd) 22%,var(--p2)),var(--bg2))}.thumbs i:nth-child(4){background:linear-gradient(160deg,color-mix(in srgb,var(--am) 22%,var(--p2)),var(--bg2))}
+.radar{width:66px;height:66px;border-radius:50%;flex:none;position:relative;border:1px solid color-mix(in srgb,var(--rd) 55%,transparent);background:repeating-radial-gradient(circle,transparent 0 10px,color-mix(in srgb,var(--cy) 20%,transparent) 10px 11px)}.radar:after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,color-mix(in srgb,var(--rd) 55%,transparent),transparent 28%);animation:spin 3.2s linear infinite}
+/* ---- Alt: giris alani akisin hemen ustunde, akis en altta */
+.dock{position:fixed;left:0;right:0;bottom:40px;z-index:4;display:none;justify-content:center;padding:0 16px;pointer-events:none}body[data-screen="today"] .dock{display:flex}
+.dockin{width:min(760px,100%);pointer-events:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:7px}.chips button{font:600 10px var(--mono);letter-spacing:.07em;padding:3px 9px;border-radius:8px;background:var(--glass);border-color:color-mix(in srgb,var(--cy) 28%,var(--ln));color:var(--mu)}.chips button:hover{color:var(--cy)}
+.cmd{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid color-mix(in srgb,var(--rd) 60%,transparent);border-radius:14px;background:var(--glass);backdrop-filter:blur(12px);box-shadow:0 0 24px color-mix(in srgb,var(--rd) 22%,transparent),inset 0 0 18px color-mix(in srgb,var(--rd) 7%,transparent)}
+.cmd input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--tx);font:14px system-ui}.cmd span{font:700 15px var(--mono);color:var(--rd)}.cmd button{border-color:var(--cy);color:var(--cy);font:600 11px var(--mono);letter-spacing:.12em}
+.feed{position:fixed;left:0;right:0;bottom:0;height:30px;z-index:4;display:flex;align-items:center;border-top:1px solid color-mix(in srgb,var(--cy) 22%,var(--ln));background:var(--glass);backdrop-filter:blur(10px);font:11px var(--mono);color:var(--mu);overflow:hidden}
+.feed .lab{flex:none;height:100%;display:flex;align-items:center;gap:7px;padding:0 12px;border-right:1px solid var(--ln);color:var(--rd);font-weight:600;letter-spacing:.12em;background:var(--glass);z-index:1}.feed .lab i{width:7px;height:7px;border-radius:50%;background:var(--rd);box-shadow:0 0 8px var(--rd);animation:blink 1.6s ease infinite}@keyframes blink{50%{opacity:.25}}
+.feed .next{flex:none;padding:0 12px;border-left:1px solid var(--ln);height:100%;display:flex;align-items:center;background:var(--glass);z-index:1}
+.feed .run{flex:1;overflow:hidden;white-space:nowrap}.feed .run div{display:inline-block;padding-left:100%;animation:run 70s linear infinite}.feed b{color:var(--gr);font-weight:600}.feed em{color:var(--rd);font-style:normal}.feed u{text-decoration:none;color:var(--tx)}@keyframes run{to{transform:translateX(-100%)}}
+/* ---- Diger sayfalar: ayni dil, cyan + kizil ayrintilar */
+h1{font-size:19px;margin:0 0 2px;display:flex;align-items:center;gap:10px}h1:before{content:"";width:4px;height:20px;border-radius:2px;background:linear-gradient(var(--rd),var(--cy));box-shadow:0 0 10px color-mix(in srgb,var(--rd) 60%,transparent)}
+.sub{color:var(--mu);margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid;border-image:linear-gradient(90deg,var(--rd),color-mix(in srgb,var(--cy) 60%,transparent),transparent) 1}
+.page{max-width:1280px;margin:0 auto}.grid{display:grid;gap:14px}.g3{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+#inbox .cols{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:14px;align-items:start}#system .cols{display:grid;grid-template-columns:230px 1fr;gap:14px;align-items:start}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button{font-size:12px;padding:4px 10px}.tabs button.on{border-color:var(--rd);color:var(--rd);background:color-mix(in srgb,var(--rd) 8%,transparent)}
+.li{padding:11px 12px;border:1px solid var(--ln);border-radius:12px;margin-bottom:8px;cursor:pointer;background:color-mix(in srgb,var(--p) 80%,transparent)}.li.on{border-color:var(--cy);box-shadow:inset 3px 0 0 var(--rd),0 0 22px color-mix(in srgb,var(--cy) 16%,transparent)}
+pre{margin:10px 0;padding:11px 12px;border-radius:10px;background:color-mix(in srgb,var(--bg2) 80%,transparent);border:1px solid var(--ln);border-left:3px solid var(--rd);font:12.5px/1.5 var(--mono);white-space:pre-wrap;overflow:auto}
+.ok{border-color:var(--gr);color:var(--gr)}.no{border-color:var(--rd);color:var(--rd)}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 8px;border-top:1px solid var(--ln);text-align:left}th{font:600 10.5px var(--mono);letter-spacing:.1em;color:var(--mu);border-top:0}tr:first-child th{border-bottom:1px solid color-mix(in srgb,var(--rd) 40%,transparent)}
+.menu{padding:8px}.menu button{display:block;width:100%;text-align:left;border-color:transparent;padding:8px 11px;color:var(--mu)}.menu button.on{color:var(--tx);background:var(--p2);border-color:var(--ln);box-shadow:inset 3px 0 0 var(--rd)}.menu h2{margin:14px 11px 4px}
+/* ---- Yandan acilan panel: ana ekrandan cikmadan karar */
+.drawer{position:fixed;top:54px;right:0;bottom:34px;width:min(430px,94vw);z-index:8;transform:translateX(104%);transition:transform .26s ease;padding:14px 16px;overflow:auto;border:1px solid color-mix(in srgb,var(--rd) 34%,var(--ln));border-right:0;border-radius:18px 0 0 18px;background:var(--glass);backdrop-filter:blur(16px);box-shadow:-20px 0 60px rgba(0,0,0,.35)}
+.drawer.on{transform:none}.drawer .x{margin-left:auto;border-color:transparent;font-size:16px;padding:2px 8px}.drawer .it{padding:10px 12px;border:1px solid var(--ln);border-radius:12px;margin-top:8px;background:color-mix(in srgb,var(--p) 70%,transparent)}.drawer .it.on{border-color:var(--cy);box-shadow:inset 3px 0 0 var(--rd)}
+@media (prefers-reduced-motion:reduce){.drawer{transition:none}}
+/* ---- Kart duzenleme (yuvalar sabit; hangi kartin nerede duracagini kullanici secer) */
+.pick{display:none;width:100%;margin-bottom:7px;background:var(--p2);color:var(--tx);border:1px dashed var(--am);border-radius:8px;padding:4px 6px;font:600 11px var(--mono)}
+body.edit .pick{display:block}body.edit .hp{border-style:dashed;border-color:var(--am)}body.edit #links{display:none}
+/* ---- Arama paleti */
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-start;justify-content:center;padding-top:12vh;z-index:9}.veil.on{display:flex}
+.pal{width:min(620px,92vw);background:var(--p);border:1px solid color-mix(in srgb,var(--cy) 40%,var(--ln));border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden}.pal input{width:100%;border:0;border-bottom:1px solid color-mix(in srgb,var(--rd) 40%,var(--ln));background:transparent;color:var(--tx);font:16px system-ui;padding:14px 16px;outline:0}
+.pal .res{max-height:46vh;overflow:auto}.pal .r{display:flex;gap:10px;padding:9px 16px;cursor:pointer}.pal .r.on,.pal .r:hover{background:color-mix(in srgb,var(--cy) 12%,transparent)}.pal .r small{margin-left:auto;color:var(--mu)}
+/* ---- Modlar (yalniz gorunum) */
+body[data-mode="focus"] .side{opacity:0;pointer-events:none}body[data-mode="focus"] #links{display:none}body[data-mode="focus"] .msgs{max-width:900px}
+body[data-mode="quiet"] #bgfx,body[data-mode="quiet"] #links,body[data-mode="quiet"] .feed .run{visibility:hidden}body[data-mode="quiet"] .orb,body[data-mode="quiet"] .cmd{box-shadow:none}body[data-mode="quiet"] .orb:before,body[data-mode="quiet"] .orb:after,body[data-mode="quiet"] .radar:after{animation:none}
+body[data-mode="review"] .hp:not(.rev){opacity:.38}body[data-mode="review"] .hp.rev{box-shadow:0 0 26px color-mix(in srgb,var(--am) 30%,transparent);border-color:var(--am)}
+.side,.hp,#links{transition:opacity .25s ease}
+@media (max-width:1100px){body[data-screen="today"] main{overflow:auto}.hud{grid-template-columns:1fr;height:auto}.core{order:-1}#links{display:none}.msgs{max-height:300px}.side{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));overflow:visible}#inbox .cols,#system .cols{grid-template-columns:1fr}.htop{grid-template-columns:auto 1fr auto}.hr .opt{display:none}}
+@media (prefers-reduced-motion:reduce){.orbw[data-state="waiting"] .orb{animation:none}#links .ln.wait{animation:none}.orb:before,.orb:after,.radar:after,.feed .run div,.feed .lab i{animation:none}.feed .run div{padding-left:12px}}
+</style></head><body data-screen="today" data-mode="normal">
+<canvas id="bgfx" aria-hidden="true"></canvas>
+<header class="htop">
+  <div class="hl"><span class="gl brand"><i></i>MERGEN</span><span class="gl opt" style="color:var(--am);border-color:color-mix(in srgb,var(--am) 45%,transparent)">TASLAK · ÖRNEK VERİ</span></div>
+  <div class="gl find" id="find" role="button" tabindex="0" aria-label="Ara veya komut ver">⌕ Ara: sayfa, ayar, işlem… <kbd>Ctrl K</kbd></div>
+  <div class="hr"><button class="gl" id="mode" aria-label="Görünüm modu">MOD <b id="modeName">NORMAL</b></button><span class="gl opt">MODEL <b>gemini-2.5-flash</b></span><span class="gl r opt"><span class="led"></span>KILL SWITCH <b>KAPALI</b></span><button class="gl opt" id="edit" aria-label="Ana ekran kartlarını düzenle">KARTLAR</button><button class="gl" id="lang" aria-label="Dil">TR</button><button class="gl" id="theme" aria-label="Temayı değiştir">◐</button></div>
+</header>
+<nav class="rail" id="rail" aria-label="Ana gezinme">
+  <div class="tab" title="Menü">›</div>
+  <div class="body">
+    <button data-go="today" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9"/></svg>Bugün</button>
+    <button data-go="inbox"><svg viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg>Gelen Kutusu<span class="badge">26</span></button>
+    <button data-go="create"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>Üretim</button>
+    <button data-go="money"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M7 15l4-5 3 3 5-7"/></svg>Para</button>
+    <button data-go="system"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>Sistem</button>
+    <button data-go="dev"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"/></svg>Kod</button>
+    <hr><button class="kill"><svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.3 7a8 8 0 1 0 11.4 0"/></svg>Durdur</button>
+    <button class="pinb" id="pin" aria-label="Menüyü sabitle" aria-pressed="false" title="Sabitle"><svg viewBox="0 0 24 24"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M12 14v7"/></svg></button>
+  </div>
+</nav>
+<main>
+<!-- ============ BUGUN ============ -->
+<section class="screen on" id="today" aria-label="Bugün">
+  <div class="hud">
+    <svg id="links" aria-hidden="true"></svg>
+    <div class="side" id="sideL">
+      <div class="hp tap rev" id="cWait" data-link data-live="wait" data-card="wait"><h2><i></i>Seni bekleyen<span>26</span></h2>
+        <div class="tiles"><div><b class="rd">3</b><small>ONAY</small></div><div><b class="am">20</b><small>İNCELEME</small></div><div><b class="cy">3</b><small>ÖNERİ</small></div></div>
+        <div class="kv" style="margin-top:6px"><span class="tag rd">ONAY</span><span class="grow">Yerel video render</span><b class="rd">26 sa</b></div>
+        <div class="kv"><span class="tag rd">ONAY</span><span class="grow">Testleri çalıştır</span><b class="mu">2 dk</b></div>
+        <div class="kv"><span class="tag cy">ÖNERİ</span><span class="grow">Sosyal taslak hazırla</span><b class="mu">›</b></div></div>
+      <div class="hp" data-link data-card="brief"><h2><i></i>Günlük özet<span>10 EKİ</span></h2>
+        <div class="steps"><div class="done"><b>09:00</b><span>Sabah özeti gönderildi</span></div><div class="now"><b>ŞİMDİ</b><span>“How GPS works” render · %62</span></div><div><b>14:00</b><span>Mergen AI gönderi taslağı</span></div><div><b>ÇAR 10:00</b><span>Uzun video fikri</span></div></div></div>
+      <div class="hp tap rev" data-go="create" data-link data-live="run" data-card="studio"><h2><i></i>Video Studio<span>20 HAZIR</span></h2><div class="thumbs"><i></i><i></i><i></i><i></i></div>
+        <div class="row" style="margin-top:6px"><span class="mu grow">Bugünkü render</span><b class="mono">2 / 6</b></div><div class="bar" style="margin-top:4px"><i style="width:33%"></i></div></div>
+      <div class="hp" data-link data-live="run" data-card="running"><h2><i></i>Çalışan<span>3</span></h2>
+        <div class="kv"><span class="dot gr"></span><span class="grow">Video render</span><b class="mono mu">02:14</b></div><div class="kv"><span class="dot gr"></span><span class="grow">Paper trade · grid · BTC</span><b class="mono gr">+%0,68</b></div><div class="kv"><span class="dot cy"></span><span class="grow">Zamanlayıcı · 6 iş</span><b class="mono mu">AÇIK</b></div></div>
+    </div>
+    <div class="core">
+      <div class="st" id="st" data-state="waiting">● ONAY BEKLİYOR · 3</div>
+      <div class="orbw" id="orbw" data-state="waiting" title="Taslak: durumu değiştirmek için tıklayın"><canvas id="orbFx"></canvas><div class="orb"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 30 56 10 40 54 30 36Z" fill="none" stroke="#28d9ec" stroke-width="3" stroke-linejoin="round"/><path d="M30 36 56 10" stroke="#28d9ec" stroke-width="2.4"/><path d="M30 36 26 48 34 42" fill="none" stroke="#ff3056" stroke-width="2.4" stroke-linejoin="round"/></svg></div></div>
+      <div class="hello">Günaydın Yasin.</div><div>Üç iş kararını bekliyor; en eskisi bir video render onayı.</div>
+      <div class="msgs" id="msgs">
+        <div class="msg me">günümü özetle</div>
+        <div class="msg">Bugün üç onay bekliyor, 20 video incelemeye hazır. Saat 14:00'te Mergen AI gönderi taslağı var. Model maliyeti şu ana kadar 0,42 $.</div>
+        <div class="msg me">paper trade raporunu göster</div>
+        <div class="msg">13 günlük kayıt, 18 emir. Komisyon sonrası net +6,81 (+%0,68), en büyük düşüş %0,29. Kayıt şartı için 17 gün eksik. Ölçümdür, yatırım tavsiyesi değildir.</div>
+        <div class="msg me">Mergen AI için robot görseli üret</div>
+        <div class="msg">Onay kuyruğuna ekledim (#214). Onaylayınca yerel modelle üretirim; birkaç dakika sürer.</div>
+      </div>
+    </div>
+    <div class="side" id="sideR">
+      <div class="hp r" data-link="r" data-card="social"><h2><i></i>Sosyal metrikler<span>7 GÜN</span></h2>
+        <div class="soc">
+          <div><small>YOUTUBE</small><b>12,4K</b><em class="gr">+312</em><svg viewBox="0 0 100 18" preserveAspectRatio="none"><polyline fill="none" stroke="var(--gr)" stroke-width="1.4" points="0,14 14,13 28,11 42,12 56,8 70,7 84,5 100,3"/></svg></div>
+          <div><small>INSTAGRAM</small><b>8,1K</b><em class="gr">+140</em><svg viewBox="0 0 100 18" preserveAspectRatio="none"><polyline fill="none" stroke="var(--gr)" stroke-width="1.4" points="0,12 14,12 28,10 42,11 56,9 70,8 84,8 100,6"/></svg></div>
+          <div><small>TIKTOK</small><b>5,6K</b><em class="gr">+88</em><svg viewBox="0 0 100 18" preserveAspectRatio="none"><polyline fill="none" stroke="var(--cy)" stroke-width="1.4" points="0,15 14,13 28,13 42,10 56,11 70,9 84,7 100,7"/></svg></div>
+          <div><small>X</small><b>2,3K</b><em class="rd">−12</em><svg viewBox="0 0 100 18" preserveAspectRatio="none"><polyline fill="none" stroke="var(--rd)" stroke-width="1.4" points="0,6 14,7 28,6 42,8 56,9 70,9 84,10 100,11"/></svg></div>
+        </div><div class="kv" style="margin-top:5px"><span class="grow mu">En iyi içerik</span><b class="cy">How GPS works</b></div></div>
+      <div class="hp r tap" data-go="money" data-link="r" data-card="revenue"><h2><i></i>Revenue hub<span>EKİM</span></h2>
+        <div class="row"><b class="mono" style="font-size:15px">310 $</b><span class="mu grow">/ 1000 $</span><b class="mono cy">%31</b></div><div class="bar" style="margin:5px 0 3px"><i style="width:31%"></i></div>
+        <div class="kv"><span class="grow mu">Mergen AI</span><b>120 $</b></div><div class="kv"><span class="grow mu">Paper trade · 13. gün</span><b class="gr">+%0,68</b></div></div>
+      <div class="hp r" data-link="r" data-card="neural"><h2><i></i>Neural link<span>CANLI</span></h2>
+        <div class="row"><div class="radar"></div><div class="grow"><div class="kv"><span class="grow mu">İşlem / saat</span><b class="cy">42</b></div><div class="kv"><span class="grow mu">Maliyet</span><b>0,42 $</b></div><div class="kv"><span class="grow mu">Hafıza</span><b>1.284</b></div></div></div></div>
+      <div class="hp r tap" data-go="system" data-link="r" data-card="system"><h2><i></i>Güvenlik ve sistem<span>İYİ</span></h2>
+        <div class="kv"><span class="dot gr"></span><span class="grow">Kill switch</span><b class="gr">KAPALI</b></div><div class="kv"><span class="dot gr"></span><span class="grow">Son yedek</span><b class="mono mu">02:10</b></div><div class="kv"><span class="dot am"></span><span class="grow">Bağlantılar</span><b class="am">1 EKSİK</b></div><div class="kv"><span class="dot cy"></span><span class="grow">Kalıcı izin</span><b class="mono">2 araç</b></div></div>
+    </div>
+  </div>
+</section>
+<!-- ============ GELEN KUTUSU ============ -->
+<section class="screen" id="inbox" aria-label="Gelen Kutusu"><div class="page"><h1>Gelen Kutusu</h1><p class="sub">Kararınızı bekleyen her şey tek listede: onaylar, etkinleştirme istekleri, bekleyen fikirler, öneriler.</p>
+  <div class="cols"><div>
+    <div class="tabs"><button class="on">Tümü 26</button><button>Onay 3</button><button>İnceleme 20</button><button>Fikir 0</button><button>Öneri 3</button></div>
+    <div class="li on"><div class="row"><span class="tag rd">ONAY</span><b class="grow">Testleri çalıştır</b><span class="mu">2 dk</span></div><div class="mu">Mergen Code · proje “mergen-os”</div></div>
+    <div class="li"><div class="row"><span class="tag rd">ONAY</span><b class="grow">Yerel video render</b><span class="rd">26 sa</span></div><div class="mu">“Why budgets fail” · Mergen Explains</div></div>
+    <div class="li"><div class="row"><span class="tag rd">ONAY</span><b class="grow">Görsel üret</b><span class="mu">5 dk</span></div><div class="mu">Mergen AI · robot masada klasör düzenliyor</div></div>
+    <div class="li"><div class="row"><span class="tag am">İNCELEME</span><b class="grow">20 hazır video</b><span class="mu">bugün</span></div><div class="mu">İzleyip yayın kararı verin</div></div>
+    <div class="li"><div class="row"><span class="tag cy">ÖNERİ</span><b class="grow">4 gündür sosyal taslak yok</b></div><div class="mu">Hazır istek metnini kopyalayabilirsiniz</div></div>
+  </div>
+  <div class="card r"><h2><i></i>Onay isteği<span>yalnız bu kez</span></h2><div style="font-size:18px;font-weight:600">Testleri çalıştır</div>
+    <p class="mu" style="margin:4px 0 0">Mergen Code, önerdiği değişikliği sınamak için projenin test betiğini çalıştırmak istiyor.</p>
+    <pre>npm run test   →   node --test "tests/**/*.test.js"</pre>
+    <table><tr><th>Nerede</th><td>mergen-os (dal: mergen/code-20261010)</td></tr><tr><th>Risk</th><td class="am">Projedeki kodu çalıştırır; ağ engellenmez</td></tr><tr><th>Gizli değerler</th><td class="gr">Sürece aktarılmaz</td></tr><tr><th>Kalıcı izin</th><td>Verilemez</td></tr></table>
+    <div class="row" style="margin-top:14px"><button class="ok">Onayla</button><button class="no">Reddet</button><span class="mu grow" style="text-align:right">Onay bu komut metnine bağlıdır.</span></div></div></div></div>
+</section>
+<!-- ============ URETIM ============ -->
+<section class="screen" id="create" aria-label="Üretim"><div class="page"><h1>Üretim</h1><p class="sub">İçerik hatları ve araçlar. Hiçbir şey kendiliğinden yayınlanmaz.</p>
+  <div class="grid g3">
+    <div class="card r tap"><h2><i></i>Video Studio<span>BUGÜN 2 / 6</span></h2><div class="num am">20</div><div class="mu">hazır video inceleme bekliyor</div></div>
+    <div class="card tap"><h2><i></i>Uzun videolar</h2><div class="num">3<span class="mu" style="font-size:13px"> / hafta</span></div><div class="mu">Mergen Explains · Pzt, Çar, Cum</div></div>
+    <div class="card r tap"><h2><i></i>Sosyal taslaklar</h2><div class="num rd">0</div><div class="mu">4 gündür yeni taslak yok</div></div>
+    <div class="card tap"><h2><i></i>Görsel</h2><div class="mu">Üret · düzenle · arka plan sil · metin oku</div><div class="mono mu" style="margin-top:8px">images/ · 6 dosya</div></div>
+    <div class="card tap"><h2><i></i>Video kurgu</h2><div class="mu">Klip · sessizlik kes · dikey · altyazı · müzik</div><div class="mono mu" style="margin-top:8px">videos/ · 3 dosya</div></div>
+    <div class="card r tap"><h2><i></i>Bekleyen fikirler</h2><div class="num">0</div><div class="mu">Ertelenen fikirleri yeniden onaya sunun</div></div>
+    <div class="card tap"><h2><i></i>Ürünler</h2><div class="mu">Dijital ürün taslakları ve yayın hazırlığı</div></div>
+    <div class="card tap"><h2><i></i>Belgeler</h2><div class="mu">Eklenen dosyalar · uzun belgede arama · toplantı dökümü</div></div>
+  </div></div>
+</section>
+<!-- ============ PARA ============ -->
+<section class="screen" id="money" aria-label="Para"><div class="page"><h1>Para</h1><p class="sub">Gelir, hedef, maliyet ve trade. Rakamlar sizin girdiğiniz kayıtlardan gelir; tahmin yapılmaz.</p>
+  <div class="grid g2">
+    <div class="card r"><h2><i></i>Ekim gelir hedefi<span>21 GÜN KALDI</span></h2><div class="row"><span class="num">310 $</span><span class="mu grow">/ 1000 $ · %31</span></div><div class="bar" style="margin:10px 0"><i style="width:31%"></i></div>
+      <table><tr><th>Kanal</th><th>Gerçekleşen</th><th>Hedef</th></tr><tr><td>Mergen AI</td><td>120 $</td><td>400 $</td></tr><tr><td>Mergen Markets</td><td>30 $</td><td>200 $</td></tr><tr><td>Mergen Explains</td><td>50 $</td><td>100 $</td></tr><tr><td>Mergen OS</td><td>100 $</td><td class="mu">—</td></tr></table></div>
+    <div class="card"><h2><i></i>Trade · paper<span>GERÇEK EMİR YOK</span></h2><div class="row"><span class="num gr">+%0,68</span><span class="mu grow">13 günlük kayıt · 18 emir</span></div>
+      <table style="margin-top:8px"><tr><th>Ölçüm</th><th>Değer</th></tr><tr><td>Kayıt şartı</td><td class="am">17 gün eksik</td></tr><tr><td>En büyük düşüş</td><td>%0,29</td></tr><tr><td>Son geri test</td><td class="rd">grid: görülmemiş veride −%0,04</td></tr></table></div>
+    <div class="card"><h2><i></i>Dil modeli maliyeti<span>BÜTÇE 2 $</span></h2><div class="num">0,42 $</div><div class="bar" style="margin:10px 0"><i style="width:21%"></i></div><div class="mu">Fiyatı girilmemiş model yok.</div></div>
+    <div class="card r"><h2><i></i>Otomasyonun kazandırdığı</h2><div class="num">14 sa</div><div class="mu">bu ay · tahmini iş gücü değeri. Gelir değildir.</div></div>
+  </div></div>
+</section>
+<!-- ============ SISTEM ============ -->
+<section class="screen" id="system" aria-label="Sistem"><div class="page"><h1>Sistem</h1><p class="sub">Bütün ayarlar tek yerde.</p>
+  <div class="cols"><div class="card menu">
+    <h2><i></i>Modeller ve izinler</h2><button class="on">Dil modelleri</button><button>Kalıcı izinler</button><button>Mergen Code</button><button>Skill'ler</button>
+    <h2><i></i>Bağlantılar</h2><button>Hesaplar ve servisler</button><button>Uzak erişim</button><button>Ses ve dil</button>
+    <h2><i></i>Güvenlik ve veri</h2><button>Güvenlik merkezi</button><button>Gizlilik</button><button>Hafıza</button><button>Yedekler</button>
+    <h2><i></i>Kurulum</h2><button>Kurulum sihirbazı</button><button>Yetenek durumu</button></div>
+  <div class="grid">
+    <div class="card r"><h2><i></i>Aktif model<span>OTOMATİK GEÇİŞ KAPALI</span></h2><div style="font-size:16px;font-weight:600">gemini · gemini-2.5-flash</div><div class="mu" style="margin-top:4px">Hata olursa başka modele kendiliğinden geçilmez.</div></div>
+    <div class="card"><h2><i></i>Sağlayıcılar</h2><table><tr><th>Sağlayıcı</th><th>Tür</th><th>Durum</th><th></th></tr>
+      <tr><td>Google Gemini</td><td class="am">bulut</td><td class="gr">hazır</td><td><button>Dene</button></td></tr><tr><td>Anthropic (Claude API)</td><td class="am">bulut</td><td class="rd">anahtar eksik</td><td><button class="no">Anahtar gir</button></td></tr>
+      <tr><td>OpenAI</td><td class="am">bulut</td><td class="rd">anahtar eksik</td><td><button class="no">Anahtar gir</button></td></tr><tr><td>Yerel sunucu</td><td class="gr">yerel</td><td class="gr">hazır</td><td><button>Dene</button></td></tr></table></div>
+    <div class="card"><h2><i></i>Hassas içerik</h2><div class="row"><div class="grow">Anahtar veya parola içeren mesajlar</div><b>yerel sunucuya gider</b></div><div class="mu" style="margin-top:6px">Geçmişe yazılmaz.</div></div>
+  </div></div></div>
+</section>
+<!-- ============ KOD ============ -->
+<section class="screen" id="dev" aria-label="Kod"><div class="page"><h1>Kod</h1><p class="sub">Developer görünümü bugünkü hâliyle kalır: Konuşma · Depo · Çıktı. Bu taslakta yeniden çizilmedi.</p>
+  <div class="grid g3"><div class="card"><h2><i></i>Konuşma</h2><div class="mu">Mergen Code ile soru, değişiklik önerisi, test.</div></div><div class="card r"><h2><i></i>Depo</h2><div class="mu">Dal, değişen dosyalar.</div></div><div class="card"><h2><i></i>Çıktı</h2><div class="mu">Diff ve test çıktısı.</div></div></div></div>
+</section>
+</main>
+<div class="dock"><div class="dockin">
+  <div class="chips"><button>GÜNÜMÜ ÖZETLE</button><button>NE ÖNERİRSİN?</button><button>GELİR HEDEFİ</button><button>BEKLEYENLER</button><button>GERİ TEST</button></div>
+  <div class="cmd"><span>›</span><input placeholder="Hey Mergen, sıradaki iş ne?   ( + ile dosya ekle )" aria-label="Mesaj"><button>GÖNDER</button></div>
+</div></div>
+<footer class="feed" aria-label="Canlı akış"><div class="lab"><i></i>CANLI</div>
+  <div class="run"><div>BTC <u>67.412</u> <b>+0,8%</b> &nbsp;·&nbsp; ETH <u>3.281</u> <em>−0,3%</em> &nbsp;·&nbsp; SOL <u>148,2</u> <b>+1,9%</b> &nbsp;·&nbsp; HABER: AB yapay zeka yasasında yeni uygulama takvimi açıklandı &nbsp;·&nbsp; HABER: Açık kaynak modellerde yeni sürüm dalgası &nbsp;·&nbsp; YOUTUBE <u>12,4K</u> <b>+312</b> &nbsp;·&nbsp; MALİYET <u>0,42 $</u> / 2 $ &nbsp;·&nbsp; RENDER “How GPS works” %62 &nbsp;·&nbsp; PAPER TRADE <b>+%0,68</b> &nbsp;·&nbsp; HABER: Kripto piyasasında düzenleyici gündem yoğun &nbsp;·&nbsp; YEDEK 02:10 tamam</div></div>
+  <div class="next">GÜNCELLEME <u id="upd" style="margin:0 6px">12:30</u> · SONRAKİ <u id="cd" style="margin-left:6px">30:00</u></div></footer>
+<aside class="drawer" id="drawer" aria-label="Bekleyen işler">
+  <div class="row"><b class="mono rd" style="letter-spacing:.2em;font-size:11px">◆ SENİ BEKLEYEN</b><span class="tag rd">3 ONAY</span><button class="x" id="dx" aria-label="Kapat">×</button></div>
+  <div class="it on"><div class="row"><span class="tag rd">ONAY</span><b class="grow">Yerel video render</b><span class="rd mono">26 sa</span></div><div class="mu">“Why budgets fail” · Mergen Explains · 58 sn</div>
+    <pre>video_studio_render  →  içerik #412, yerel Kokoro seslendirme</pre>
+    <table><tr><th>Risk</th><td>Yerel dosya yazar; yayınlamaz</td></tr><tr><th>Bugün</th><td>2 / 6 render</td></tr></table>
+    <div class="row" style="margin-top:10px"><button class="ok">Onayla</button><button class="no">Reddet</button><button id="dAll" style="margin-left:auto">Tümünü gör ›</button></div></div>
+  <div class="it"><div class="row"><span class="tag rd">ONAY</span><b class="grow">Testleri çalıştır</b><span class="mu mono">2 dk</span></div><div class="mu">Mergen Code · npm run test</div></div>
+  <div class="it"><div class="row"><span class="tag rd">ONAY</span><b class="grow">Görsel üret</b><span class="mu mono">5 dk</span></div><div class="mu">Mergen AI · robot masada klasör düzenliyor</div></div>
+  <div class="it"><div class="row"><span class="tag cy">ÖNERİ</span><b class="grow">Sosyal taslak hazırla</b></div><div class="mu">4 gündür yeni taslak yok · isteği kopyala</div></div>
+</aside>
+<div class="veil" id="veil"><div class="pal" role="dialog" aria-label="Ara"><input id="q" placeholder="Ne arıyorsunuz? (örn. izin, fiyat, altyazı)" autocomplete="off"><div class="res" id="res"></div></div></div>
+<script>
+const $=id=>document.getElementById(id); const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const go=id=>{ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id)); document.body.dataset.screen=id; document.querySelectorAll('.rail button[data-go]').forEach(b=>{ if(b.dataset.go===id) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); }); document.querySelector('main').scrollTop=0; setTimeout(links,40); };
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(b&&!document.body.classList.contains('edit')&&!e.target.closest('.pick')) go(b.dataset.go); });
+$('theme').onclick=()=>{ const h=document.documentElement; h.dataset.theme=h.dataset.theme==='dark'?'light':'dark'; };
+$('pin').onclick=()=>{ const on=$('rail').classList.toggle('pin'); $('pin').setAttribute('aria-pressed',on?'true':'false'); $('pin').title=on?'Sabitlemeyi kaldır':'Sabitle'; };
+// Dil: gercek uygulamada butun sayfalar ana ekrandaki dil secimine baglanir (taslakta yalniz etiket degisir)
+const LANGS=['TR','EN','ES','DE']; let li=0; $('lang').onclick=()=>{ li=(li+1)%LANGS.length; $('lang').textContent=LANGS[li]; };
+// Modlar: yalniz gorunum
+const MODES=[['normal','NORMAL'],['focus','FOCUS'],['quiet','QUIET'],['review','REVIEW']]; let mi=0; $('mode').onclick=()=>{ mi=(mi+1)%MODES.length; document.body.dataset.mode=MODES[mi][0]; $('modeName').textContent=MODES[mi][1]; setTimeout(links,280); };
+// Arama
+const INDEX=[['Kalıcı izinler','permissions izin','system','Sistem'],['Dil modelleri','llm model anahtar fiyat key price','system','Sistem'],['Onaylar','approvals onay','inbox','Gelen Kutusu'],['Bekleyen fikirler','backlog fikir','inbox','Gelen Kutusu'],['Öneriler','suggestions öneri','inbox','Gelen Kutusu'],['Video Studio','video render studio','create','Üretim'],['Video kurgu','altyazı subtitle kurgu clip sessizlik','create','Üretim'],['Görsel üret / düzenle','image görsel ocr arka plan','create','Üretim'],['Uzun videolar','longform explains','create','Üretim'],['Sosyal taslaklar','social karusel','create','Üretim'],['Gelir hedefi','revenue goal hedef gelir','money','Para'],['Trade','paper trade geri test backtest','money','Para'],['Model maliyeti','cost bütçe budget','money','Para'],['Bağlantılar','integrations google connections','system','Sistem'],['Güvenlik merkezi','safety security kill switch','system','Sistem'],['Gizlilik','privacy','system','Sistem'],['Ses ve dil','voice ses türkçe wake','system','Sistem'],['Uzak erişim','remote tailscale','system','Sistem'],['Mergen Code','kod code developer test','dev','Kod'],['Kurulum sihirbazı','setup welcome kurulum','system','Sistem']];
+const fold=s=>s.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[̀-ͯ]/g,'');
+const draw=()=>{ const q=fold($('q').value.trim()); const hits=INDEX.filter(x=>!q||fold(x[0]+' '+x[1]).includes(q)).slice(0,9); $('res').innerHTML=hits.map((x,i)=>`<div class="r${i?'':' on'}" data-to="${x[2]}"><b>${x[0]}</b><small>${x[3]}</small></div>`).join('')||'<div class="r mu">Sonuç yok</div>'; $('res').querySelectorAll('[data-to]').forEach(r=>r.onclick=()=>{ go(r.dataset.to); pal(false); }); };
+const pal=on=>{ $('veil').classList.toggle('on',on); if(on){ $('q').value=''; draw(); $('q').focus(); } };
+$('find').onclick=()=>pal(true); $('veil').onclick=e=>{ if(e.target===$('veil')) pal(false); }; $('q').oninput=draw;
+addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); pal(true); } else if(e.key==='Escape') pal(false); else if(e.key==='Enter'&&$('veil').classList.contains('on')){ const r=$('res').querySelector('[data-to]'); if(r){ go(r.dataset.to); pal(false); } } });
+// Cekirdek durumu (taslakta tiklayinca sirayla degisir; gercekte sistem durumundan gelir)
+const STATES=[['waiting','● ONAY BEKLİYOR · 3'],['listening','● DİNLİYOR'],['thinking','● DÜŞÜNÜYOR'],['stable','● SYSTEM STABLE'],['killed','■ DURDURULDU · KILL SWITCH']]; let si=0;
+$('orbw').onclick=()=>{ si=(si+1)%STATES.length; $('orbw').dataset.state=STATES[si][0]; $('st').dataset.state=STATES[si][0]; $('st').textContent=STATES[si][1]; };
+// Yandan acilan panel: "Seni bekleyen" kartindan acilir; ana ekrandan cikilmaz
+const drawer=on=>$('drawer').classList.toggle('on',on); $('dx').onclick=()=>drawer(false); $('dAll').onclick=()=>{ drawer(false); go('inbox'); };
+document.addEventListener('click',e=>{ const c=e.target.closest('[data-card="wait"]'); if(c&&!document.body.classList.contains('edit')&&!e.target.closest('.pick')) drawer(true); });
+// Kart secici: sekiz yuva sabit; her yuvaya hangi kartin gelecegi secilir (bu tarayicida hatirlanir)
+const EXTRA={calendar:['Takvim','<div class="kv"><span class="dot cy"></span><span class="grow">Bağlantı gerekli</span><b class="am">GOOGLE</b></div><div class="kv"><span class="grow mu">Bağlanınca bugünün toplantıları</span></div>'],mail:['E-posta','<div class="kv"><span class="dot cy"></span><span class="grow">Bağlantı gerekli</span><b class="am">GOOGLE</b></div><div class="kv"><span class="grow mu">Yanıt bekleyenler ve taslaklar</span></div>'],trade:['Trade','<div class="row"><b class="mono gr" style="font-size:15px">+%0,68</b><span class="mu grow">paper · 13. gün</span></div><div class="kv"><span class="grow mu">Kayıt şartı</span><b class="am">17 GÜN</b></div><div class="kv"><span class="grow mu">Gerçek emir</span><b class="mu">YOK</b></div>'],memory:['Hafıza','<div class="kv"><span class="grow mu">Kayıt</span><b>1.284</b></div><div class="kv"><span class="grow mu">Karantinada</span><b class="am">3</b></div><div class="kv"><span class="grow mu">Bu hafta eklenen</span><b class="gr">+41</b></div>'],code:['Mergen Code','<div class="kv"><span class="dot gr"></span><span class="grow">mergen-os</span><b class="mono mu">main</b></div><div class="kv"><span class="grow mu">Son test</span><b class="gr">646 / 646</b></div><div class="kv"><span class="grow mu">Bekleyen öneri</span><b>0</b></div>']};
+const CARDS={}; document.querySelectorAll('#today .hp[data-card]').forEach(el=>{ CARDS[el.dataset.card]={title:[...el.querySelector('h2').childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim(),html:el.innerHTML,live:el.dataset.live||'',go:el.dataset.go||'',rev:el.classList.contains('rev')}; });
+for(const [k,v] of Object.entries(EXTRA)) CARDS[k]={title:v[0],html:'<h2><i></i>'+v[0]+'</h2>'+v[1],live:'',go:'',rev:false};
+const slots=[...document.querySelectorAll('#today .hp[data-card]')];
+function fill(el,key){ const c=CARDS[key]; if(!c) return; el.dataset.card=key; el.innerHTML=c.html; if(c.live) el.dataset.live=c.live; else delete el.dataset.live; if(c.go) el.dataset.go=c.go; else delete el.dataset.go; el.classList.toggle('rev',c.rev); el.classList.toggle('tap',!!c.go||key==='wait'); picker(el); }
+function picker(el){ const sel=document.createElement('select'); sel.className='pick'; sel.setAttribute('aria-label','Bu yuvadaki kart'); sel.innerHTML=Object.entries(CARDS).map(([k,c])=>'<option value="'+k+'"'+(k===el.dataset.card?' selected':'')+'>'+c.title+'</option>').join('');
+  sel.onclick=e=>e.stopPropagation(); sel.onchange=()=>{ const other=slots.find(x=>x!==el&&x.dataset.card===sel.value), mine=el.dataset.card; if(other) fill(other,mine); fill(el,sel.value); save(); links(); }; el.prepend(sel); }
+function save(){ try{ localStorage.setItem('mergen.mock.cards',JSON.stringify(slots.map(x=>x.dataset.card))); }catch(e){} }
+slots.forEach(picker); try{ const saved=JSON.parse(localStorage.getItem('mergen.mock.cards')||'null'); if(Array.isArray(saved)&&saved.length===slots.length&&saved.every(k=>CARDS[k])&&new Set(saved).size===saved.length) saved.forEach((k,i)=>fill(slots[i],k)); }catch(e){}
+$('edit').onclick=()=>{ const on=document.body.classList.toggle('edit'); $('edit').textContent=on?'BİTTİ':'KARTLAR'; drawer(false); setTimeout(links,40); };
+// Canli akis: 30 dakikada bir guncellenir (taslakta geri sayim)
+(function feed(){ let left=30*60; const p=n=>String(n).padStart(2,'0'); const stamp=()=>{ const d=new Date(); $('upd').textContent=p(d.getHours())+':'+p(d.getMinutes()); }; stamp(); setInterval(()=>{ left--; if(left<=0){ left=30*60; stamp(); } $('cd').textContent=p(Math.floor(left/60))+':'+p(left%60); },1000); })();
+// Arka plan parcaciklari; acik temada daha az ve daha soluk
+(function particles(){ const c=$('bgfx'); if(!c||still) return; const g=c.getContext('2d'); let W=0,H=0,P=[];
+  const size=()=>{ W=c.width=innerWidth; H=c.height=innerHeight; const n=Math.min(110,Math.round(W*H/15000)); P=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22,r:Math.random()*1.5+.4,c:Math.random()<.3})); };
+  size(); addEventListener('resize',size);
+  (function tick(){ const light=document.documentElement.dataset.theme==='light', a=light?.2:.5, n=light?Math.ceil(P.length/2):P.length; g.clearRect(0,0,W,H);
+    for(let i=0;i<n;i++){ const p=P[i]; p.x+=p.vx; p.y+=p.vy; if(p.x<0)p.x=W; if(p.x>W)p.x=0; if(p.y<0)p.y=H; if(p.y>H)p.y=0; g.beginPath(); g.arc(p.x,p.y,p.r,0,7); g.fillStyle=p.c?(light?'rgba(200,22,63,'+a+')':'rgba(255,48,86,'+(a+.05)+')'):(light?'rgba(8,127,146,'+a+')':'rgba(40,217,236,'+a+')'); g.fill(); }
+    for(let i=0;i<n;i++) for(let j=i+1;j<n;j++){ const A=P[i],B=P[j],d=Math.hypot(A.x-B.x,A.y-B.y); if(d<110){ g.strokeStyle=(light?'rgba(8,127,146,':'rgba(40,217,236,')+((light?.06:.13)*(1-d/110))+')'; g.lineWidth=1; g.beginPath(); g.moveTo(A.x,A.y); g.lineTo(B.x,B.y); g.stroke(); } }
+    requestAnimationFrame(tick); })(); })();
+// Cekirdek cevresi
+(function orbFx(){ const c=$('orbFx'); if(!c) return; const g=c.getContext('2d'); const S=c.width=c.height=640; let t=0;
+  const dots=Array.from({length:90},(_,i)=>({a:i/90*Math.PI*2,r:0.33+Math.random()*0.13,s:(Math.random()*.6+.2)*(Math.random()<.5?1:-1),z:Math.random()*1.6+.5,c:Math.random()<.35}));
+  (function tick(){ g.clearRect(0,0,S,S); const cx=S/2, pulse=1+Math.sin(t*2)*0.012;
+    for(const d of dots){ const a=d.a+t*d.s*0.25, r=S*d.r*pulse; g.beginPath(); g.arc(cx+Math.cos(a)*r,cx+Math.sin(a)*r,d.z,0,7); g.fillStyle=d.c?'rgba(255,48,86,.85)':'rgba(40,217,236,.8)'; g.fill(); }
+    for(let k=0;k<24;k++){ const a=k/24*Math.PI*2+t*0.1, r1=S*0.29, r2=S*(0.31+(k%3?0:0.02)); g.strokeStyle='rgba(40,217,236,.45)'; g.lineWidth=1.5; g.beginPath(); g.moveTo(cx+Math.cos(a)*r1,cx+Math.sin(a)*r1); g.lineTo(cx+Math.cos(a)*r2,cx+Math.sin(a)*r2); g.stroke(); }
+    t+=0.016; if(!still) requestAnimationFrame(tick); })(); })();
+// Baglanti yollari: mevcut HUD'daki gibi ince S egrileri. Varsayilan sakin ve soluk; yalniz isi suren kartin yolu parlar ve uzerinde isik akar.
+// data-live="run" (calisan is), "wait" (karar bekliyor: kizil nabiz), yoksa sakin.
+function links(){ const svg=$('links'), hud=document.querySelector('.hud'), orb=$('orbw'); if(!svg||!hud||!orb||!$('today').classList.contains('on')||getComputedStyle(svg).display==='none') return;
+  const R=hud.getBoundingClientRect(), o=orb.getBoundingClientRect(), ox=o.left+o.width/2-R.left, oy=o.top+o.height/2-R.top; let out='<defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+  let n=0; document.querySelectorAll('#today [data-link]').forEach(el=>{ const b=el.getBoundingClientRect(); if(b.bottom<R.top+10||b.top>R.bottom-10) return; const right=el.dataset.link==='r', s2=right?1:-1, live=el.dataset.live||'';
+    const tx=(right?b.left:b.right)-R.left, ty=b.top+Math.min(26,b.height/2)-R.top, a=Math.atan2(ty-oy,tx-ox), sx=ox+Math.cos(a)*(o.width/2-8), sy=oy+Math.sin(a)*(o.height/2-8), mx=(sx+tx)/2;
+    const d='M'+sx.toFixed(1)+','+sy.toFixed(1)+' C'+mx.toFixed(1)+','+sy.toFixed(1)+' '+mx.toFixed(1)+','+ty.toFixed(1)+' '+tx.toFixed(1)+','+ty.toFixed(1), id='lp'+(n++), col=live==='wait'?'var(--rd)':'var(--cy)';
+    out+='<path id="'+id+'" class="ln '+(live||'idle')+'" d="'+d+'" stroke="'+col+'"/><circle class="nd '+(live||'idle')+'" cx="'+tx.toFixed(1)+'" cy="'+ty.toFixed(1)+'" r="2.6" fill="'+col+'"/>'+
+      (live==='run'&&!still?'<circle r="2.4" fill="var(--cy)" filter="url(#glow)"><animateMotion dur="3.6s" repeatCount="indefinite"><mpath href="#'+id+'"/></animateMotion></circle>':''); void s2; });
+  svg.innerHTML=out; }
+addEventListener('resize',links); setTimeout(links,80); document.querySelectorAll('.side').forEach(s=>s.addEventListener('scroll',links));
+const fromHash=()=>{ const id=location.hash.slice(1); if(id&&document.getElementById(id)&&document.getElementById(id).classList.contains('screen')) go(id); }; addEventListener('hashchange',fromHash); fromHash();
+</script></body></html>

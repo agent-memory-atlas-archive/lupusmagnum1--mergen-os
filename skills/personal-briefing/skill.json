@@ -1,0 +1,25 @@
+{
+  "name": "personal-briefing",
+  "version": "1.0.0",
+  "description": "Gunluk brifing: oncelikler, bekleyen onaylar, sagliksiz workflowlar, icerik hatti, sistem sagligi ve maliyet; eksik veri acikca belirtilir.",
+  "risk": "read",
+  "defaultMode": "active",
+  "requiresApproval": false,
+  "externalEffects": false,
+  "allowedTools": [],
+  "blockedTools": [
+    "youtube_publish",
+    "trade_market",
+    "run_powershell"
+  ],
+  "inputs": [],
+  "outputs": [
+    "brifing"
+  ],
+  "evidence": [
+    "skill_runs",
+    "trust_ledger"
+  ],
+  "rollback": "Salt-okunur; geri alinacak etki yok.",
+  "testModeBehavior": "run"
+}

@@ -1,0 +1,26 @@
+{
+  "name": "offline-survival-mode",
+  "version": "1.0.0",
+  "description": "Internet yokken hangi yeteneklerin yerelde calistigini ve ertelenen bulut islerini bildirir; sahte basari uretmez, ertelenenleri otomatik calistirmaz.",
+  "risk": "read",
+  "defaultMode": "passive",
+  "requiresApproval": false,
+  "externalEffects": false,
+  "allowedTools": [],
+  "blockedTools": [
+    "youtube_publish",
+    "trade_market",
+    "run_powershell"
+  ],
+  "inputs": [],
+  "outputs": [
+    "durum",
+    "ertelenenler"
+  ],
+  "evidence": [
+    "skill_runs",
+    "trust_ledger"
+  ],
+  "rollback": "Salt-okunur; geri alinacak etki yok.",
+  "testModeBehavior": "run"
+}

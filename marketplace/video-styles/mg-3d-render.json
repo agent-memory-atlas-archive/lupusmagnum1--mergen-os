@@ -1,0 +1,36 @@
+{
+  "id": "mg-3d-render",
+  "name": {
+    "tr": "3B görünüm",
+    "en": "3D Render / CGI Motion Design"
+  },
+  "family": "motion",
+  "category": "Motion graphics",
+  "fitsTypes": [
+    "kinetic"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": null,
+  "motion": "Pastel studio: infinite cyc backdrop, big soft area lights + HDRI (see /assets/hdri), shallow DOF (f/1.8 feel), 24 fps, real motion blur. A cloner field (geometry-nodes grid of glossy rounded pills/spheres) ripples with an effector wave; a hero object — inflated/bevelled 3D wordmark (e.g. \"SOFT\" or an invented brand) or a glossy jelly logo — drops in, squash-and-stretch jiggle (damped spring), col",
+  "camera": "",
+  "typography": "",
+  "do": [
+    "Pastel studio: infinite cyc backdrop, big soft area lights + HDRI (see /assets/hdri), shallow DOF (f/1.8 feel), 24 fps, real motion blur.",
+    "A cloner field (geometry-nodes grid of glossy rounded pills/spheres) ripples with an effector wave; a hero object — inflated/bevelled 3D wordmark (e.g. \"SOFT\" or an invented brand) or a glossy jelly logo — drops in, squash-and-stretch jiggle (damped spring),…",
+    "Material trio: SSS gummy (candy pink / peach), glossy plastic (cream / lilac), frosted glass or chrome accent — with AO, soft reflections, subtle subsurface glow.",
+    "Camera: long-tail ease (80% of the move in the first 20%), ends on a clean hero composition held ~1s."
+  ],
+  "avoid": [],
+  "uses": [],
+  "promptBlock": "3D Render / CGI Motion Design. Idea: Soft & SatisfyingThe C4D/Octane pastel product-ident look (Maxon demo-reel vibe): soft candy materials, cloner arrays, physics-feel motion. Look: Pastel studio: infinite cyc backdrop, big soft area lights + HDRI (see /assets/hdri), shallow DOF (f/1.8 feel), 24 fps, real motion blur. A cloner field (geometry-nodes grid of glossy rounded pills/spheres) ripples with an effector wave; a hero object — inflated/bevelled 3D wordmark (e.g. \"SOFT\" or an invented brand) or a glossy jelly logo — drops in, squash-and-stretch jiggle (damped spring),… Material trio: SSS gummy (candy pink / peach), glossy plastic (cream / lilac), frosted glass or chrome accent — with AO, soft reflections, subtle subsurface glow. Camera: long-tail ease (80% of the move in the first 20%), ends on a clean hero composition held ~1s.",
+  "source": {
+    "repo": "Vincentwei1021/mg-styles-15",
+    "path": "prompts/04-3d-render.md",
+    "commit": "269f6ed788cf60aaf9c276b110c548d6e7d353e1",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 Vincentwei1021"
+  }
+}

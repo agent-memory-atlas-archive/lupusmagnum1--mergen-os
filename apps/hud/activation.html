@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Activation Requests</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,-apple-system,'Segoe UI',system-ui,sans-serif;overflow-x:hidden}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 60px}a{color:var(--cy)}
+h1{font:600 14px ui-monospace,monospace;letter-spacing:.3em;color:var(--cy);margin:0 0 6px;text-transform:uppercase}
+.muted{color:var(--mu);font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
+.card{border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));font-family:ui-monospace,monospace;letter-spacing:.06em;background:var(--p);padding:14px 16px;min-width:0;overflow:hidden;overflow-wrap:anywhere}
+.card h3{margin:0 0 8px;font:600 11px ui-monospace,monospace;letter-spacing:.14em;color:var(--mu);text-transform:uppercase}
+.st{display:inline-flex;font:700 10.5px ui-monospace,monospace;letter-spacing:.08em;border-radius:0;clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px));padding:3px 9px;border:1px solid var(--ln);white-space:normal;max-width:100%;line-height:1.35}
+.st.teal{color:var(--cy);border-color:rgba(var(--s-cyan),.5)}.st.amber{color:var(--am);border-color:rgba(var(--s-amber),.5)}.st.neutral{color:var(--mu)}
+label{display:block;margin-top:10px;font-size:13px;color:var(--mu)}
+select,input[type=number]{width:100%;min-width:0;border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));background:rgba(var(--s-ink),.03);color:var(--tx);padding:8px 10px;font:13px ui-monospace,monospace;letter-spacing:.06em;margin-top:4px}
+label.ck{display:flex;gap:8px;align-items:flex-start;color:var(--tx)}label.ck input{margin-top:4px}
+button{margin-top:12px;border-radius:0;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));border:1px solid rgba(var(--s-ink),.14);background:linear-gradient(180deg,rgb(var(--s-surf-101722)),rgb(var(--s-surf-0a1018)));color:rgb(var(--s-acc-e8f7fa));padding:8px 14px;font:700 11px ui-monospace,monospace;letter-spacing:.08em;cursor:pointer;max-width:100%;white-space:normal;text-align:start;box-shadow:0 0 10px rgba(var(--s-shade),.5);transition:all .18s ease}
+button:hover:not(:disabled){border-color:rgba(var(--s-ink),.3);box-shadow:0 0 12px rgba(var(--s-ink),.15)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.hint{font-size:12.5px;color:var(--mu);margin-top:8px;overflow-wrap:anywhere}.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.en{direction:ltr;unicode-bidi:isolate}
+</style><script src="/assets/hud-prefs.js"></script><script src="/assets/hud-i18n.js"></script><script src="/assets/mergen-edition.js" defer></script><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>Activation Requests</h1>
+<p class="muted">Each button creates one approval request. Nothing runs until you approve it. <a href="/">← HUD</a> · <a href="/approvals">Approvals</a> · <a href="/capabilities">Capability Status</a></p>
+<div id="body" aria-live="polite"><div class="muted" style="margin-top:14px">Loading…</div></div>
+</main>
+<script>
+const LANG=(()=>{ try{ return window.MergenPrefs.load().lang||'en'; }catch(e){ return 'en'; } })(); const T=s=>{ try{ return window.MergenI18n.t(s,LANG); }catch(e){ return s; } };
+try{ if(window.MergenI18n) window.MergenI18n.apply(LANG); }catch(e){}
+const $=id=>document.getElementById(id); const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); const en=s=>`<span class="en" lang="en">${esc(s)}</span>`;
+let ST=null;
+function html(d){ const pend=t=>d.pending.some(p=>p.tool===t); const dis=t=>pend(t)?'disabled':''; const R=d.riskDefaults||{}, L=d.riskLimits||{};
+  const num=(id,label,v,max)=>`<label>${esc(T(label))}<input type="number" id="${id}" value="${esc(v)}" min="1" max="${esc(max)}"></label>`;
+  const paperTrade=d.edition&&!d.edition.trade?'':`<section class="card" data-mergen-feature="trade"><h3>${esc(T('Paper trade session'))}</h3><div class="row"><span class="st neutral">${en('Live execution not implemented')}</span>${d.paperSession?`<span class="st ${d.paperSession.state==='active'?'teal':'neutral'}">${en(d.paperSession.state+' · '+d.paperSession.orders+'/'+d.paperSession.maxOrders)}</span>`:''}</div>
+   <label>${esc(T('Target'))}<select id="tMode"><option value="paper">${en('local_paper')}</option><option value="demo">${en('binance_demo')}</option></select></label>
+   ${num('tLoss','Daily loss limit (%)',R.maxDailyLossPct,L.maxDailyLossPct)}${num('tPos','Position cap (%)',R.maxPositionPct,L.maxPositionPct)}${num('tOrd','Max orders',R.maxOrders,L.maxOrders)}${num('tMin','Session minutes',R.sessionMinutes,L.maxSessionMinutes)}
+   <button type="button" id="tGo" ${dis('trade_paper_session')||(d.paperSession&&d.paperSession.state==='active'?'disabled':'')}>${esc(T('Submit for approval'))}</button><div class="hint" id="tMsg"></div></section>`;
+  return `<div class="grid">
+  <section class="card"><h3>${esc(T('YouTube purposes'))}</h3><div class="row"><span class="st ${d.youtubeConnected?'teal':'amber'}">${esc(T(d.youtubeConnected?'Connected':'Not connected'))}</span></div>${Object.entries(d.purposes).map(([k,p])=>`<div class="row"><span>${en(k)}</span><span class="st ${p.enabled?'teal':'neutral'}">${esc(T(p.enabled?'Enabled':'Disabled'))}</span></div><div class="hint">${en(p.scopes.join(', ')+' · '+p.write)}</div>
+    <button type="button" data-purpose="${esc(k)}" data-enable="${p.enabled?'0':'1'}" ${dis('youtube_purpose_enable')}>${esc(T(p.enabled?'Request to disable':'Request to enable'))}</button>`).join('')}
+   <div class="hint">${esc(T('No adapter yet — enabling only allows the sign-in scope.'))}</div><div class="hint" id="pMsg"></div></section>
+  ${paperTrade}</div>`; }
+async function send(payload,msg){ const m=$(msg); try{ const r=await fetch('/api/activation/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}); const j=await r.json();
+  m.innerHTML=r.ok?esc(T('Request sent. Review it in Approvals.'))+' '+en('#'+j.approvalId):esc(T('Request could not be created.'))+' '+en(j.code||''); if(r.ok) load(); }catch(e){ m.textContent=T('Request could not be created.'); } }
+function bind(){
+  document.querySelectorAll('button[data-purpose]').forEach(x=>x.onclick=()=>send({kind:'purpose',purpose:x.dataset.purpose,enable:x.dataset.enable==='1'},'pMsg'));
+  const t=$('tGo'); if(t) t.onclick=()=>{ const demo=$('tMode').value==='demo'; send({kind:'paper',mode:demo?'demo':'paper',target:demo?'binance_demo':'local_paper',symbol:'BTCUSDT',strategy:'grid',
+    risk:{...ST.riskDefaults,maxDailyLossPct:Number($('tLoss').value),maxPositionPct:Number($('tPos').value),maxOrders:Number($('tOrd').value),sessionMinutes:Number($('tMin').value)}},'tMsg'); }; }
+async function load(){ try{ const r=await fetch('/api/activation/status'); if(!r.ok) throw 0; ST=await r.json(); $('body').innerHTML=html(ST); bind(); }catch(e){ $('body').innerHTML=`<div class="muted" style="margin-top:14px">${esc(T('Status could not be read.'))}</div>`; } }
+load();
+</script><script src="/assets/hud-keys.js"></script><script src="/assets/hud-tabs.js" defer></script>
+</body></html>

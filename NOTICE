@@ -1,0 +1,42 @@
+Mergen OS
+Copyright (C) 2026 Yasin Uçğun
+
+Mergen OS is dual-licensed:
+
+1. Open source: GNU Affero General Public License, version 3 only
+   (AGPL-3.0-only). The full text is in the LICENSE file. You may use,
+   study, modify and share Mergen OS under its terms. If you distribute a
+   modified version, or let others use a modified version over a network,
+   you must make your modified source code available under the same license.
+
+2. Commercial license: for organisations that want to use, embed or offer
+   Mergen OS without the AGPL-3.0 obligations. See COMMERCIAL-LICENSE.md.
+
+Contributions are accepted under the Contributor License Agreement in
+CLA.md, so that both licenses can continue to cover the whole project.
+The community edition of Mergen OS will always remain available under an
+OSI-approved open source license.
+
+Türkçe özet: Mergen OS iki lisanslıdır. Herkes AGPL-3.0 ile ücretsiz
+kullanabilir, inceleyebilir, değiştirebilir ve paylaşabilir; değiştirilmiş
+sürümü dağıtan ya da internet üzerinden hizmet olarak sunan, kaynak kodunu
+aynı lisansla açmak zorundadır. Bu yükümlülük olmadan kullanmak isteyen
+kuruluşlar ticari lisans alabilir. Topluluk sürümü her zaman açık kaynak
+kalacaktır.
+
+Third-party components
+----------------------
+Third-party code and models keep their own licenses. They are not part of
+this repository and are installed separately:
+
+- Supertonic text-to-speech model: BigScience Open RAIL-M. Commercial use is
+  allowed; its use-based restrictions (for example on deceptive or harmful
+  content) apply to anyone using Mergen OS's voice features and must be
+  passed on when the model is redistributed.
+- Kokoro text-to-speech model: Apache-2.0.
+- FLUX.1-schnell image model: Apache-2.0.
+- Node.js packages: see each package in node_modules (MIT / Apache-2.0 /
+  ISC and similar permissive licenses).
+- Background music files are not included in this repository.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.

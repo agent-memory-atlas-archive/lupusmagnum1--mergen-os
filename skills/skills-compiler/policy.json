@@ -1,0 +1,11 @@
+{
+  "allowedModules": [
+    "services/skills/compiler"
+  ],
+  "network": false,
+  "fsWrite": "workspace/skill-drafts",
+  "cloudLLM": false,
+  "budgetUSD": 0,
+  "maxRunMs": 10000,
+  "scopes": []
+}

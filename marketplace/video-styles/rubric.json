@@ -1,0 +1,22 @@
+{
+  "version": "video-rubric/1",
+  "note": "Adapted (shortened, paraphrased) from mg-styles-15 rubric.md jury dimensions. Model-free checks are Mergen's own and run on the generated SVG after code_anim generation.",
+  "dimensions": [
+    { "id": "style_fidelity", "tr": "Stile sadakat", "en": "Style fidelity", "hint": "The style is recognisable at a glance; its signature features are present and correct." },
+    { "id": "concept_wow", "tr": "Fikir ve etki", "en": "Concept and wow", "hint": "One clear idea, a hook in the first half second, a clear hero moment and a resolved end frame." },
+    { "id": "motion_craft", "tr": "Hareket işçiliği", "en": "Motion craft", "hint": "Purposeful easing, spacing, overlap, anticipation and follow-through; no dead or jittery motion." },
+    { "id": "design_typography", "tr": "Tasarım ve yazı", "en": "Design and typography", "hint": "Composition, hierarchy, grid, type setting, palette and negative space." },
+    { "id": "finish_texture", "tr": "Bitiş ve doku", "en": "Finish and texture", "hint": "Texture, glow and detail only where the style wants it; no banding, aliasing or artifacts." },
+    { "id": "technical", "tr": "Teknik", "en": "Technical", "hint": "Spec compliance: canvas size, duration, nothing clipped at the frame edges, no popping." }
+  ],
+  "scale": "1-10 (5 = competent student work, 7 = solid professional, 9 = award shortlist). Do not inflate.",
+  "checks": [
+    { "id": "canvas", "tr": "Tuval boyutu sahne en-boyuyla aynı", "en": "Canvas matches the scene aspect", "dimension": "technical" },
+    { "id": "animated", "tr": "Gerçekten hareket var (CSS @keyframes ya da SMIL)", "en": "Actually animated (CSS @keyframes or SMIL)", "dimension": "motion_craft" },
+    { "id": "timing", "tr": "Hiçbir hareket sahne süresinden uzun değil", "en": "No motion longer than the scene", "dimension": "technical" },
+    { "id": "contrast", "tr": "Yazı zemine göre okunur (kontrast ≥ 3:1)", "en": "Text is readable on the background (contrast >= 3:1)", "dimension": "design_typography" },
+    { "id": "text_fit", "tr": "Yazı tuvalin dışına taşmıyor", "en": "Text stays inside the canvas", "dimension": "technical" },
+    { "id": "transform_conflict", "tr": "CSS hareketi öğenin konumunu ezmiyor", "en": "CSS motion does not override an element's position", "dimension": "technical" }
+  ],
+  "source": { "repo": "Vincentwei1021/mg-styles-15", "path": "rubric.md", "commit": "269f6ed788cf60aaf9c276b110c548d6e7d353e1", "license": "MIT", "copyright": "Copyright (c) 2026 Vincentwei1021" }
+}

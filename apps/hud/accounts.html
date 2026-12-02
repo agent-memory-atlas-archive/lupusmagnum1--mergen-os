@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css"><script src="/assets/hud-guide.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Hesaplar ve parola kasası</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:26px 20px 60px}h1{font-size:20px;margin:0 0 6px}h2{font-size:15px;margin:22px 0 4px}a{color:var(--cy)}
+.muted{color:var(--mu)}.hint{color:var(--mu);font-size:13px;margin-top:4px}
+.card{border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));font-family:ui-monospace,monospace;letter-spacing:.06em;background:var(--p);padding:12px 14px;margin-top:10px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grow{flex:1;min-width:160px}
+.st{font:700 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;padding:4px 8px;border-radius:0;clip-path:polygon(0 0,calc(100% - 5px) 0,100% 5px,100% 100%,5px 100%,0 calc(100% - 5px));border:1px solid var(--ln);color:var(--mu);display:inline-block;margin:2px 4px 2px 0}
+.st.bad{color:var(--rd);border-color:rgba(var(--s-red),.4)}.st.warn{color:var(--am);border-color:rgba(var(--s-amber),.4)}.st.ok{color:var(--gr);border-color:rgba(var(--s-green),.4)}
+table{width:100%;border-collapse:collapse;margin-top:6px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--ln);font-size:13px;vertical-align:top}th{color:var(--mu);font-weight:600}
+input,select{font:inherit;color:inherit;background:transparent;border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));padding:7px 12px;min-height:36px}select{background:var(--p)}
+button{font:700 11px ui-monospace,monospace;letter-spacing:.08em;color:rgb(var(--s-acc-e8f7fa));background:linear-gradient(180deg,rgb(var(--s-surf-101722)),rgb(var(--s-surf-0a1018)));border:1px solid rgba(var(--s-ink),.14);border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));padding:7px 14px;min-height:34px;cursor:pointer;box-shadow:0 0 10px rgba(var(--s-shade),.5);transition:all .18s ease}
+button:hover:not(:disabled){border-color:rgba(var(--s-ink),.3);box-shadow:0 0 12px rgba(var(--s-ink),.15)}
+button.pri{background:linear-gradient(180deg,rgb(var(--s-surf-0c1822)),rgb(var(--s-surf-061017)));border-color:rgba(var(--s-cyan),.75);color:rgb(var(--s-acc-e8f7fa));box-shadow:0 0 14px rgba(var(--s-cyan),.35),inset 0 0 10px rgba(var(--s-cyan),.12)}
+button.pri:hover:not(:disabled){border-color:rgba(var(--s-cyan),.95);box-shadow:0 0 20px rgba(var(--s-cyan),.55),inset 0 0 14px rgba(var(--s-cyan),.2)}
+button.sm{min-height:28px;padding:3px 10px;font-size:11px}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+@media (max-width:600px){
+  body{overflow-x:hidden}
+  main,.card{max-width:100%;overflow-wrap:anywhere}
+  table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .row{gap:6px}
+  .grow{min-width:0;width:100%}
+  input,select,button{max-width:100%}
+}
+</style><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>Hesaplar ve parola kasası</h1>
+<p class="hx-standalone-only"><a href="/">← HUD</a></p>
+<p class="muted">Bu sayfada hesaplarınızı takip edebilir, parolalarınızı bilgisayarınızdaki şifreli kasada saklayabilirsiniz.</p>
+
+<h2>Mergen Kasa</h2>
+<div class="card" style="border-color:rgba(var(--s-cyan),.35);box-shadow:0 0 16px rgba(var(--s-cyan),.06)">
+  <div id="vaultStatusBox">
+    <div class="muted">Kasa durumu yükleniyor…</div>
+  </div>
+</div>
+
+<h2>Tarayıcıdan kasaya aktar</h2>
+<div class="card" id="biBox">
+  <span id="import"></span>
+  <p class="hint" style="margin-top:0">Tarayıcınızda kayıtlı parolaları tek seferde Mergen Kasa'ya taşıyın. Mergen tarayıcının parola deposunu <b>açmaz</b>; tarayıcının kendi "dışa aktar" düğmesini kullanırsınız, tarayıcı kimliğinizi sorar. Parolalar bu sayfada gösterilmez, dil modeline ve günlüğe gitmez.</p>
+  <ol class="hint">
+    <li><b>Chrome / Brave:</b> Ayarlar → Otomatik doldurma ve şifreler → Google Şifre Yöneticisi → Ayarlar → Şifreleri dışa aktar. <button type="button" class="sm" data-guide="browser-passwords-chrome">Bana eşlik et</button></li>
+    <li><b>Edge:</b> Ayarlar → Profiller → Parolalar → "…" → Parolaları dışarı aktar. <button type="button" class="sm" data-guide="browser-passwords-edge">Bana eşlik et</button></li>
+    <li><b>Firefox:</b> Parolalar (about:logins) → "…" → Parolaları dışa aktar. <button type="button" class="sm" data-guide="browser-passwords-firefox">Bana eşlik et</button></li>
+  </ol>
+  <div class="row">
+    <button type="button" class="pri" id="biScan">Dışa aktarılan dosyayı bul</button>
+    <label class="muted" for="biFile">ya da dosyayı seçin:</label><input type="file" id="biFile" accept=".csv,text/csv">
+  </div>
+  <div class="hint" id="biMsg" aria-live="polite"></div>
+  <div id="biFiles"></div>
+  <div id="biPreview"></div>
+</div>
+
+<h2>Hesaplarınız</h2>
+<div class="card" id="sum"><span class="muted">Yükleniyor…</span></div>
+<div id="list"></div>
+
+<h2>Hesap ekle</h2>
+<div class="card">
+  <div class="row">
+    <input id="fSite" class="grow" placeholder="Site (ör. github.com)" aria-label="Site">
+    <input id="fLabel" class="grow" placeholder="Etiket (ör. iş hesabı)" aria-label="Etiket">
+    <input id="fLogin" class="grow" placeholder="Giriş adı veya e-posta" aria-label="Giriş adı" autocomplete="off">
+  </div>
+  <div class="row" style="margin-top:8px">
+    <select id="fStore" aria-label="Parola nerede">
+      <option value="mergen_vault" selected>Mergen Yerel Kasa (AES-256-GCM)</option>
+      <option value="browser">Tarayıcı</option>
+      <option value="memory">Aklımda</option>
+      <option value="paper">Kâğıtta</option>
+      <option value="other">Başka</option>
+      <option value="unknown">Bilinmiyor</option>
+    </select>
+    <select id="fTwo" aria-label="İki adımlı doğrulama"><option value="unknown">İki adımlı doğrulama? (bilinmiyor)</option><option value="none">Yok</option><option value="app">Doğrulayıcı uygulama</option><option value="sms">SMS</option><option value="email">E-posta</option><option value="key">Güvenlik anahtarı</option></select>
+    <label class="muted" for="fDate">Parola son değişim</label><input id="fDate" type="date">
+    <button class="pri" id="fAdd">Ekle</button><span class="hint" id="fMsg" aria-live="polite"></span>
+  </div>
+</div>
+
+<details class="hx-adv" id="advanced"><summary><b>Gelişmiş</b><small>sızıntı kontrolü, şifreleme ayrıntısı</small></summary>
+<p class="muted">Hesaplarınız ve şifreli yerel kasanız: hangi sitede hangi giriş adı, parolanın nerede durduğu, iki adımlı doğrulama ve son değişim takibi. <b>Parolalar sunucuya veya modele gitmez.</b> Cihazınızda yerel ana parolanız ile AES-256-GCM kullanılarak şifrelenir. <a href="/receipt">Dışarı çıkanlar</a></p>
+<h2>Parolam sızıntıda mı?</h2>
+<div class="card">
+  <p class="hint" style="margin-top:0">Parola bu sayfadan çıkmaz. Tarayıcınız parolanın SHA-1 özetini hesaplar; Mergen'e ve sızıntı servisine (api.pwnedpasswords.com) yalnız özetin ilk 5 karakteri gider, karşılaştırma burada yapılır. Sonuç yalnız "kaç sızıntıda görüldü" olarak hesaba yazılır.</p>
+  <div class="row">
+    <select id="pAcc" aria-label="Hesap" class="grow"></select>
+    <input id="pPw" type="password" class="grow" placeholder="Parola" aria-label="Parola" autocomplete="off">
+    <button class="pri" id="pCheck">Kontrol et</button><span class="hint" id="pMsg" aria-live="polite"></span>
+  </div>
+</div>
+</details>
+</main>
+<script>
+const $=id=>document.getElementById(id); const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const F={password_pwned:['Parola sızıntıda','bad'],site_breached_after_change:['Site sızıntı yaşadı','bad'],no_2fa:['İki adım yok','warn'],sms_2fa:['Yalnız SMS','warn'],password_old:['Parola 1 yıldan eski','warn'],password_age_unknown:['Parola tarihi yok','']};
+const STORE={'mergen_vault':'Mergen Yerel Kasa','1password':'1Password',bitwarden:'Bitwarden',browser:'Tarayıcı',memory:'Aklımda',paper:'Kâğıtta',other:'Başka',unknown:'—'};
+const TWO={none:'Yok',app:'Uygulama',sms:'SMS',email:'E-posta',key:'Anahtar',unknown:'—'};
+async function api(p,b){ const r=await fetch(p,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:undefined); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||('HTTP '+r.status)); return j; }
+let data=null;
+async function load(){
+  try{ data=await api('/api/accounts'); }catch(e){ $('sum').innerHTML='<span class="st bad">'+esc(e.message)+'</span>'; return; }
+  const s=data.summary||{};
+  $('sum').innerHTML=`<b>${data.count}</b> hesap · `+Object.keys(F).map(k=>s[k]?`<span class="st ${F[k][1]}">${esc(F[k][0])}<span>: ${s[k]}</span></span>`:'').join('')+(data.urgent.length?`<div style="margin-top:8px">${data.urgent.map(u=>`<div><b>${esc(u.site)}</b> — ${u.why.map(esc).join(' ')}</div>`).join('')}</div>`:(data.count?'<span class="st ok">Acil sorun yok</span>':'<span class="muted">Henüz hesap yok.</span>'));
+  const byId=Object.fromEntries(data.rows.map(r=>[r.id,r]));
+  $('pAcc').innerHTML='<option value="">Hesap seçin</option>'+data.items.map(a=>`<option value="${esc(a.id)}">${esc(a.site)}${a.label?' · '+esc(a.label):''}</option>`).join('');
+  $('list').innerHTML=data.items.length?`<table><thead><tr><th>Site</th><th>Kullanıcı adı</th><th>Parola nerede</th><th>İki adım</th><th>Son değişim</th><th>Otomatik doldurma</th><th>Durum</th><th></th></tr></thead><tbody>${data.items.map(a=>{ const r=byId[a.id]||{findings:[]}; const sc=a.siteCheck, pc=a.passwordCheck;
+    return `<tr><td><b>${esc(a.site)}</b>${a.label?'<div class="hint">'+esc(a.label)+'</div>':''}</td><td>${esc(a.login)}</td><td>${esc(STORE[a.store]||a.store)}</td><td>${esc(TWO[a.twoFactor]||a.twoFactor)}</td>
+    <td><input type="date" value="${esc(a.passwordChangedAt||'')}" data-date="${esc(a.id)}" aria-label="Parola son değişim"></td>
+    <td>${['mergen_vault','1password','bitwarden'].includes(a.store)?`<label><input type="checkbox" data-af="${esc(a.id)}" ${a.autofill?'checked':''}> İzin ver</label>`:'<span class="hint">Kasa gerekir</span>'}</td>
+    <td>${r.findings.map(k=>F[k]?`<span class="st ${F[k][1]}">${esc(F[k][0])}</span>`:'').join('')||'<span class="st ok">İyi</span>'}
+      ${pc?`<div class="hint">Parola kontrolü: ${pc.pwnedCount?pc.pwnedCount+' sızıntıda':'temiz'} (${esc(pc.checkedAt.slice(0,10))})</div>`:''}
+      ${sc?`<div class="hint">Site kontrolü: ${sc.breaches.length?sc.breaches.map(b=>esc(b.name)+' '+esc(b.date||'')).join(', '):'bilinen sızıntı yok'} (${esc(sc.checkedAt.slice(0,10))})</div>`:''}</td>
+    <td><button class="sm" data-site="${esc(a.id)}">Site sızıntısı</button> <button class="sm" data-del="${esc(a.id)}">Sil</button></td></tr>`; }).join('')}</tbody></table>`:'<div class="muted">Henüz hesap yok.</div>';
+  document.querySelectorAll('[data-date]').forEach(i=>i.onchange=async()=>{ try{ await api('/api/accounts',{action:'update',id:i.dataset.date,item:{passwordChangedAt:i.value||null}}); load(); }catch(e){ MergenDialog.alert(e.message); } });
+  document.querySelectorAll('[data-af]').forEach(i=>i.onchange=async()=>{ const a=data.items.find(x=>x.id===i.dataset.af); if(!a) return;
+    if(i.checked&&!await MergenDialog.confirm('Mergen, '+a.site+' sitesinde giriş yaparken parolayı '+(a.store==='mergen_vault'?'Mergen Yerel Kasa':'Kasa')+'\'dan alıp parola alanına otomatik doldursun mu? Parola dil modeline gitmez, form gönderilmez.')){ i.checked=false; return; }
+    try{ await api('/api/accounts/autofill',{id:a.id,on:i.checked}); load(); }catch(e){ i.checked=!i.checked; MergenDialog.alert(e.message); } });
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{ if(!await MergenDialog.confirm('Bu hesap listeden çıkarılsın mı? (Hesabın kendisine dokunulmaz.)',{danger:true})) return; try{ await api('/api/accounts',{action:'remove',id:b.dataset.del}); load(); }catch(e){ MergenDialog.alert(e.message); } });
+  document.querySelectorAll('[data-site]').forEach(b=>b.onclick=async()=>{ const a=data.items.find(x=>x.id===b.dataset.site); if(!a) return;
+    if(!await MergenDialog.confirm('"'+a.site+'" alan adı haveibeenpwned.com sızıntı listesine sorulacak (yalnız alan adı gider). Devam edilsin mi?')) return;
+    b.disabled=true; try{ await api('/api/accounts/site-breaches',{id:a.id}); load(); }catch(e){ b.disabled=false; MergenDialog.alert(e.message); } });
+}
+$('fAdd').onclick=async()=>{ $('fMsg').textContent=''; try{ await api('/api/accounts',{action:'add',item:{site:$('fSite').value,label:$('fLabel').value,login:$('fLogin').value,store:$('fStore').value,twoFactor:$('fTwo').value,passwordChangedAt:$('fDate').value||null}});
+  ['fSite','fLabel','fLogin','fDate'].forEach(id=>$(id).value=''); $('fMsg').textContent='Eklendi.'; load(); }catch(e){ $('fMsg').textContent=e.message; } };
+async function sha1Hex(s){ const h=await crypto.subtle.digest('SHA-1',new TextEncoder().encode(s)); return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase(); }
+$('pCheck').onclick=async()=>{ const id=$('pAcc').value, pw=$('pPw').value; $('pMsg').textContent='';
+  if(!id||!pw){ $('pMsg').textContent='Hesap ve parola gerekli.'; return; }
+  if(!await MergenDialog.confirm('Parola özetinin yalnız ilk 5 karakteri api.pwnedpasswords.com\'a gönderilecek. Devam edilsin mi?')) return;
+  $('pCheck').disabled=true;
+  try{ const h=await sha1Hex(pw); $('pPw').value=''; const r=await api('/api/accounts/pwned-range',{prefix:h.slice(0,5)}); const hit=(r.suffixes||[]).find(x=>x[0]===h.slice(5)); const n=hit?hit[1]:0;
+    await api('/api/accounts/password-result',{id,pwnedCount:n}); $('pMsg').textContent=n?('Bu parola '+n+' sızıntıda görülmüş: değiştirin.'):'Bu parola bilinen sızıntılarda yok.'; load();
+  }catch(e){ $('pMsg').textContent=e.message; } finally{ $('pCheck').disabled=false; $('pPw').value=''; } };
+async function vaultLoad(){
+  try{
+    const st = await api('/api/operator/vault/status');
+    const box = $('vaultStatusBox');
+    if(!st.configured){
+      box.innerHTML = `
+        <div class="row" style="margin-top:6px">
+          <input type="password" id="vSetupPw" placeholder="Yeni Ana Parola (en az 8 karakter)" class="grow" autocomplete="new-password">
+          <button type="button" class="pri" id="btnVaultSetup">Kasa Oluştur</button>
+        </div>
+        <div class="hint" id="vSetupMsg"></div>
+      `;
+      $('btnVaultSetup').onclick = async()=>{
+        const pw = $('vSetupPw').value.trim();
+        if(pw.length < 8){ $('vSetupMsg').textContent = 'Ana parola en az 8 karakter olmalıdır.'; return; }
+        try{
+          await api('/api/operator/vault/setup', { masterPassword: pw });
+          $('vSetupMsg').textContent = '✓ Kasa oluşturuldu.';
+          vaultLoad();
+        }catch(e){ $('vSetupMsg').textContent = e.message; }
+      };
+    } else if(!st.unlocked){
+      box.innerHTML = `
+        <div class="row" style="margin-top:6px">
+          <span class="st warn">KİLİTLİ</span>
+          <input type="password" id="vUnlockPw" placeholder="Ana Parola" class="grow" autocomplete="current-password">
+          <button type="button" class="pri" id="btnVaultUnlock">Kilidi Aç</button>
+        </div>
+        <div class="hint" id="vUnlockMsg"></div>
+      `;
+      $('btnVaultUnlock').onclick = async()=>{
+        const pw = $('vUnlockPw').value.trim();
+        if(!pw) return;
+        try{
+          await api('/api/operator/vault/unlock', { masterPassword: pw });
+          vaultLoad();
+        }catch(e){ $('vUnlockMsg').textContent = e.message; }
+      };
+    } else {
+      box.innerHTML = `
+        <div class="row" style="justify-content:space-between;margin-top:4px">
+          <div>
+            <span class="st ok">AÇIK</span>
+            <span class="hint" style="display:inline-block;margin-left:8px">Kayıtlı: <b>${st.itemCount}</b> parola · Kalan oturum süresi: <b>${st.timeoutMinLeft}</b> dk</span>
+          </div>
+          <button type="button" class="sm" id="btnVaultLock">Kilitle</button>
+        </div>
+        <div style="margin-top:12px;border-top:1px dashed var(--ln);padding-top:10px">
+          <div class="hint" style="margin-bottom:6px">Kasaya Yeni Şifre Ekle (Doğrudan AES-256-GCM ile şifrelenir):</div>
+          <div class="row">
+            <input id="vSite" placeholder="Site (ör: github.com)" class="grow">
+            <input id="vLogin" placeholder="Giriş / E-posta" class="grow">
+            <input id="vPw" type="password" placeholder="Parola" class="grow" autocomplete="off">
+            <button type="button" class="pri sm" id="btnVaultAdd">Kasaya Kaydet</button>
+          </div>
+          <div class="hint" id="vAddMsg"></div>
+        </div>
+      `;
+      $('btnVaultLock').onclick = async()=>{
+        await api('/api/operator/vault/lock');
+        vaultLoad();
+      };
+      $('btnVaultAdd').onclick = async()=>{
+        const site = $('vSite').value.trim();
+        const login = $('vLogin').value.trim();
+        const password = $('vPw').value.trim();
+        if(!site || !password){ $('vAddMsg').textContent = 'Site ve parola gerekli.'; return; }
+        try{
+          await api('/api/operator/vault/item', { site, login, password });
+          $('vSite').value = ''; $('vLogin').value = ''; $('vPw').value = '';
+          $('vAddMsg').textContent = '✓ Kasaya eklendi.';
+          vaultLoad();
+          load();
+        }catch(e){ $('vAddMsg').textContent = e.message; }
+      };
+    }
+  }catch(_){}
+}
+// Tarayicidan kasaya aktarma: on izlemede parola yok; secilenler sunucudaki kisa omurlu oturumdan kasaya yazilir
+const BI_ST={new:['Yeni','ok'],changed:['Parola farklı','warn'],same:['Kasada aynısı var',''],skip:['Atlanır','']};
+let biTok=null;
+async function biScan(){ $('biMsg').textContent=''; $('biPreview').innerHTML='';
+  try{ const r=await api('/api/operator/vault/browser-exports');
+    $('biFiles').innerHTML=r.files.length?`<table><thead><tr><th>Dosya</th><th>Tarayıcı</th><th>Klasör</th><th>Tarih</th><th></th></tr></thead><tbody>${r.files.map(f=>`<tr><td>${esc(f.name)}</td><td>${esc(f.browser)}</td><td>${esc(f.folder)}</td><td>${esc(f.modified.slice(0,16).replace('T',' '))}</td><td><button class="sm" data-biopen="${esc(f.id)}">Önizle</button> <button class="sm" data-birec="${esc(f.id)}">Geri Dönüşüm Kutusu'na at</button></td></tr>`).join('')}</tbody></table>`:'<div class="muted">İndirilenler, Masaüstü ve Belgeler\'de dışa aktarılmış parola dosyası bulunamadı. Yukarıdaki adımlarla dışa aktarın ya da dosyayı seçin.</div>';
+    document.querySelectorAll('[data-biopen]').forEach(b=>b.onclick=()=>biPreview({fileId:b.dataset.biopen}));
+    document.querySelectorAll('[data-birec]').forEach(b=>b.onclick=()=>biRecycle(b.dataset.birec));
+  }catch(e){ $('biMsg').textContent=e.message; } }
+async function biPreview(src){ $('biMsg').textContent=''; if(biTok){ api('/api/operator/vault/browser-discard',{token:biTok}).catch(()=>{}); biTok=null; }
+  try{ const r=await api('/api/operator/vault/browser-preview',src); biTok=r.token; const c=r.counts;
+    const can=x=>x.status==='new'||x.status==='changed';
+    $('biPreview').innerHTML=`<div style="margin-top:10px"><b>${esc(r.source.browser)}</b> · ${r.total} kayıt · <span class="st ok">Yeni: ${c.new}</span><span class="st warn">Parola farklı: ${c.changed}</span><span class="st">Aynısı var: ${c.same}</span><span class="st">Atlanır: ${c.skip}</span></div>
+      <div class="row" style="margin-top:6px"><label><input type="checkbox" id="biAll" checked> Aktarılabilenlerin hepsi</label><button class="pri" id="biGo">Seçilenleri kasaya aktar</button><button class="sm" id="biCancel">Vazgeç</button></div>
+      <table><thead><tr><th></th><th>Site</th><th>Kullanıcı adı</th><th>Ad</th><th>Durum</th></tr></thead><tbody>${r.rows.map(x=>`<tr><td><input type="checkbox" data-bi="${x.i}" ${can(x)&&x.status==='new'?'checked':''} ${can(x)?'':'disabled'} aria-label="${esc((x.site||'kayıt')+' '+(x.login||''))} aktar"></td><td>${esc(x.site||'—')}</td><td>${esc(x.login)}</td><td>${esc(x.label)}</td><td><span class="st ${BI_ST[x.status][1]}">${esc(BI_ST[x.status][0])}</span>${x.reason?'<div class="hint">'+esc(x.reason)+'</div>':''}</td></tr>`).join('')}</tbody></table>
+      <div class="hint">"Parola farklı" olanlar işaretlenirse kasadaki parola tarayıcıdakiyle değişir; bu yüzden kendiliğinden seçili değildir.</div>`;
+    $('biAll').onchange=()=>document.querySelectorAll('[data-bi]:not(:disabled)').forEach(i=>i.checked=$('biAll').checked);
+    $('biCancel').onclick=async()=>{ await api('/api/operator/vault/browser-discard',{token:biTok}).catch(()=>{}); biTok=null; $('biPreview').innerHTML=''; };
+    $('biGo').onclick=async()=>{ const ids=[...document.querySelectorAll('[data-bi]:checked')].map(i=>Number(i.dataset.bi)); if(!ids.length){ $('biMsg').textContent='Seçili kayıt yok.'; return; }
+      if(!await MergenDialog.confirm(ids.length+' parola Mergen Kasa\'ya aktarılsın mı?')) return;
+      try{ const d=await api('/api/operator/vault/browser-import',{token:biTok,ids}); biTok=null;
+        $('biPreview').innerHTML=`<div style="margin-top:10px"><span class="st ok">Aktarıldı: ${d.added} yeni, ${d.updated} güncellendi</span></div><div class="hint"><b>Önemli:</b> dışa aktarılan dosyada parolalar düz yazıyla duruyor; şimdi silin.</div>`+(d.file?`<button class="pri" id="biRecNow">Dosyayı Geri Dönüşüm Kutusu'na at</button>`:'<div class="hint">Seçtiğiniz dosyayı kendiniz silin ve Geri Dönüşüm Kutusu\'nu boşaltın.</div>');
+        if(d.file) $('biRecNow').onclick=()=>biRecycle(d.file.id);
+        vaultLoad(); load();
+      }catch(e){ $('biMsg').textContent=e.message; } };
+  }catch(e){ $('biMsg').textContent=e.message; } }
+async function biRecycle(id){ if(!await MergenDialog.confirm('Dışa aktarılan parola dosyası Geri Dönüşüm Kutusu\'na atılsın mı?')) return;
+  try{ const r=await api('/api/operator/vault/browser-recycle',{fileId:id}); $('biMsg').textContent='✓ '+r.recycled+' — '+r.note; biScan(); }catch(e){ $('biMsg').textContent=e.message; } }
+$('biScan').onclick=biScan;
+$('biFile').onchange=async()=>{ const f=$('biFile').files[0]; if(!f) return; if(f.size>900000){ $('biMsg').textContent='Dosya çok büyük; İndirilenler klasörüne koyup "Dışa aktarılan dosyayı bul" düğmesini kullanın.'; return; }
+  const text=await f.text(); $('biFile').value=''; biPreview({text,name:f.name}); };
+load(); vaultLoad();
+try{ if(window.MergenGuide){ MergenGuide.bind(document); MergenGuide.resume(); } }catch(e){}
+</script>
+<script src="/assets/hud-tabs.js" defer></script>
+</body></html>

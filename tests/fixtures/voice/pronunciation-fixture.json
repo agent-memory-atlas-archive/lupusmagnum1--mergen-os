@@ -1,0 +1,8 @@
+{
+  "schema": "mergen.voice.pronunciation/1",
+  "entries": [
+    { "id": "mergen-tr", "locale": "tr", "match": "exact", "term": "Mergen", "say": "Mer-gen", "source": { "kind": "user", "ref": "fixture" }, "status": "approved" },
+    { "id": "hud-en", "locale": "en", "match": "normalized", "term": "HUD", "say": "hud", "source": { "kind": "builtin", "ref": "fixture" }, "status": "approved" },
+    { "id": "sql-en-pending", "locale": "en", "match": "exact", "term": "SQL", "say": "sequel", "source": { "kind": "imported", "ref": "fixture" }, "status": "pending" }
+  ]
+}

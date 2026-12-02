@@ -1,0 +1,35 @@
+{
+  "id": "mg-pixel-8bit",
+  "name": {
+    "tr": "Piksel 8-bit",
+    "en": "Pixel Art / 8-bit"
+  },
+  "family": "motion",
+  "category": "Motion graphics",
+  "fitsTypes": [
+    "code_anim"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": null,
+  "motion": "Strictly: nearest-neighbour, integer pixel positions, stepped timing (no smooth easing on sprites).",
+  "camera": "",
+  "typography": "Dialogue box with pixel CJK font typing ; chunky pixel logo \"PIXEL QUEST\" drops in with shine sweep; optional CRT pass (scanlines, slight barrel, phosphor glow) that doesn't blur pixels into mush.",
+  "do": [
+    "Internal 320×180, ×6 nearest-neighbour; limited palette (PICO-8-like 16–32 colours) with dithered sky gradient; 3–4 parallax layers (sky, far mountains, mid forest/city, near ground tiles) moving by whole pixels.",
+    "Dialogue box with pixel CJK font typing ; chunky pixel logo \"PIXEL QUEST\" drops in with shine sweep; optional CRT pass (scanlines, slight barrel, phosphor glow) that doesn't blur pixels into mush.",
+    "Strictly: nearest-neighbour, integer pixel positions, stepped timing (no smooth easing on sprites)."
+  ],
+  "avoid": [],
+  "uses": [],
+  "promptBlock": "Pixel Art / 8-bit. Idea: PIXEL QUESTA retro side-scroller title/attract sequence. Look: Internal 320×180, ×6 nearest-neighbour; limited palette (PICO-8-like 16–32 colours) with dithered sky gradient; 3–4 parallax layers (sky, far mountains, mid forest/city, near ground tiles) moving by whole pixels. Dialogue box with pixel CJK font typing ; chunky pixel logo \"PIXEL QUEST\" drops in with shine sweep; optional CRT pass (scanlines, slight barrel, phosphor glow) that doesn't blur pixels into mush. Strictly: nearest-neighbour, integer pixel positions, stepped timing (no smooth easing on sprites). Route: HTML Canvas at 320×180 internal resolution, integer-scaled ×6 with nearest-neighbour; sprites authored as pixel arrays in code; limited palette.",
+  "source": {
+    "repo": "Vincentwei1021/mg-styles-15",
+    "path": "prompts/20-pixel.md",
+    "commit": "269f6ed788cf60aaf9c276b110c548d6e7d353e1",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 Vincentwei1021"
+  }
+}

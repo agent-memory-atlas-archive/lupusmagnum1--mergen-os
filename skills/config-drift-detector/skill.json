@@ -1,0 +1,25 @@
+{
+  "name": "config-drift-detector",
+  "version": "1.0.0",
+  "description": "Guvenlik acisindan kritik yapilandirma kaymalarini bulur: gitignore, Funnel, test modu, model politikasi.",
+  "risk": "read",
+  "defaultMode": "active",
+  "requiresApproval": false,
+  "externalEffects": false,
+  "allowedTools": [],
+  "blockedTools": [
+    "youtube_publish",
+    "trade_market",
+    "run_powershell"
+  ],
+  "inputs": [],
+  "outputs": [
+    "bulgular"
+  ],
+  "evidence": [
+    "skill_runs",
+    "trust_ledger"
+  ],
+  "rollback": "Salt-okunur; geri alinacak etki yok.",
+  "testModeBehavior": "run"
+}

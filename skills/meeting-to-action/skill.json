@@ -1,0 +1,27 @@
+{
+  "name": "meeting-to-action",
+  "version": "1.0.0",
+  "description": "Toplanti notu veya transkriptten aksiyon maddesi, sorumlu ve tarih TASLAGI cikarir; takvim veya gorev olusturmaz.",
+  "risk": "read",
+  "defaultMode": "passive",
+  "requiresApproval": false,
+  "externalEffects": false,
+  "allowedTools": [],
+  "blockedTools": [
+    "youtube_publish",
+    "trade_market",
+    "run_powershell"
+  ],
+  "inputs": [
+    "text"
+  ],
+  "outputs": [
+    "aksiyon maddeleri"
+  ],
+  "evidence": [
+    "skill_runs",
+    "trust_ledger"
+  ],
+  "rollback": "Salt-okunur; geri alinacak etki yok.",
+  "testModeBehavior": "run"
+}

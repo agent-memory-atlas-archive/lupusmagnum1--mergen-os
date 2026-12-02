@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Özetler ve Sessiz Saatler</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:26px 20px 60px}h1{font-size:20px;margin:0 0 6px}h2{font-size:15px;margin:0 0 8px}a{color:var(--cy)}
+.muted{color:var(--mu)}.card{border:1px solid var(--ln);border-radius:12px;background:var(--p);padding:12px 14px;margin-top:12px}
+ul.lines{margin:0;padding-left:18px}ul.lines li{margin:3px 0}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}th,td{text-align:left;padding:5px 8px;border-top:1px solid var(--ln);vertical-align:top}th{color:var(--mu);font-weight:600}
+.num{font:600 12px ui-monospace,Consolas,monospace}.bad{color:var(--rd)}.ok{color:var(--gr)}.warn{color:var(--am)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{font:inherit;color:inherit;background:transparent;border:1px solid var(--ln);border-radius:9px;padding:6px 12px;min-height:34px;cursor:pointer}button.on{border-color:var(--cy);color:var(--cy)}button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+</style><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>Özetler ve sessiz saatler</h1>
+<p class="hx-intro">Sabah ve gün sonu özeti, sessiz saatler, haftalık gözden geçirme, kanıt özeti ve içerik performansı.</p>
+<p class="muted">Sabah özeti, haftalık gözden geçirme, iş sonu kanıt özeti ve içerik performansı. Bu sayfadaki her şey salt-okunurdur: hiçbir şey çalıştırılmaz, gönderilmez veya değiştirilmez. <a href="/receipt">Günlük makbuz</a> · <a href="/" class="hx-standalone-only">← HUD</a></p>
+<section class="card"><h2>Sabah özeti</h2><div id="morning" class="muted">Yükleniyor…</div></section>
+<section class="card"><h2>Gün sonu özeti</h2><div id="evening" class="muted">Yükleniyor…</div></section>
+<section class="card" id="quiet"><h2>Sessiz saatler</h2><p class="muted" style="margin:0 0 8px">Bu saatler arasında zamanlanmış iş akışları çalıştırılmaz; o günkü çalışma atlanır ve sonradan topluca çalışmaz.</p><div class="row"><label><input type="checkbox" id="qOn"> Açık</label><label>Başlangıç <input type="time" id="qS"></label><label>Bitiş <input type="time" id="qE"></label><button type="button" id="qSave">Kaydet</button><span id="qMsg" class="muted" aria-live="polite"></span></div></section>
+<details class="hx-adv" id="advanced"><summary><b>Gelişmiş</b><small>haftalık gözden geçirme, kanıt özeti, içerik performansı</small></summary>
+<p class="hx-advnote">Geçmişe dönük özetler ve ölçümler. Günlük kullanım için gerekmez.</p>
+<section class="card"><h2>Haftalık gözden geçirme</h2><div id="weekly" class="muted">Yükleniyor…</div></section>
+<section class="card"><h2>İş sonu kanıt özeti</h2><div class="row"><button type="button" data-d="1" class="on">Son 1 gün</button><button type="button" data-d="7">Son 7 gün</button></div><div id="proofs" class="muted" style="margin-top:8px">Yükleniyor…</div></section>
+<section class="card"><h2>İçerik performans döngüsü</h2><div id="perf" class="muted">Yükleniyor…</div></section>
+</details>
+</main>
+<script>
+const $=id=>document.getElementById(id); const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NA='<span class="muted">Bu bölüm Mergen yeniden başlatıldıktan sonra kullanılabilir.</span>';
+const get=async u=>{ const r=await fetch(u); if(!r.ok) throw new Error(String(r.status)); return r.json(); };
+const lines=a=>'<ul class="lines">'+(a||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+async function morning(){ try{ const d=await get('/api/review/morning'); $('morning').className=''; $('morning').innerHTML=lines(d.lines); }catch(e){ $('morning').innerHTML=NA; } }
+async function weekly(){ try{ const d=await get('/api/review/weekly'); $('weekly').className='';
+  $('weekly').innerHTML=lines(d.lines)+(d.team.byAgent.length?'<table><tr><th>Uzman</th><th>Görev</th></tr>'+d.team.byAgent.map(a=>'<tr><td>'+esc(a.name)+'</td><td class="num">'+Number(a.tasks)+'</td></tr>').join('')+'</table>':'')+
+    (d.idleSchedules.length?'<h2 style="margin-top:12px">Uzun süredir çalışmayan iş akışları</h2><table>'+d.idleSchedules.map(s=>'<tr><td>'+esc(s.name)+'</td><td class="num muted">'+esc(s.last_run||'—')+'</td></tr>').join('')+'</table>':''); }catch(e){ $('weekly').innerHTML=NA; } }
+async function proofs(days){ try{ const d=await get('/api/review/proofs?days='+encodeURIComponent(days)); $('proofs').className='';
+  $('proofs').innerHTML=d.groups.length?'<table><tr><th>Kim</th><th>İşlem</th><th>Kanıt no</th><th>Geri alma</th></tr>'+d.groups.map(g=>'<tr><td>'+esc(g.label)+'</td><td>'+g.tools.map(t=>esc(t.tool)+' <span class="num">×'+Number(t.count)+'</span>'+(t.failed?' <span class="num bad">('+Number(t.failed)+' ✗)</span>':'')).join('<br>')+'</td><td class="num">'+g.evidence.map(Number).join(', ')+'</td><td>'+(g.rollback.length?g.rollback.map(esc).join('<br>'):'<span class="muted">bilinmiyor</span>')+'</td></tr>').join('')+'</table>':'<span class="muted">'+esc(d.note)+'</span>'; }catch(e){ $('proofs').innerHTML=NA; } }
+async function perf(){ try{ const d=await get('/api/review/performance'); $('perf').className='';
+  $('perf').innerHTML=!d.available?'<span class="muted">'+esc(d.note)+'</span>':'<table><tr><th>Kanal</th><th>Video</th><th>Ortanca izlenme</th></tr>'+d.channels.map(c=>'<tr><td>'+esc(c.channel)+'</td><td class="num">'+Number(c.videos)+'</td><td class="num">'+Number(c.medianViews)+'</td></tr>').join('')+'</table>'+
+    (d.ideas.length?'<table><tr><th>Fikir</th><th>Kanal</th><th>Puan önerisi</th></tr>'+d.ideas.slice(0,15).map(i=>'<tr><td>'+esc(i.title)+'</td><td>'+esc(i.channel)+'</td><td class="num">'+Number(i.score)+' → '+Number(i.suggested)+'</td></tr>').join('')+'</table>':'')+'<p class="muted">'+esc(d.note)+'</p>'; }catch(e){ $('perf').innerHTML=NA; } }
+document.querySelectorAll('button[data-d]').forEach(b=>b.onclick=()=>{ document.querySelectorAll('button[data-d]').forEach(x=>x.classList.toggle('on',x===b)); proofs(b.dataset.d); });
+async function evening(){ try{ const d=await get('/api/review/evening'); $('evening').className=''; $('evening').innerHTML=lines(d.lines); }catch(e){ $('evening').innerHTML=NA; } }
+async function quiet(){ try{ const d=await get('/api/quiet-hours'); $('qOn').checked=!!d.enabled; $('qS').value=d.start; $('qE').value=d.end; $('qMsg').textContent=d.activeNow?'Şu an sessiz saat içinde.':''; }catch(e){ $('qMsg').textContent='Bu bölüm Mergen yeniden başlatıldıktan sonra kullanılabilir.'; $('qSave').disabled=true; } }
+$('qSave').onclick=async()=>{ try{ const r=await fetch('/api/quiet-hours',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:$('qOn').checked,start:$('qS').value,end:$('qE').value})}); const j=await r.json(); $('qMsg').textContent=r.ok?'Kaydedildi.':(j.error||'Kaydedilemedi.'); }catch(e){ $('qMsg').textContent='Kaydedilemedi.'; } };
+morning(); evening(); quiet(); weekly(); proofs(1); perf();
+</script><script src="/assets/hud-tabs.js" defer></script>
+</body></html>

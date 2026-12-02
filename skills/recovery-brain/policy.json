@@ -1,0 +1,11 @@
+{
+  "allowedModules": [
+    "services/operator/recovery-brain"
+  ],
+  "network": false,
+  "fsWrite": false,
+  "cloudLLM": false,
+  "budgetUSD": 0,
+  "maxRunMs": 20000,
+  "scopes": []
+}

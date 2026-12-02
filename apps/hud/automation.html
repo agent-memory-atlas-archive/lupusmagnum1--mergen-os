@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Automatable tasks</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,-apple-system,'Segoe UI',system-ui,sans-serif;overflow-x:hidden}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 60px}a{color:var(--cy)}
+h1{font:600 14px ui-monospace,monospace;letter-spacing:.3em;color:var(--cy);margin:0 0 6px;text-transform:uppercase}
+.muted{color:var(--mu);font-size:13.5px}
+.notice{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;border:1px solid rgba(var(--s-red),.45);border-radius:0;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));background:rgba(var(--s-red),.06);font-size:13.5px}
+.notice b{white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.chip{font:500 12px ui-monospace,monospace;color:var(--mu);border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 5px) 0,100% 5px,100% 100%,5px 100%,0 calc(100% - 5px));padding:3px 10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip b{color:var(--tx);font-weight:600}.chip.on b{color:var(--cy)}.chip.warn b{color:var(--am)}.chip.bad b{color:var(--rd)}
+.sp{flex:1 1 auto}
+button{border-radius:0;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));border:1px solid rgba(var(--s-ink),.14);background:linear-gradient(180deg,rgb(var(--s-surf-101722)),rgb(var(--s-surf-0a1018)));color:rgb(var(--s-acc-e8f7fa));padding:8px 14px;font:700 11px ui-monospace,monospace;letter-spacing:.08em;cursor:pointer;box-shadow:0 0 10px rgba(var(--s-shade),.5);transition:all .18s ease}
+button:hover:not(:disabled){border-color:rgba(var(--s-ink),.3);box-shadow:0 0 12px rgba(var(--s-ink),.15)}
+button.primary{background:linear-gradient(180deg,rgb(var(--s-surf-0c1822)),rgb(var(--s-surf-061017)));border:1px solid rgba(var(--s-cyan),.75);color:rgb(var(--s-acc-e8f7fa));box-shadow:0 0 14px rgba(var(--s-cyan),.35),inset 0 0 10px rgba(var(--s-cyan),.12)}
+button.primary:hover:not(:disabled){border-color:rgba(var(--s-cyan),.95);box-shadow:0 0 20px rgba(var(--s-cyan),.55),inset 0 0 14px rgba(var(--s-cyan),.2)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--mu);padding:6px 12px}
+.seg button[aria-checked="true"]{background:rgba(var(--s-cyan),.12);color:var(--cy)}
+.hint{margin-top:8px;font-size:12.5px;color:var(--mu)}
+.list{display:grid;gap:12px;margin-top:16px}
+.card{border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));font-family:ui-monospace,monospace;letter-spacing:.06em;background:var(--p);padding:14px 16px;min-width:0;overflow:hidden;overflow-wrap:anywhere}
+.ch{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 10px}
+.ch h2{flex:1 1 220px;min-width:0;margin:0;font-size:15px;line-height:1.35}
+.st{display:inline-flex;align-items:center;gap:5px;font:700 10.5px ui-monospace,monospace;letter-spacing:.08em;border-radius:0;clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px));padding:3px 9px;border:1px solid var(--ln);white-space:normal;max-width:100%;line-height:1.35}
+.st.teal{color:var(--cy);border-color:rgba(var(--s-cyan),.5)}.st.amber{color:var(--am);border-color:rgba(var(--s-amber),.5)}.st.crimson{color:var(--rd);border-color:rgba(var(--s-red),.5)}.st.neutral{color:var(--mu)}
+.pat{margin:8px 0 0;font:12.5px ui-monospace,monospace;color:rgb(var(--s-mute-c3cad5));background:rgba(var(--s-ink),.03);border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));padding:6px 9px;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.meta span{font:500 11.5px ui-monospace,monospace;color:var(--mu);border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px));padding:2px 9px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details{margin-top:10px;border-top:1px solid var(--ln);padding-top:8px}
+summary{cursor:pointer;font:600 11px ui-monospace,monospace;letter-spacing:.14em;color:var(--mu);text-transform:uppercase}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;font-size:13px;margin:8px 0 0}dt{color:var(--mu)}dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.acts small{color:var(--mu);font-size:12px}
+.empty{margin-top:18px;padding:22px;border:1px dashed var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));font-family:ui-monospace,monospace;text-align:center;color:var(--mu)}
+.err{color:var(--tx);border-left:2px solid rgba(var(--s-red),.75);padding-left:7px}
+.wf-box{background:rgba(var(--s-cyan),.04);border:1px solid rgba(var(--s-cyan),.35);border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));font-family:ui-monospace,monospace;padding:16px;margin:16px 0}
+.wf-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.wf-row input{flex:1;min-width:260px;background:rgb(var(--s-surf-0a0c12));border:1px solid var(--ln);color:var(--tx);border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));padding:10px 14px;font:13px ui-monospace,monospace;letter-spacing:.06em}
+.sec{margin-top:26px}
+.sec>h2{font:600 13px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--cy);margin:0 0 6px}
+.card h3{flex:1 1 220px;min-width:0;margin:0;font-size:14px;line-height:1.35}
+.tpl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.else{margin:8px 0 0;padding-left:18px}.else li{margin:4px 0}
+.wf-row label{position:absolute;left:-9999px}
+@media (max-width:560px){.notice b{white-space:normal}.wf-row input{min-width:0}}
+</style><script src="/assets/hud-prefs.js"></script><script src="/assets/hud-i18n.js"></script><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>Automatable tasks</h1>
+<p class="hx-standalone-only"><a href="/">← HUD</a></p>
+
+<p class="hx-intro">Everything Mergen does for you on its own, in one place: your scheduled tasks, adding a new one, and Mergen's suggestions.</p>
+
+<section class="sec" id="mine" aria-labelledby="h-mine">
+<h2 id="h-mine">Your scheduled tasks</h2>
+<p class="muted">Each one sends Mergen a request at its time. Steps that write, send or delete still ask you every time. To remove one, tell Mergen, for example: “delete scheduled task 3”.</p>
+<div class="list" id="flowCanvas" aria-live="polite"><div class="muted">Loading…</div></div>
+</section>
+
+<section class="sec" id="new" aria-labelledby="h-new">
+<h2 id="h-new">Add a scheduled task</h2>
+<div class="wf-box">
+  <div class="muted">Write one sentence with a time. Without a time it runs every day at 09:00.</div>
+  <div class="wf-row">
+    <label for="autoPrompt">Scheduled task sentence</label>
+    <input id="autoPrompt" placeholder="e.g. Every morning at 09:00 summarise my latest e-mails">
+    <button type="button" class="primary" id="btnMakeFlow">Add</button>
+  </div>
+  <div class="tpl" role="group" aria-label="Examples">
+    <span class="muted">Examples:</span>
+    <button type="button" data-tpl="Her sabah 08:30 da son e-postalarımı özetle ve bildir">E-mail summary (08:30)</button>
+    <button type="button" data-tpl="Her gün 18:00 de günlük gelir ve sipariş raporu hazırla">Revenue report (18:00)</button>
+    <button type="button" data-tpl="Her gün 12:00 de YouTube kanal istatistiklerini derle ve raporla">YouTube statistics (12:00)</button>
+  </div>
+  <div class="hint" id="newMsg" aria-live="polite"></div>
+</div>
+</section>
+
+<section class="sec" id="suggest" aria-labelledby="h-suggest">
+<h2 id="h-suggest">Mergen's suggestions</h2>
+<p class="muted">Mergen looks for repeated manual work in the observation scopes you allow and suggests it here.</p>
+<div class="notice" role="note"><b>Suggestions — nothing runs until you turn it on</b><span>“Turn on” shows the exact steps first. After you confirm it becomes a workflow or a schedule; steps that write or send still ask you each time.</span></div>
+<div class="bar" id="bar" aria-live="polite"></div>
+<div class="bar"><div class="seg" role="radiogroup" aria-label="Filter" id="seg"></div><span class="sp"></span><button type="button" id="scan">Analyze now</button></div>
+<div class="hint" id="hint"></div>
+<div class="list" id="list" aria-live="polite"><div class="muted">Loading…</div></div>
+</section>
+
+<section class="sec" id="elsewhere" aria-labelledby="h-else">
+<h2 id="h-else">Other kinds of automation</h2>
+<ul class="else muted">
+<li><a href="/store">Skills and workflows</a>: fixed-step workflows, skills on a schedule and rules that start a skill when a file or e-mail arrives.</li>
+<li><a href="/suggestions">Suggestions</a>: one-tap ideas Mergen prepares from your day.</li>
+<li><a href="/operator">Daily operations</a>: health of your scheduled tasks and repair.</li>
+</ul>
+</section>
+</main>
+<script>
+const LANG=(()=>{ try{ return window.MergenPrefs.load().lang||'en'; }catch(e){ return 'en'; } })(); const T=s=>{ try{ return window.MergenI18n.t(s,LANG); }catch(e){ return s; } };
+try{ if(window.MergenI18n) window.MergenI18n.apply(LANG); }catch(e){}
+const $=id=>document.getElementById(id); const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const FILTERS=[['new','New'],['dismissed','Dismissed'],['expired','Expired'],['all','All']]; let filter='new', ST=null;
+// Risk -> ortak durum dili: dusuk risk teal, onay gerekli amber, dis/para otomasyonu engelli crimson
+const riskBadge=c=>c.automation_blocked?{tone:'crimson',label:'AUTOMATION BLOCKED'}:c.approval_required?{tone:'amber',label:'APPROVAL REQUIRED'}:{tone:'teal',label:'LOW RISK'};
+const statusBadge=s=>({new:{tone:'teal',label:'NEW'},dismissed:{tone:'neutral',label:'DISMISSED'},expired:{tone:'neutral',label:'EXPIRED'},promoted:{tone:'neutral',label:'PROMOTED'}}[s]||{tone:'neutral',label:String(s).toUpperCase()});
+const day=s=>esc(String(s||'').slice(0,16));
+const trig=t=>t&&t.type==='daily'?T('Daily at')+' '+esc(t.at):T('User-defined trigger');
+async function post(p,body){ const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||j.note||('HTTP '+r.status)); return j; }
+function renderSeg(){ $('seg').innerHTML=FILTERS.map(([k,l])=>`<button type="button" role="radio" aria-checked="${k===filter}" data-f="${k}">${esc(T(l))}${ST&&ST.counts&&k!=='all'?' · '+(ST.counts[k]||0):''}</button>`).join('');
+  $('seg').querySelectorAll('button').forEach(b=>b.onclick=()=>{ filter=b.dataset.f; renderSeg(); load(); }); }
+function renderBar(){ const sc=ST.scopes||[];
+  $('bar').innerHTML=`<span class="chip ${sc.length?'on':'warn'}">${esc(T('Observation scopes'))}: <b>${sc.length?esc(sc.join(', ')):esc(T('Off'))}</b></span>`+
+    `<span class="chip ${ST.killSwitch?'bad':''}">${esc(T('Kill switch'))}: <b>${esc(T(ST.killSwitch?'ON':'OFF'))}</b></span>`+
+    `<span class="chip">${esc(T('Last analysis'))}: <b>${ST.lastScan?day(ST.lastScan):esc(T('Never'))}</b></span>`;
+  const can=sc.length&&!ST.killSwitch; $('scan').disabled=!can;
+  $('hint').textContent=ST.killSwitch?T('Kill switch is on: analysis is paused.'):!sc.length?T('Observation is off. Choose scopes in Skills → Shadow observer to allow analysis.'):T('Analysis reads local records only and stores proposals on this computer.'); }
+function cardHtml(c){ const rb=riskBadge(c), sb=statusBadge(c.status); const ev=c.evidence||[];
+  const acts=(c.proposed_actions||[]).length?(c.proposed_actions||[]).map(a=>`${esc(a.type)} · ${esc(a.target)} (${esc(a.risk)})`).join('<br>'):esc(T('None — external or money actions are never automated.'));
+  return `<article class="card" data-id="${esc(c.id)}"><div class="ch"><h2>${esc(T(c.title))}</h2><span class="st ${rb.tone}">${esc(T(rb.label))}</span><span class="st ${sb.tone}">${esc(T(sb.label))}</span></div>
+   <div class="pat" title="${esc(T('Masked pattern'))}">${esc(c.pattern)}</div>
+   <div class="meta"><span>${esc(T('Repeated'))} ×${c.repetition_count} · ${c.distinct_days} ${esc(T('days'))}</span><span>~${c.est_minutes_month} ${esc(T('min/month (estimate)'))}</span><span>${trig(c.proposed_trigger)}</span><span>${esc(T('Expires'))} ${day(c.expires_at)}</span></div>
+   <details><summary>${esc(T('Details'))}</summary><dl>
+    <dt>${esc(T('Evidence'))}</dt><dd>${ev.slice(0,12).map(esc).join(', ')}${ev.length>12?' +'+(ev.length-12):''}</dd>
+    <dt>${esc(T('First seen'))}</dt><dd>${day(c.first_seen)}</dd><dt>${esc(T('Last seen'))}</dt><dd>${day(c.last_seen)}</dd>
+    <dt>${esc(T('Sessions'))}</dt><dd>${c.distinct_sessions}</dd><dt>${esc(T('Risk'))}</dt><dd>${esc(c.risk)}</dd>
+    <dt>${esc(T('Proposed actions'))}</dt><dd>${acts}</dd>
+    <dt>${esc(T('Permissions'))}</dt><dd>${(c.permissions||[]).map(p=>esc(p.target)+' ('+esc(p.risk)+')').join(', ')||'—'}</dd>
+    <dt>${esc(T('Approval required'))}</dt><dd>${esc(T(c.approval_required?'Yes':'No'))}</dd>
+    <dt>${esc(T('Rollback'))}</dt><dd>${esc(T(c.rollback_plan))}</dd></dl></details>
+   <div class="acts">${c.status==='new'?`<button type="button" data-a="dismiss">${esc(T('Dismiss'))}</button>`:c.status==='dismissed'?`<button type="button" data-a="restore">${esc(T('Restore'))}</button>`:''}
+    ${c.status==='new'?(c.automation_blocked?`<small>${esc(T('Sends something out or moves money: cannot run on its own.'))}</small>`:`<button type="button" data-x="enable">${esc(T('Turn on'))}</button><small>${esc(T('Shows the exact steps first; nothing runs before you confirm.'))}</small>`):''}</div></article>`; }
+async function load(){ const L=$('list');
+  try{ const s=await fetch('/api/automation/status'); if(s.status===404){ L.innerHTML=`<div class="empty">${esc(T('The candidate engine activates after the next Mergen restart.'))}</div>`; $('scan').disabled=true; $('bar').innerHTML=''; return; }
+    ST=await s.json(); renderBar(); renderSeg();
+    const j=await (await fetch('/api/automation/candidates?status='+encodeURIComponent(filter))).json(); const items=j.items||[];
+    if(!items.length){ L.innerHTML=`<div class="empty">${esc(T(filter==='new'||filter==='all'?'No eligible automation patterns observed yet.':'Nothing here.'))}</div>`; return; }
+    L.innerHTML=items.map(cardHtml).join('');
+    L.querySelectorAll('button[data-a]').forEach(b=>b.onclick=async()=>{ const id=b.closest('.card').dataset.id; b.disabled=true; try{ await post(`/api/automation/candidates/${id}/${b.dataset.a}`); load(); }catch(e){ b.disabled=false; $('hint').innerHTML=`<span class="err">${esc(T(e.message))}</span>`; } });
+    // Etkinlestir (kullanici karari 2026-10-25): once tam adimlar gosterilir; onaylarsa ayni ozetle etkinlestirilir. Saat yoksa sorulur.
+    L.querySelectorAll('button[data-x="enable"]').forEach(b=>b.onclick=async()=>{ const id=b.closest('.card').dataset.id; b.disabled=true;
+      try{ const p=await post(`/api/automation/candidates/${id}/preview`);
+        const route={flow:T('Fixed workflow'),skill:T('Skill on a schedule'),schedule:T('Scheduled request')}[p.route]||p.route;
+        if(!(await MergenDialog.confirm(`${p.title}\n${route}${p.when?' · '+p.when:''}\n\n${p.steps.join('\n')}\n\n${T(p.approvalNote)}\n${T('Turn this on?')}`))){ b.disabled=false; return; }
+        let when=p.when; if(!when&&p.route!=='flow'){ when=await MergenDialog.prompt(T('When should it run? (e.g. 09:00, weekdays 08:30, every 60)'),{value:'09:00'}); if(typeof when!=='string'||!when.trim()){ b.disabled=false; return; } }
+        const r=await post(`/api/automation/candidates/${id}/enable`,{hash:p.hash,when});
+        $('hint').innerHTML=`<span>${esc(T('Turned on'))}: ${esc(p.title)}${r.when?' · '+esc(r.when):''}</span>`; load();
+      }catch(e){ b.disabled=false; $('hint').innerHTML=`<span class="err">${esc(T(e.message))}</span>`; } });
+  }catch(e){ L.innerHTML=`<div class="empty err">${esc(T('Could not read automation candidates.'))}</div>`; } }
+$('scan').onclick=async()=>{ $('scan').disabled=true; let msg=null, err=null; try{ const r=await post('/api/automation/scan'); msg=r.note?T(r.note):T('Analysis complete')+': '+(r.created||0)+' '+T('new')+', '+(r.updated||0)+' '+T('updated')+'.'; }catch(e){ err=e.message; }
+  await load(); if(err) $('hint').innerHTML=`<span class="err">${esc(err)}</span>`; else if(msg) $('hint').textContent=msg; };
+// Zamanlanmis isler (schedules) sade liste: ne zaman, sonraki/son calisma, istek metni Ayrintilar'da. Eski surukle-birak kanvasi
+// sirayi kaydetmiyordu (yalniz gorunum) ve "sifir LLM" yaniltici etiketi tasiyordu; 2026-11-06 sadelestirmede kaldirildi.
+const when=f=>f.daily_at?T('Daily at')+' '+esc(f.daily_at):f.every_minutes?T('Every')+' '+esc(f.every_minutes)+' '+T('min'):T('On request');
+async function loadFlows(){ const fc=$('flowCanvas');
+  try{ const r=await fetch('/api/automation/flow'); if(!r.ok) throw new Error('HTTP '+r.status); const j=await r.json(); const fl=j.flows||[];
+    if(!fl.length){ fc.innerHTML=`<div class="empty">${esc(T('No scheduled tasks yet. Add one below with a single sentence, or turn on one of Mergen\'s suggestions.'))}</div>`; return; }
+    fc.innerHTML=fl.map(f=>`<article class="card" data-flow-id="${esc(f.id)}"><div class="ch"><h3>#${esc(f.id)} · ${esc(f.name)}</h3><span class="st ${f.enabled?'teal':'neutral'}">${esc(T(f.enabled?'ON':'PAUSED'))}</span></div>
+      <div class="meta"><span>${when(f)}</span>${f.enabled&&f.next_run?`<span>${esc(T('Next run'))}: ${day(f.next_run)}</span>`:''}<span>${esc(T('Last run'))}: ${f.last_run?day(f.last_run):esc(T('Never'))}</span></div>
+      <details><summary>${esc(T('What it asks Mergen'))}</summary><div class="pat">${esc(f.prompt)}</div></details></article>`).join('');
+  }catch(e){ fc.innerHTML=`<div class="empty err">${esc(T('Could not read scheduled tasks.'))}</div>`; } }
+document.querySelectorAll('button[data-tpl]').forEach(b=>b.onclick=()=>{ $('autoPrompt').value=b.dataset.tpl; $('autoPrompt').focus(); });
+$('autoPrompt').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('btnMakeFlow').click(); } });
+$('btnMakeFlow').onclick=async()=>{ const v=$('autoPrompt').value.trim(); if(!v){ $('autoPrompt').focus(); return; } $('btnMakeFlow').disabled=true;
+  try{ const res=await post('/api/automation/create-from-sentence',{sentence:v}); $('autoPrompt').value='';
+    $('newMsg').textContent=T('Added')+': #'+res.id+' '+res.name+' · '+(res.daily_at?T('Daily at')+' '+res.daily_at:T('Every')+' '+res.every_minutes+' '+T('min')); await loadFlows();
+  }catch(e){ $('newMsg').innerHTML=`<span class="err">${esc(T(e.message))}</span>`; }finally{ $('btnMakeFlow').disabled=false; } };
+loadFlows();
+renderSeg(); load();
+</script><script src="/assets/hud-tabs.js" defer></script>
+</body></html>

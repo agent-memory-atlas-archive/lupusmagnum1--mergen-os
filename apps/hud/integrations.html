@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css"><script src="/assets/hud-guide.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Accounts &amp; connections</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,-apple-system,'Segoe UI',system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 60px}a{color:var(--cy)}
+h1{font:600 14px ui-monospace,monospace;letter-spacing:.3em;color:var(--cy);margin:0 0 6px;text-transform:uppercase}
+.muted{color:var(--mu);font-size:13.5px}
+.intro{margin:0;max-width:820px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px;margin-top:16px}
+.card{border:1px solid var(--ln);border-radius:14px;background:var(--p);padding:16px;min-width:0;overflow:hidden;overflow-wrap:anywhere;display:flex;flex-direction:column}
+.ch{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 10px;min-width:0}
+.ico{flex:0 0 auto;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;border:1px solid rgba(var(--s-cyan),.28);background:rgba(var(--s-cyan),.06);color:var(--cy)}
+.ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nm{flex:1 1 140px;min-width:0}
+.card h2{font-size:15.5px;margin:0;line-height:1.3;overflow-wrap:anywhere}
+.nm small{display:block;color:var(--mu);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font:700 10.5px ui-monospace,monospace;letter-spacing:.08em;border-radius:12px;padding:3px 9px;border:1px solid var(--ln);white-space:normal;max-width:100%;line-height:1.35;overflow-wrap:anywhere}
+.st.teal{color:var(--cy);border-color:rgba(var(--s-cyan),.5)}.st.amber{color:var(--am);border-color:rgba(var(--s-amber),.5)}.st.crimson{color:var(--rd);border-color:rgba(var(--s-red),.5)}.st.neutral{color:var(--mu)}
+.one{margin:10px 0 0;font-size:13.5px;color:var(--tx);overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.meta span{font:500 11.5px ui-monospace,monospace;color:var(--mu);border:1px solid var(--ln);border-radius:999px;padding:2px 9px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta span.ok{color:var(--gr);border-color:rgba(var(--s-green),.35)}.meta span.bad{color:rgb(var(--s-acc-ffc2cd));border-color:rgba(var(--s-red),.4)}
+details.det{margin-top:10px;border-top:1px solid var(--ln);padding-top:8px}
+details.det>summary{cursor:pointer;font:600 11px ui-monospace,monospace;letter-spacing:.14em;color:var(--mu);text-transform:uppercase;list-style:none}
+details.det>summary::-webkit-details-marker{display:none}
+details.det>summary::before{content:"▸ ";color:var(--cy)}details.det[open]>summary::before{content:"▾ "}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:13px;margin:8px 0 0}dt{color:var(--mu)}dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.acts select{max-width:100%}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+select{border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));border:1px solid var(--ln);background:rgba(var(--s-ink),.04);color:var(--tx);padding:8px 11px;font:600 13px Inter,sans-serif;cursor:pointer}
+button{border-radius:0;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));border:1px solid rgba(var(--s-ink),.14);background:linear-gradient(180deg,rgb(var(--s-surf-101722)),rgb(var(--s-surf-0a1018)));color:rgb(var(--s-acc-e8f7fa));padding:8px 14px;font:700 11px ui-monospace,monospace;letter-spacing:.08em;cursor:pointer;box-shadow:0 0 10px rgba(var(--s-shade),.5);transition:all .18s ease}
+button:hover:not(:disabled){border-color:rgba(var(--s-ink),.3);box-shadow:0 0 12px rgba(var(--s-ink),.15)}
+button.primary{background:linear-gradient(180deg,rgb(var(--s-surf-0c1822)),rgb(var(--s-surf-061017)));border:1px solid rgba(var(--s-cyan),.75);color:rgb(var(--s-acc-e8f7fa));box-shadow:0 0 14px rgba(var(--s-cyan),.35),inset 0 0 10px rgba(var(--s-cyan),.12)}
+button.primary:hover:not(:disabled){border-color:rgba(var(--s-cyan),.95);box-shadow:0 0 20px rgba(var(--s-cyan),.55),inset 0 0 14px rgba(var(--s-cyan),.2)}
+button.danger{background:linear-gradient(180deg,rgb(var(--s-surf-1f0d13)),rgb(var(--s-surf-12070a)));border:1px solid rgba(var(--s-red),.75);color:rgb(var(--s-acc-e8f7fa));box-shadow:0 0 14px rgba(var(--s-red),.35),inset 0 0 10px rgba(var(--s-red),.12)}
+button.danger:hover:not(:disabled){border-color:rgba(var(--s-red),.95);box-shadow:0 0 20px rgba(var(--s-red),.55),inset 0 0 14px rgba(var(--s-red),.2)}
+.note{font-size:12.5px;color:var(--mu);margin-top:8px;min-height:18px}.err{color:rgb(var(--s-acc-ffc2cd))}
+.warn{border:1px solid rgba(var(--s-red),.6);background:rgba(var(--s-red),.08);border-radius:12px;padding:8px 10px;margin-top:6px;font-size:13px;overflow-wrap:anywhere}
+body{overflow-x:hidden}
+</style><script src="/assets/hud-prefs.js"></script><script src="/assets/hud-i18n.js"></script><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+<script src="/assets/hud-status.js"></script>
+</head><body><main>
+<h1>Accounts &amp; connections</h1>
+<p class="hx-intro">The accounts Mergen can use. Each connection is set up with its own approval; disconnecting cuts Mergen’s access to that account at once.</p>
+<p class="muted intro"><span>Gmail, Calendar and Drive connect through the local workspace-mcp (data stays between this computer and Google). Notion, GitHub and Slack connect through Composio.</span> <span>Reading is allowed; drafts stay local; sending, creating, changing and deleting always go to the Approval Queue. Unknown tools are never enabled.</span> <a class="hx-standalone-only" href="/">← HUD</a></p>
+<div class="card" id="set-connect" style="margin-top:16px"><h2>How connections work</h2>
+<dl class="hx-ex"><dt>Connect (requires approval)</dt><dd>Links the account to Mergen. Mergen can read it; writing still asks for approval each time.</dd><dt>Test connection</dt><dd>Checks that the connection works with a single read request to the account.</dd><dt>Disconnect</dt><dd>Closes access at once: Mergen can no longer use this account. You can reconnect any time.</dd></dl>
+<p class="hx-bdg"><span class="hx-b appr">Asks first</span><span class="hx-b cloud">Data goes to the cloud</span></p>
+<p class="hx-advnote">Permission level, data path, last sync and last error are under Details on each account card.</p></div>
+<div class="card" id="phone-box" style="margin-top:14px">
+ <div class="ch"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 18h.01"/></svg></span><div class="nm"><h2>Phone access</h2></div><span class="st teal">Local</span></div>
+ <p class="one">Pair your phone, see open sessions</p>
+ <div class="acts">
+  <a href="/remote"><button type="button">Remote access</button></a>
+  <button type="button" class="primary" data-guide="phone-pair">Guide me</button>
+ </div>
+</div>
+<div class="grid" id="grid"><div class="muted">Loading…</div></div>
+</main>
+<script>
+const LANG=(()=>{ try{ return window.MergenPrefs.load().lang||'en'; }catch(e){ return 'en'; } })(); const T=s=>{ try{ return window.MergenI18n.t(s,LANG); }catch(e){ return s; } };
+try{ if(window.MergenI18n) window.MergenI18n.apply(LANG); }catch(e){}
+const $=id=>document.getElementById(id); const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LV={readonly:'Read-only',draft:'Read + draft',approval:'Read + draft + approved writes'};
+// Saglayici kimligi icin genel (marka olmayan) ikonlar
+const ICO={gmail:'<path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/>',calendar:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',drive:'<path d="M8.5 4h7l5 8.5-3.5 6h-10L3.5 12.5z"/><path d="M8.5 4l5 8.5M3.5 12.5h10l3.5 6"/>',
+  notion:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 16V8l6 8V8"/>',github:'<circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 8v8M18 10c0 4-6 3-11.5 6.5"/>',slack:'<path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>'};
+const ICO_DEF='<circle cx="12" cy="12" r="8"/><path d="M8 12h8"/>'; ICO.gmailcx=ICO.gmail;
+// Tek satir durum aciklamasi: yalnizca sunucu durumunun dogru karsiligi (dogrulanmamis baglanti "bagli" denmez)
+const ONE={disabled:'Turned off locally',unconfigured:'Setup needed before connecting',available:'Tools loaded — account connection not verified',degraded:'Service reported an error — see Details','connected-readonly':'Account connection verified','draft-only':'Account connection verified','approval-required':'Account connection verified',active:'Account connection verified'};
+const when=x=>x?esc(String(x).replace('T',' ').slice(0,16)):'—';
+async function post(p,b){ const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||('HTTP '+r.status)); return j; }
+function cardHtml(s,levels){ const st=window.MergenStatus?window.MergenStatus.integrationStatus(s.state):{label:String(s.state||'').toUpperCase(),tone:'neutral',icon:''};
+  const test=s.lastTest?`<span class="${s.lastTestOk?'ok':'bad'}">${esc(T('Last test'))} ${s.lastTestOk?'✓':'✗'} ${when(s.lastTest)}</span>`:`<span>${esc(T('Not tested'))}</span>`;
+  return `<div class="card" data-s="${s.id}"><div class="ch"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO[s.id]||ICO_DEF}</svg></span><div class="nm"><h2>${esc(s.label)}</h2><small title="${esc(s.provider)}">${esc(s.provider)}</small></div><span class="st ${st.tone}" title="${esc(s.stateLabel)}"><span aria-hidden="true">${esc(st.icon)}</span>${esc(T(st.label))}</span></div>
+   <p class="one">${esc(T(ONE[s.state]||s.stateLabel||''))}</p>
+   <div class="meta"><span>${esc(T(LV[s.level]||s.level||'—'))}</span><span>${esc(T(s.tools+' tools'))}</span>${test}</div>
+   ${s.warning?`<div class="warn">${esc(s.warning)}</div>`:''}
+   <details class="det"><summary>${esc(T('Details'))}</summary><dl>
+    <dt>${esc(T('Status'))}</dt><dd>${esc(s.stateLabel)} · ${esc(T('health'))}: ${esc(s.health)}</dd>
+    <dt>${esc(T('Data path'))}</dt><dd>${esc(s.dataPath)}</dd>
+    <dt>${esc(T('Read'))}</dt><dd>${esc(s.perms.read)}</dd><dt>${esc(T('Draft'))}</dt><dd>${esc(s.perms.draft)}</dd><dt>${esc(T('Approved'))}</dt><dd>${esc(s.perms.approval)}</dd>
+    <dt>${esc(T('Last sync'))}</dt><dd>${when(s.lastSync)}</dd><dt>${esc(T('Last test'))}</dt><dd>${s.lastTest?(s.lastTestOk?'✓ ':'✗ ')+when(s.lastTest):'—'}</dd>${s.lastError?`<dt>${esc(T('Last error'))}</dt><dd class="err">${esc(s.lastError)}</dd>`:''}
+    <dt>${esc(T('Description'))}</dt><dd>${esc(s.detail)}</dd>${s.nextStep?`<dt>${esc(T('Next step'))}</dt><dd>${esc(s.nextStep)}</dd>`:''}</dl></details>
+   <div class="acts"><select data-a="level" aria-label="${esc(T('Permission level'))}">${levels.map(l=>`<option value="${l}" ${l===s.level?'selected':''}>${esc(T(LV[l]))}</option>`).join('')}</select>
+    <button data-a="test">${esc(T('Test connection'))}</button>
+    ${s.state==='disabled'?`<button data-a="enable">${esc(T('Enable'))}</button>`:`<button class="primary" data-a="connect">${esc(T('Connect (requires approval)'))}</button><button data-a="disconnect">${esc(T('Disconnect'))}</button>`}
+    <button class="danger" data-a="revoke">${esc(T('Revoke local configuration'))}</button>
+    <button type="button" ${s.provider==='workspace'?'data-guide="google-local"':'data-guide="composio-app"'}>${esc(T('Guide me'))}</button></div><div class="note"></div></div>`; }
+async function load(){ try{ const j=await (await fetch('/api/integrations')).json();
+  // Acik "Ayrintilar" bolumleri yenilemede korunur
+  const open=new Set([...document.querySelectorAll('.card[data-s] details[open]')].map(d=>d.closest('.card').dataset.s));
+  $('grid').innerHTML=j.services.map(s=>cardHtml(s,j.levels)).join('');
+  open.forEach(id=>{ const d=document.querySelector(`.card[data-s="${id}"] details`); if(d) d.open=true; });
+  $('grid').querySelectorAll('.card').forEach(c=>{ const s=c.dataset.s, note=c.querySelector('.note'); const say=(t,e)=>{ note.textContent=t; note.className='note'+(e?' err':''); };
+   c.querySelector('select').onchange=async e=>{ try{ await post(`/api/integrations/${s}/level`,{level:e.target.value}); say(T('Level saved; applies when the connection refreshes.')); load(); }catch(x){ say(x.message,1); } };
+   c.querySelectorAll('button[data-a]').forEach(b=>b.onclick=async()=>{ const a=b.dataset.a; try{
+     if(a==='test'){ say(T('Testing…')); const r=await post(`/api/integrations/${s}/test`); say(r.message||''); setTimeout(load,800); return; }
+     if(a==='enable'){ await post(`/api/integrations/${s}/enable`,{enabled:true}); return load(); }
+     if(a==='connect'){ if(!await MergenDialog.confirm(T('Add an account connection (OAuth) request to the Approval Queue? If you approve, the consent page opens on this computer.'))) return; const r=await post(`/api/integrations/${s}/connect`); say(T(`Approval request #${r.approvalId} created. Approve it in HUD > Approvals.`)); return; }
+     if(a==='disconnect'){ if(!await MergenDialog.confirm(T("Remove this service's tools and turn the service off?"))) return; const r=await post(`/api/integrations/${s}/disconnect`); await MergenDialog.alert(r.note); return load(); }
+     if(a==='revoke'){ if(!await MergenDialog.confirm(T('The local profile will be reset and the service turned off. Continue?'))) return; const r=await post(`/api/integrations/${s}/revoke-local`); await MergenDialog.alert(r.note+(r.approvalId?` (${T('Approval request #'+r.approvalId)})`:'')); return load(); }
+   }catch(x){ say(x.message,1); } }); }); }catch(e){ $('grid').innerHTML='<div class="muted err">'+esc(T('Could not read connection status.'))+'</div>'; } }
+load(); setInterval(load,60000);
+try{ if(window.MergenGuide){ MergenGuide.bind(document); MergenGuide.resume(); } }catch(e){}
+</script><script src="/assets/hud-tabs.js" defer></script>
+</body></html>

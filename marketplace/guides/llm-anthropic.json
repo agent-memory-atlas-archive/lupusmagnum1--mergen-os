@@ -1,0 +1,23 @@
+{
+  "id": "llm-anthropic",
+  "area": "llm",
+  "connection": "llm",
+  "minutes": 5,
+  "title": { "tr": "Anthropic (Claude API) anahtarını bağla", "en": "Connect an Anthropic (Claude API) key" },
+  "summary": { "tr": "Anthropic konsolundan bir API anahtarı alıp Mergen'in kasasına kaydederiz. Kullandıkça ödenir; Claude aboneliği bu anahtarın yerini tutmaz.", "en": "We get an API key from the Anthropic console and save it in Mergen's vault. Pay as you go; a Claude subscription does not replace this key." },
+  "steps": [
+    { "say": { "tr": "Anthropic konsolunun anahtar sayfasını açıyorum. Kendi hesabınızla girin. API kullandıkça ücretlidir ve Claude aboneliğinden ayrıdır; ödeme ve kredi sizde. Create Key ile bir anahtar oluşturup kopyalayın, sonra tamam deyin.",
+               "en": "I am opening the Anthropic console keys page. Sign in with your own account. The API is pay as you go and separate from a Claude subscription; billing is yours. Press Create Key, copy it and say okay." },
+      "open": "https://console.anthropic.com/settings/keys", "userOnly": true },
+    { "say": { "tr": "Anahtar bölümündeyiz. Ayar adı listesinden ANTHROPIC_API_KEY'i seçin, anahtarı yapıştırın ve Kasaya kaydet'e basın. Anahtarı bana söylemeyin.",
+               "en": "We are on the key section. Choose ANTHROPIC_API_KEY, paste the key and press Save to vault. Do not read the key to me." },
+      "go": "/llm#set-key", "focus": "set-key", "userOnly": true, "done": { "key": "ANTHROPIC_API_KEY" } },
+    { "say": { "tr": "İsterseniz Kalıcı seçimde Anthropic'i varsayılan ya da zor görev modeli yapın ve kaydedin. Ücretli modelleri harcama sınırı korur. İstemezseniz tamam deyin.",
+               "en": "If you like, set Anthropic as the default or hard-task model in the permanent choice and save. Spending limits protect paid models. Otherwise say okay." },
+      "focus": "set-model", "userOnly": true },
+    { "say": { "tr": "Sağlayıcılar tablosunda Anthropic satırındaki Dene düğmesine basın. Kısa bir yanıt gelirse anahtar çalışıyor.",
+               "en": "In the providers table press Test on the Anthropic row. A short answer means the key works." },
+      "focus": "set-providers", "userOnly": true },
+    { "say": { "tr": "Anthropic bağlandı. Rehber bitti.", "en": "Anthropic is connected. The guide is finished." } }
+  ]
+}

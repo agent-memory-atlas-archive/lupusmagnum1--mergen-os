@@ -1,0 +1,58 @@
+name: Build Nixy Mobile APK & Bundle
+
+on:
+  push:
+    paths:
+      - 'apps/nixy_mobile/**'
+      - '.github/workflows/build-nixy-apk.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build Android APK & App Bundle
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java Development Kit (JDK 17)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        working-directory: apps/nixy_mobile
+        run: flutter pub get
+
+      - name: Run verification tests
+        working-directory: apps/nixy_mobile
+        run: flutter test
+
+      - name: Build Universal Release APK
+        working-directory: apps/nixy_mobile
+        run: flutter build apk --release
+
+      - name: Build Android App Bundle (AAB for Google Play Store)
+        working-directory: apps/nixy_mobile
+        run: flutter build appbundle --release
+
+      - name: Upload Universal APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nixy-companion-universal-apk
+          path: apps/nixy_mobile/build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Upload Google Play AAB Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: nixy-companion-playstore-aab
+          path: apps/nixy_mobile/build/app/outputs/bundle/release/app-release.aab

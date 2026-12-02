@@ -1,0 +1,55 @@
+{
+  "id": "lemo-swiss-motion",
+  "name": {
+    "tr": "İsviçre hareketli tipografi",
+    "en": "Swiss Motion Graphics"
+  },
+  "family": "cinematic",
+  "category": "Graphic & Type",
+  "fitsTypes": [
+    "code_anim",
+    "kinetic"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": {
+    "bg": "#EAE9E5",
+    "fg": "#111111",
+    "accent": [
+      "#FFFFFF",
+      "#E30613",
+      "#F2F0EA",
+      "#141414"
+    ]
+  },
+  "motion": "Two curves only: a precise ease cubic-bezier(.7,0,.2,1) for snaps; linear for lines being drawn, playheads and the exception. No overshoot, no spring, no bounce. Durations are note values at the film's tempo. A snap starts one note value early and lands on the beat. Entrances are wipes or clip-reveals, never fades: words rise out of a clip rect from below the baseline and leave upward; lines grow along their length; paper appears by a wipe; big numerals climb in…",
+  "camera": "A vocabulary, not a route. The camera moves only with the precise ease and only on beats. Opening and ending come from the topic.",
+  "typography": "One family for the whole film, an OFL neo-grotesque (Archivo, Inter, Schibsted Grotesk, Instrument Sans…), several weights. Letter-spacing ~−2 % at ≥ 90 px. Headlines can be lowercase. Flush left, ragged right; everything on a grid line; big white space is part of the layout. Giant numerals are optically flush left (subtract the glyph's left bearing).",
+  "do": [
+    "Pure 2D graphic design animated on a grid: flat paper, black type and bars, a very light grey and one saturated signal colour.",
+    "Every element snaps to the grid, every move lands on a beat, nothing bounces.",
+    "Rigor with one exception: the whole frame obeys a system, so the one element that doesn't becomes a character.",
+    "Extreme scale contrast: a giant numeral next to tiny technical notes."
+  ],
+  "avoid": [
+    "Not a keynote (no gradients, no glow, no device renders), not kinetic typography for a lyric video (words don't fly, spin or bounce), not data visualisation (bars have mass as graphic form, not as…",
+    "Too many thin columns look like a chart → fewer, wider modules.",
+    "A \"better\" composition that isn't obviously better → one strong diagonal with long/short rhythm, a larger signal element, bleeds, type over colour. Merely tilting is not enough.",
+    "Rotating and labelling at once reads as noise → rotate, hold, then add labels."
+  ],
+  "uses": [
+    "Brand identity",
+    "Events",
+    "Design education"
+  ],
+  "promptBlock": "International Typographic Style in motion: a modular grid, one typeface, one signal colour, and movement as exact as a printing press. Look: Pure 2D graphic design animated on a grid: flat paper, black type and bars, a very light grey and one saturated signal colour. Every element snaps to the grid, every move lands on a beat, nothing bounces. Rigor with one exception: the whole frame obeys a system, so the one element that doesn't becomes a character. Colour: Paper, ink, greys, and one signal colour. Only one thing carries the signal colour; that makes it the protagonist. It is the only thing allowed to be inexact. Overprint is allowed: black type on the signal colour. Motion: Two curves only: a precise ease cubic-bezier(.7,0,.2,1) for snaps; linear for lines being drawn, playheads and the exception. No overshoot, no spring, no bounce. Durations are note values at the film's tempo. A snap starts one note value early and lands on the beat.",
+  "source": {
+    "repo": "lemomo-ai/lemo-opuscar",
+    "path": "styles/swiss-motion/STYLE.md",
+    "commit": "143f387ad774525dc9abc0ff05fb5f4bfbaa5f02",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 LemoLab"
+  }
+}

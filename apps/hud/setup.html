@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mergen OS · Setup Center</title>
+<style>
+:root{--bg:rgb(var(--s-surf-07080c));--p:rgb(var(--s-surf-0d1017));--ln:rgba(var(--s-ink),.08);--tx:rgb(var(--s-text-e8ecf2));--mu:rgb(var(--s-mute-8a93a3));--rd:rgb(var(--s-red));--cy:rgb(var(--s-cyan));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,rgba(var(--s-red),.12),transparent),radial-gradient(900px 500px at 0% 110%,rgba(var(--s-cyan),.10),transparent),var(--bg);color:var(--tx);font:14px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+h1{font:600 22px/1.2 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:0 0 4px}
+.sub{color:var(--mu);margin-bottom:22px}a{color:var(--cy)}
+.bar{height:6px;border-radius:9px;background:rgba(var(--s-ink),.06);overflow:hidden;margin:10px 0 26px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rd),var(--cy));transition:width .6s}
+.card{background:linear-gradient(180deg,rgba(var(--s-ink),.03),transparent),var(--p);border:1px solid var(--ln);border-radius:16px;padding:18px 20px;margin-bottom:16px;position:relative}
+.card h2{font:600 13px/1 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;margin:0 0 12px;display:flex;gap:10px;align-items:center}
+.st{font:600 10px/1 ui-monospace,monospace;letter-spacing:.12em;padding:5px 8px;border-radius:99px;border:1px solid var(--ln);color:var(--mu)}
+.st.ok{color:var(--gr);border-color:rgba(var(--s-green),.4)}.st.wait{color:var(--am);border-color:rgba(var(--s-amber),.4)}
+ol{margin:0 0 12px;padding-left:20px;color:rgb(var(--s-mute-c9d0db))}ol li{margin:4px 0}code{background:rgba(var(--s-ink),.06);padding:1px 6px;border-radius:6px;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}input{flex:1;min-width:220px;background:rgb(var(--s-surf-0a0c12));border:1px solid var(--ln);border-radius:10px;color:var(--tx);padding:10px 12px;font:13px ui-monospace,monospace}
+button,.btn{background:rgba(var(--s-cyan),.1);border:1px solid rgba(var(--s-cyan),.45);color:var(--cy);border-radius:10px;padding:10px 14px;font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+button.red{background:rgba(var(--s-red),.1);border-color:rgba(var(--s-red),.5);color:var(--rd)}button:disabled{opacity:.4;cursor:default}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.slot{border:1px solid var(--ln);border-radius:12px;padding:12px}.slot b{display:block;margin-bottom:6px}
+.note{color:var(--mu);font-size:12px;margin-top:8px}.warn{color:var(--am)}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.k{border:1px solid var(--ln);border-radius:10px;padding:8px 10px;font:600 11px ui-monospace,monospace;letter-spacing:.06em;display:flex;justify-content:space-between}
+@media(max-width:720px){.slots{grid-template-columns:1fr}.keys{grid-template-columns:repeat(2,1fr)}}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:rgb(var(--s-surf-111622));border:1px solid var(--ln);padding:10px 16px;border-radius:10px;opacity:0;transition:.3s}.toast.on{opacity:1}
+</style><script src="/assets/mergen-edition.js" defer></script><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><div class="wrap" role="main">
+<h1>Setup Center</h1>
+<div class="sub">On this page you can connect your accounts and apps and enter the keys Mergen needs. <a href="/">← Back to HUD</a></div>
+<div class="bar"><i id="prog"></i></div>
+<div class="card" id="cOv" aria-live="polite"><h2 id="ovT">Connections at a glance</h2><div id="ov" class="ov"></div></div>
+<style>.ov-row{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--ln)}.ov-row:first-child{border-top:0}.ov-st{font:600 11px/1 ui-monospace,Consolas,monospace;padding:4px 7px;border-radius:6px;border:1px solid var(--ln);white-space:nowrap}
+.ov-st.connected{color:var(--gr);border-color:rgba(var(--s-green),.4)}.ov-st.partial{color:var(--am);border-color:rgba(var(--s-amber),.4)}.ov-st.missing{color:var(--mu)}.ov-st.req{color:var(--rd);border-color:rgba(var(--s-red),.4)}
+.cx-sum{color:var(--mu);font-size:13px;margin:-2px 0 6px}.cx-prog{height:4px;border-radius:9px;background:rgba(var(--s-ink),.06);overflow:hidden;margin:6px 0 2px}.cx-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--gr));transition:width .4s}.cx-u{color:var(--mu);font-size:12.5px;margin-top:2px}.cx-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.cx-ok{color:var(--gr);font:600 12px ui-monospace,Consolas,monospace;align-self:center}
+.cx-tg{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;width:100%}.cx-qr{width:132px;flex:none;border-radius:8px;overflow:hidden}.cx-qr svg{display:block;width:100%;height:auto}.cx-tg-b{flex:1;min-width:220px}.cx-tg-b ol{margin:0 0 8px}
+.ov-b{flex:1;min-width:0}.ov-b ol{margin:6px 0 0;padding-left:18px;color:var(--mu);font-size:12.5px}.ov-l{font-size:12.5px;margin-top:4px}.ov-l a{margin-right:10px}.ov-note{margin-top:6px;font:600 13px/1.4 ui-monospace,Consolas,monospace;color:var(--am)}</style>
+
+<div class="card" id="c9"><h2>Connected apps (Gmail, Slack, Notion, GitHub…) <span class="st" id="s9">—</span></h2>
+<div class="note"><b>Composio</b> — paste your key once, then tap an app to sign in to it. <button type="button" data-guide="composio">Walk me through it</button></div>
+<div class="row"><input id="cpKey" type="password" placeholder="Composio API key (composio.dev › Settings › API keys)"><button onclick="cpSave()">Save key</button></div>
+<div id="cpApps" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px"></div>
+<details style="margin-top:12px">
+<summary style="cursor:pointer;font-size:12px;font-weight:600;color:var(--cy)">Other MCP servers (advanced)</summary>
+<div style="margin-top:10px">
+<div class="note">Plug in any MCP connector hub. <b>Composio</b> (MIT SDK, 1000+ apps, free tier, easiest) or <b>Activepieces</b> (MIT, 280+ apps, fully self-hosted with Docker). Mergen's <b>Relay</b> agent uses them; posting or sending always waits for your approval.</div>
+<div class="note">Or add any other MCP server (Activepieces, Klavis, your own):</div>
+<div class="row"><select id="cxKind" aria-label="Server type" style="background:rgb(var(--s-surf-0a0c12));border:1px solid var(--ln);border-radius:10px;color:var(--tx);padding:10px"></select><input id="cxName" placeholder="Name (e.g. composio)" style="max-width:170px"></div>
+<div class="row"><input id="cxUrl" placeholder="MCP server URL"><input id="cxTok" type="password" placeholder="API key / token (optional)" style="max-width:260px"><button onclick="addCx()">Connect</button></div>
+<div id="cxHint" class="note"></div><div id="cxList" class="note"></div>
+<div class="note" style="margin-top:12px"><b>Local MCP server (stdio)</b> — runs a server program on this computer (for example <code>npx -y @modelcontextprotocol/server-filesystem C:\Users\you\Documents</code>). No shell; keys are not allowed on the command line. Each server needs your one-time approval in Approvals, and again if its command changes. Only its read-only tools are added; write tools can be turned on per server in the list above (every call then asks for approval).</div>
+<div class="row"><input id="msName" placeholder="Name (e.g. files)" style="max-width:170px"><input id="msCmd" placeholder="Command: node, npx, uvx, uv, python, py, deno, bun, docker or full path to an .exe" ></div>
+<div class="row"><textarea id="msArgs" rows="3" placeholder="Arguments, one per line" style="flex:1"></textarea><input id="msCwd" placeholder="Working folder (optional, full path)" style="max-width:260px"><button onclick="addMs()">Ask for approval</button></div>
+<div id="msHint" class="note"></div><div id="msList" class="note"></div>
+</div>
+</details>
+</div>
+
+<details class="hx-adv" id="advSetup">
+<summary><b>Advanced setup</b><small>(OAuth, YouTube, Google Workspace, APIs, Automation)</small></summary>
+<div class="note">Everything Mergen needs from you, in one place. Keys go straight into the encrypted vault on this PC.</div>
+
+<div class="card" id="c1"><h2>Google OAuth client <span class="st" id="s1">—</span></h2>
+<ol>
+<li>Open <a class="lnk" href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud Console</a> and create a project named <code>Mergen OS</code>.</li>
+<li>Enable <a class="lnk" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a>.</li>
+<li>OAuth consent screen: <b>External</b>, app name <code>Mergen OS</code>, add your Gmail as a <b>Test user</b>.</li>
+<li>Credentials → Create credentials → OAuth client ID → Application type <b>Desktop app</b>.</li>
+<li>Paste the Client ID and Client Secret below.</li>
+</ol>
+<div class="row"><input id="YOUTUBE_CLIENT_ID" placeholder="Client ID (…apps.googleusercontent.com)"><input id="YOUTUBE_CLIENT_SECRET" type="password" placeholder="Client secret"><button onclick="saveKeys(['YOUTUBE_CLIENT_ID','YOUTUBE_CLIENT_SECRET'])">Save</button></div>
+</div>
+
+<div class="card" id="c2"><h2>YouTube channels <span class="st" id="s2">—</span></h2>
+<ol>
+<li>On <a class="lnk" href="https://www.youtube.com/account" target="_blank" rel="noopener">youtube.com/account</a> choose <b>Add or manage your channels → Create a channel</b> once per channel: Mergen AI, Mergen Markets, Mergen OS, Mergen Explains. They all live under your existing Google account.</li>
+<li>Click Connect for each one below. On the Google screen, <b>pick that brand channel</b>. The screen says "unverified app" because the app is in test mode; choose Continue.</li>
+</ol>
+<div class="slots" id="slots"></div>
+<div class="note warn">Do the connect step on this PC's browser: Google sends you back to 127.0.0.1 on this machine.</div>
+</div>
+
+<!-- Trade karti kurulumdan cikarildi (kullanici karari 2026-10-11): ticari yapida yer almayacak. Islem laboratuvari kendi sayfasindan yonetilir. -->
+<div class="card" id="c3" data-mergen-feature="trade" hidden><h2>Binance Demo Trading <span class="st" id="s3">—</span></h2>
+<ol>
+<li>Log in at <a class="lnk" href="https://demo.binance.com" target="_blank" rel="noopener">demo.binance.com</a> with your Binance account.</li>
+<li>API Management → Create API → system generated. Keep <b>withdrawals off</b>. Demo keys only trade virtual balances.</li>
+<li>Paste them below, then switch Mergen to Demo mode for the 7-day test.</li>
+</ol>
+<div class="row"><input id="BINANCE_DEMO_API_KEY" placeholder="Demo API key"><input id="BINANCE_DEMO_API_SECRET" type="password" placeholder="Demo secret"><button onclick="saveKeys(['BINANCE_DEMO_API_KEY','BINANCE_DEMO_API_SECRET'])">Save</button></div>
+<div class="row"><button id="demoBtn" onclick="demo()">Start 7-day demo</button><span class="note" id="tradeNote"></span></div>
+</div>
+
+<div class="card" id="c8"><h2>Gmail, Calendar &amp; Drive <span class="st" id="s8">—</span></h2>
+<div class="note">Powered by the open-source Google Workspace MCP server (MIT), running on this PC. Uses the same Google OAuth client as YouTube — enable <b>Gmail API</b>, <b>Google Calendar API</b>, <b>Tasks API</b> and <b>Drive API</b> in the same Cloud project. Iris drafts replies and proposes events; sending mail or inviting people always waits for your approval.</div>
+<div class="row"><input id="GOOGLE_USER_EMAIL" placeholder="your@gmail.com"><button onclick="saveKeys(['GOOGLE_USER_EMAIL'])">Save</button><button id="gwBtn" onclick="gwAuth()">Connect Google</button></div>
+<div id="gwNote" class="note"></div></div>
+
+<div class="card" id="c7"><h2>Personal API (other devices)</h2>
+<div class="note">Create a key for phone shortcuts or other apps on your tailnet. <code>POST /api/v1/command</code> with <code>Authorization: Bearer KEY</code> and <code>{"text":"..."}</code>; <code>GET /api/v1/status</code>. Risky actions still wait for approval.</div>
+<div class="row"><input id="kName" placeholder="Key name (e.g. iPhone shortcut)"><button onclick="mkKey()">Create key</button></div><div id="kOut" class="note"></div><div id="kList" class="note"></div>
+<div class="note" style="margin-top:10px">OpenAI-compatible apps (Open WebUI, Raycast, Obsidian…): turn on <b>OpenAI-compatible endpoint</b> in <a href="/settings">Settings</a>, then use base URL <code>http://127.0.0.1:3000/v1</code>, model <code>mergen</code> and a key from this button. Approvals still happen here.</div>
+<div class="row"><button onclick="mkOaKey()">Create OpenAI-compatible key</button></div><div id="oaOut" class="note"></div></div>
+
+<div class="card" id="c6"><h2>Auto replies &amp; DM triggers <span class="st" id="s6">—</span></h2>
+<div class="row" style="align-items:center"><label class="note" style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" id="enAuto"> Reply automatically to praise, simple questions and trigger words</label></div>
+<div class="row"><input id="enHour" type="number" min="1" max="40" placeholder="Max per hour (12)"><input id="enDay" type="number" min="1" max="300" placeholder="Max per day (60)"><button onclick="saveEn()">Save limits</button></div>
+<div class="note">Criticism, investment questions, personal requests and anything unclear always go to your approval queue. Spam is ignored.</div>
+<h2 style="margin-top:18px;font-size:12px">Trigger words</h2>
+<div class="row"><input id="tgKey" placeholder="Keyword (e.g. GUIDE)" style="max-width:180px"><input id="tgReply" placeholder="Reply — use {name} and {link}"><input id="tgSlug" placeholder="Link slug (optional)" style="max-width:180px"><button onclick="addTg()">Add</button></div>
+<div id="tgList" class="note"></div>
+<h2 style="margin-top:18px;font-size:12px">Instagram (optional)</h2>
+<div class="note">Needs a Meta app with instagram_manage_comments and instagram_manage_messages, plus the public link server. Webhook URL: <code id="hookUrl">set the public link address first</code> · field: <code>comments</code></div>
+<div class="row"><input id="META_PAGE_TOKEN" type="password" placeholder="Page / Instagram access token"><input id="INSTAGRAM_USER_ID" placeholder="Instagram business user ID"></div>
+<div class="row"><input id="META_APP_SECRET" type="password" placeholder="Meta app secret"><input id="META_VERIFY_TOKEN" placeholder="Webhook verify token (any phrase)"><button onclick="saveKeys(['META_PAGE_TOKEN','INSTAGRAM_USER_ID','META_APP_SECRET','META_VERIFY_TOKEN'])">Save</button></div>
+<div id="enRecent" class="note" style="margin-top:12px"></div>
+</div>
+
+<div class="card" id="c5"><h2>Affiliate links <span class="st" id="s5">—</span></h2>
+<ol>
+<li>Join programs you actually use: <a href="https://www.binance.com/en/activity/referral" target="_blank" rel="noopener">Binance Referral</a>, <a href="https://www.tradingview.com/partner-program/" target="_blank" rel="noopener">TradingView</a>, <a href="https://www.ledger.com/affiliates" target="_blank" rel="noopener">Ledger</a>, <a href="https://elevenlabs.io/affiliates" target="_blank" rel="noopener">ElevenLabs</a>, or any AI tool you like.</li>
+<li>Paste your personal referral link below. Mergen adds the matching links to every video description with a disclosure, and counts clicks.</li>
+</ol>
+<div class="row"><input id="afName" placeholder="Name (e.g. Binance)"><input id="afUrl" placeholder="https://your-referral-link"></div>
+<div class="row"><input id="afBlurb" placeholder="Short line (e.g. Where I buy crypto, fee discount)"><select id="afCh" aria-label="Channel" style="background:rgb(var(--s-surf-0a0c12));border:1px solid var(--ln);border-radius:10px;color:var(--tx);padding:10px"><option value="all">All channels</option><option value="ai">Mergen AI</option><option value="crypto">Mergen Markets</option><option value="mergen">Mergen OS</option></select><button onclick="addAff()">Add link</button></div>
+<div id="afList" class="note"></div>
+<div class="row" style="margin-top:12px"><input id="PUBLIC_LINK_BASE" placeholder="Public link address (Mergen fills this after you approve Funnel)"><button onclick="saveKeys(['PUBLIC_LINK_BASE'])">Save</button></div>
+<div class="note">Clicks go through Mergen's small public link server (only /go and /links, nothing else from your PC is exposed).</div>
+</div>
+
+<div class="card" id="c4"><h2>Optional boosters</h2>
+<div class="row"><input id="PIXABAY_API_KEY" placeholder="Pixabay API key (more stock footage)"><button onclick="saveKeys(['PIXABAY_API_KEY'])">Save</button></div>
+<div class="row"><input id="TELEGRAM_BOT_TOKEN" type="password" placeholder="Telegram bot token (control Mergen from your phone)"><button onclick="saveKeys(['TELEGRAM_BOT_TOKEN'])">Save</button></div>
+<div class="note">TikTok, Instagram and X developer apps need their own review, which can take days. Apply when you are ready; Mergen will pick the keys up automatically.</div>
+</div>
+
+<div class="card" id="cUp" aria-live="polite"><h2 id="upT">Mergen update</h2><div id="up" class="ov"></div></div>
+
+<div class="card" id="cStatus"><h2>Status</h2><div class="keys" id="keys"></div></div>
+
+</details>
+
+<div class="toast" id="toast"></div>
+</div>
+<script src="/assets/hud-qr.js"></script><script src="/assets/setup-connections.js"></script><script src="/assets/hud-guide.js"></script><script>if(window.MergenGuide){MergenGuide.bind(document);MergenGuide.resume();}</script>
+<script>
+const $=id=>document.getElementById(id);
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2600)}
+function st(el,ok,wait){el.textContent=ok?'DONE':(wait?'NEXT':'PENDING');el.className='st '+(ok?'ok':(wait?'wait':''))}
+async function load(){
+  const j=await (await fetch('/api/setup')).json();
+  const n=j.youtube.slots.filter(s=>s.connected).length;
+  st($('s1'),j.youtube.client,!j.youtube.client); st($('s2'),n===j.youtube.slots.length,j.youtube.client&&n<j.youtube.slots.length); if(j.trade) st($('s3'),j.trade.mode==='demo',!!j.keys.BINANCE_DEMO);
+  $('slots').innerHTML=j.youtube.slots.map(s=>`<div class="slot"><b>${s.name}</b><span class="st ${s.connected?'ok':''}">${s.connected?'CONNECTED':'NOT CONNECTED'}</span><div class="row"><a class="btn" ${j.youtube.client?'':'style="opacity:.4;pointer-events:none"'} href="/api/setup/youtube?slot=${s.slot}" onclick="if(window.MergenConnections&&MergenConnections.popup){MergenConnections.popup(this.href,{slot:'${s.slot}'});return false}">${s.connected?'Reconnect':'Connect'}</a></div></div>`).join('');
+  $('keys').innerHTML=Object.entries(j.keys).map(([k,v])=>`<div class="k"><span>${k}</span><span style="color:${v?'var(--gr)':'var(--mu)'}">${v?'●':'○'}</span></div>`).join('');
+  if(j.trade){ $('demoBtn').disabled=!j.keys.BINANCE_DEMO||j.trade.mode==='demo'; $('tradeNote').textContent='Mode: '+j.trade.mode.toUpperCase()+(j.trade.enabled?' · running':' · stopped'); }
+  const done=[j.youtube.client,n>=1,n===j.youtube.slots.length].filter(Boolean).length; $('prog').style.width=(done/3*100)+'%';
+}
+async function saveKeys(names){
+  for(const n of names){const v=$(n).value.trim(); if(!v){toast('Missing: '+n);return}}
+  for(const n of names){const r=await fetch('/api/setup/key',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,value:$(n).value.trim()})}); if(!r.ok){toast('Could not save '+n);return} $(n).value=''}
+  toast('Saved to vault'); load();
+}
+async function demo(){const r=await fetch('/api/setup/trade',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'demo',enabled:true})}); toast(r.ok?'Demo trading started':'Could not start demo'); load()}
+load(); setInterval(load,8000);
+// Baglantilar listesi (plan A2): /assets/setup-connections.js cizer; tek dugme, acilir pencere OAuth, Telegram QR + guvenli kutu.
+function loadOv(){ if(window.MergenConnections) return MergenConnections.render($('ov'),$('ovT')); $('ov').textContent='—'; }
+loadOv();
+// Uygulama guncellemesi (app-update/1): imzali paket data/updates/inbox altina konur; dogrulama sunucuda; dugme yalniz onay istegi birakir.
+async function loadUp(){ const tr=((window.MergenI18n&&MergenI18n.current&&MergenI18n.current())||'en')==='tr'; const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  $('upT').textContent=tr?'Mergen güncellemesi':'Mergen update';
+  try{ const j=await (await fetch('/api/app-update')).json(); const L=[];
+    L.push(`<div class="hint">${tr?'Kurulu sürüm':'Installed version'}: <b>${e(j.current||'—')}</b>. ${tr?'Güncelleme paketini (.mergenpkg) şu klasöre koyun':'Put the update package (.mergenpkg) into'} <code>${e(j.inboxFolder)}</code>. ${tr?'Mergen imzayı ve her dosyayı doğrular; onaydan sonra önce yedek alır ve testleri çalıştırır, geçmezse hiçbir şey değişmez.':'Mergen checks the signature and every file; after approval it backs up and runs the tests first, and changes nothing if they fail.'}</div>`);
+    if(!j.publicKey) L.push(`<div class="ov-note">${tr?'Bu kurulumda doğrulama anahtarı yok; güncelleme kapalı.':'No verification key in this install; updates are off.'}</div>`);
+    if(j.pending&&(j.pending.state==='applied'||j.pending.state==='booting')) L.push(`<div class="ov-note">${e(j.pending.from)} → ${e(j.pending.to)}: ${tr?'kuruldu, Mergen\'i yeniden başlatın.':'installed, restart Mergen.'}</div>`);
+    else if(j.pending&&j.pending.state==='rolled_back') L.push(`<div class="ov-note">${e(j.pending.to)}: ${tr?'açılışta sağlıksızdı, eski sürüme dönüldü.':'was unhealthy at start; the previous version was restored.'}</div>`);
+    if(j.last&&j.last.state==='failed') L.push(`<div class="hint">${tr?'Son deneme başarısız':'Last attempt failed'}: ${e(j.last.to)} · ${e(j.last.reasonCode)}</div>`);
+    if(j.last&&j.last.state==='testing') L.push(`<div class="hint">${tr?'Testler çalışıyor':'Tests are running'}: ${e(j.last.to)}</div>`);
+    L.push(...(j.packages||[]).map(p=>`<div class="ov-row"><span class="ov-st ${p.ok?'connected':'missing'}">${p.ok?(tr?'GEÇERLİ':'VALID'):(tr?'REDDEDİLDİ':'REJECTED')}</span><div class="ov-b"><b>${e(p.file)}</b> ${p.version?e(p.current+' → '+p.version):''}<div class="hint">${p.ok?e((p.changed||0)+(tr?' değişen, ':' changed, ')+(p.added||0)+(tr?' yeni dosya':' new files'))+(p.notes?' · '+e(p.notes):''):e(p.reasonCode)}</div>${p.ok?`<div class="ov-l"><button data-up="${e(p.file)}">${tr?'Onaya gönder':'Request approval'}</button></div>`:''}</div></div>`));
+    if(!(j.packages||[]).length) L.push(`<div class="hint">${tr?'Gelen kutusunda paket yok.':'No package in the inbox.'}</div>`);
+    $('up').innerHTML=L.join('');
+    $('up').querySelectorAll('button[data-up]').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ const r=await fetch('/api/app-update/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({file:b.dataset.up})}); const x=await r.json();
+      b.textContent=r.ok?(tr?'Onaylar ekranında #':'In Approvals #')+x.approvalId:(x.reasonCode||'—'); }catch(err){ b.disabled=false; } });
+  }catch(err){ $('up').textContent='—'; } }
+loadUp();
+
+async function loadAff(){ try{ const a=await (await fetch('/api/affiliate')).json(); const st=a.stats;
+  $('s5').textContent=a.links.length?(a.links.length+' LINKS'):'PENDING'; $('s5').className='st '+(a.links.length?'ok':'');
+  $('afList').innerHTML=(a.links.map(l=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--ln)"><span><b style="color:var(--tx)">${l.name}</b> · ${l.channels} · /go/${l.slug}</span><span>${l.clicks7} clicks/7d <a href="#" onclick="rmAff('${l.slug}');return false" style="color:var(--rd);margin-left:8px">remove</a></span></div>`).join(''))+(st.public?`<div style="margin-top:8px">Link page: <a href="${st.base}/links" target="_blank">${st.base}/links</a></div>`:'<div style="margin-top:8px" class="warn">Public link address not set yet — links will be added to videos once it is.</div>');
+}catch(e){} }
+async function addAff(){ const b={name:$('afName').value.trim(),url:$('afUrl').value.trim(),blurb:$('afBlurb').value.trim(),channels:$('afCh').value}; if(!b.name||!b.url){toast('Name and link needed');return}
+  const r=await fetch('/api/affiliate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}); const j=await r.json(); if(!r.ok||j.error){toast(j.error||'Could not add');return} ['afName','afUrl','afBlurb'].forEach(i=>$(i).value=''); toast('Link added'); loadAff(); }
+async function rmAff(slug){ await fetch('/api/affiliate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({remove:slug})}); loadAff(); }
+loadAff();
+
+async function loadEn(){ try{ const j=await (await fetch('/api/engage')).json(); $('enAuto').checked=j.cfg.autoReply; $('enHour').placeholder='Max per hour ('+j.cfg.perHour+')'; $('enDay').placeholder='Max per day ('+j.cfg.perDay+')';
+  $('s6').textContent=j.cfg.autoReply?('ON · '+j.today.auto+' TODAY'):'OFF'; $('s6').className='st '+(j.cfg.autoReply?'ok':'');
+  $('tgList').innerHTML=j.triggers.map(t=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--ln)"><span><b style="color:var(--tx)">${esc2(t.keyword)}</b> → ${esc2(String(t.reply||'').slice(0,80))}</span><span>${Number(t.hits)||0} hits <a href="#" onclick="rmTg(${Number(t.id)});return false" style="color:var(--rd);margin-left:8px">remove</a></span></div>`).join('')||'No triggers yet.';
+  $('enRecent').innerHTML=j.recent.slice(0,6).map(r=>`<div>${esc2(String(r.ts||'').slice(11,16))} · ${esc2(r.platform)} · <b style="color:var(--tx)">${esc2(r.action)}</b> (${esc2(r.category)}) — ${esc2(String(r.text||'').slice(0,70))}</div>`).join('');
+  const a=await (await fetch('/api/affiliate')).json(); if(a.stats.base) $('hookUrl').textContent=a.stats.base+'/hooks/meta';
+}catch(e){} }
+async function saveEn(){ const cfg={autoReply:$('enAuto').checked}; if($('enHour').value) cfg.perHour=+$('enHour').value; if($('enDay').value) cfg.perDay=+$('enDay').value;
+  await fetch('/api/engage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cfg})}); toast('Saved'); loadEn(); }
+document.addEventListener('change',e=>{ if(e.target&&e.target.id==='enAuto') saveEn(); });
+async function addTg(){ const t={keyword:$('tgKey').value.trim(),reply:$('tgReply').value.trim(),link_slug:$('tgSlug').value.trim(),dm:true}; if(!t.keyword||!t.reply){toast('Keyword and reply needed');return}
+  const r=await fetch('/api/engage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({trigger:t})}); if(!r.ok){toast('Could not add');return} ['tgKey','tgReply','tgSlug'].forEach(i=>$(i).value=''); toast('Trigger added'); loadEn(); }
+async function rmTg(id){ await fetch('/api/engage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({removeTrigger:id})}); loadEn(); }
+loadEn();
+
+async function loadKeys(){ const k=await (await fetch('/api/keys')).json(); $('kList').innerHTML=k.filter(x=>x.active).map(x=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--ln)"><span><b style="color:var(--tx)">${x.name}</b> · ${x.scopes}</span><span>${x.last_used?'used '+x.last_used:'never used'} <a href="#" onclick="rvKey(${x.id});return false" style="color:var(--rd);margin-left:8px">revoke</a></span></div>`).join(''); }
+async function mkKey(){ const r=await (await fetch('/api/keys',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('kName').value||'device'})})).json(); $('kOut').innerHTML='Copy now, shown once: <code>'+r.key+'</code>'; $('kName').value=''; loadKeys(); }
+async function mkOaKey(){ const r=await (await fetch('/api/openai-compat/key',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('kName').value||'openai-client'})})).json(); $('oaOut').textContent=r.key?'Copy now, shown once: '+r.key:(r.error||'Could not create the key.'); $('kName').value=''; loadKeys(); }
+async function rvKey(id){ await fetch('/api/keys',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({revoke:id})}); loadKeys(); }
+loadKeys();
+
+async function loadGw(){ try{ const w=await (await fetch('/api/workspace')).json(); const L={'ready':'READY','needs-keys':'NEEDS OAUTH CLIENT','not-installed':'NOT INSTALLED','starting':'STARTING','stopped':'STOPPED','idle':'—'};
+  $('s8').textContent=L[w.state]||w.state; $('s8').className='st '+(w.state==='ready'?'ok':w.state==='needs-keys'?'wait':''); $('gwBtn').disabled=w.state!=='ready';
+  $('gwNote').textContent=w.state==='ready'?`${w.tools} tools available${w.email?' for '+w.email:''}.`:w.state==='needs-keys'?'Finish step 1 (Google OAuth client) first.':''; }catch(e){} }
+async function gwAuth(){ const r=await (await fetch('/api/workspace/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({noOpen:true})})).json(); if(r.url&&window.MergenConnections&&MergenConnections.popup) MergenConnections.popup(r.url,{id:'google'}); $('gwNote').textContent=r.error||r.note||''; }
+loadGw(); setInterval(loadGw,10000);
+</script><script>(function(){ if(!/[?&]embed=1/.test(location.search)||window.top===window) return; document.documentElement.classList.add('embed');
+ const st=document.createElement('style'); st.textContent='.sub a[href="/"]{display:none}'; document.head.appendChild(st);
+ document.addEventListener('click',e=>{ const a=e.target.closest('a'); if(!a) return; const h=a.getAttribute('href')||''; if(h==='/'){ e.preventDefault(); parent.postMessage({mergen:'close'},location.origin); }
+   else if(/^\/(performance|products|setup|llm|integrations|permissions|voice-tr|remote|safety)$/.test(h)){ e.preventDefault(); parent.postMessage({mergen:'open',url:h,title:a.textContent},location.origin); }
+   else if(/^https?:/.test(h)&&!a.target){ a.target='_blank'; a.rel='noopener'; } },true); })();
+const esc2=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let CXP={}; async function loadCx(){ try{ const j=await (await fetch('/api/connectors')).json(); CXP=j.presets; const k=$('cxKind'); if(!k.options.length){ k.innerHTML=Object.entries(CXP).map(([a,b])=>`<option value="${esc2(a)}">${esc2(b.label)}</option>`).join(''); k.onchange=()=>{ $('cxHint').textContent=CXP[k.value].hint; if(!$('cxName').value) $('cxName').placeholder='Name (e.g. '+k.value+')'; }; k.onchange(); }
+  const ready=j.list.filter(c=>c.active&&c.status==='ready'); $('s9').textContent=ready.length?ready.length+' CONNECTED':'NONE'; $('s9').className='st '+(ready.length?'ok':'');
+  $('cxList').innerHTML=j.list.filter(c=>c.active).map(c=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--ln)"><span><b style="color:var(--tx)">${esc2(c.name)}</b> · ${esc2(c.kind)} · ${Number(c.tools)||0} tools · ${esc2(c.status||'')}${(c.blocked||[]).length?`<br><small title="Policy-blocked tools (names only)">${(c.blocked||[]).length} blocked: ${(c.blocked||[]).map(b=>esc2(b.tool)+' ('+esc2(b.why)+')').join(', ')}</small>`:''}</span><span>${c.writeMode?`<label title="Write tools of this server are added only when this is on, and every call asks for your approval. Destructive tools stay blocked."><input type="checkbox" ${c.writeMode==='approve_each'?'checked':''} onchange="wmCx('${esc2(c.name)}',this.checked)"> write tools (ask every call)</label> `:''}<a href="#" onclick="rcCx('${esc2(c.name)}');return false">reconnect</a> <a href="#" onclick="rmCx('${esc2(c.name)}');return false" style="color:var(--rd);margin-left:8px">remove</a></span></div>`).join(''); }catch(e){} }
+async function addCx(){ const b={kind:$('cxKind').value,name:$('cxName').value.trim()||$('cxKind').value,url:$('cxUrl').value.trim(),token:$('cxTok').value.trim()}; if(!b.url){toast('URL needed');return} $('cxHint').textContent='Connecting…';
+  const r=await (await fetch('/api/connectors',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})).json(); $('cxHint').textContent=r.error?('Failed: '+r.error):`Connected: ${r.tools} tools`; if(!r.error){ $('cxUrl').value='';$('cxTok').value=''; } loadCx(); }
+async function rcCx(n){ const r=await (await fetch('/api/connectors',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reconnect:n})})).json(); toast(r.error||('Reconnected: '+r.tools+' tools')); loadCx(); }
+async function rmCx(n){ await fetch('/api/connectors',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({remove:n})}); loadCx(); }
+// K4b: yazan araclar sunucu basina, her cagri Onaylar'dan gecer.
+async function wmCx(n,on){ if(on&&!(await MergenDialog.confirm('Add the write tools of "'+n+'"? Every call will still ask for your approval in Approvals. Destructive tools stay blocked.'))){ loadCx(); return; } const r=await (await fetch('/api/connectors/write-mode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,mode:on?'approve_each':'off'})})).json(); toast(r.error?('Failed: '+r.error):(on?'Write tools on (ask every call)':'Write tools off')+(r.reconnect&&r.reconnect.tools!=null?' · '+r.reconnect.tools+' tools':'')); loadCx(); loadMs(); }
+// K4a: yerel (stdio) MCP sunuculari. Ekleme yalniz onay istegi acar; sayfa onay vermez.
+const msPost=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json().then(j=>(j.httpOk=r.ok,j)));
+async function loadMs(){ try{ const j=await (await fetch('/api/mcp-stdio')).json(); $('msList').innerHTML=(j.list||[]).map(s=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--ln)"><span><b>${esc2(s.name)}</b> · <code>${esc2(s.command)}</code> · ${s.approved?(s.active?esc2(s.tools)+' read-only tools':'approved'):'waiting for approval'}${s.status&&s.status!=='ready'?' · '+esc2(s.status):''}${s.process&&s.process.exit?' · stopped ('+esc2(s.process.exit)+')':''}</span><button onclick="rmMs('${esc2(s.name)}')">Remove</button></div>`).join('')||'No local MCP servers.'; }catch(e){ $('msList').textContent='Local MCP servers are available after the next Mergen restart.'; } }
+async function addMs(){ const b={name:$('msName').value.trim(),command:$('msCmd').value.trim(),args:$('msArgs').value.split('\n').map(s=>s.trim()).filter(Boolean),cwd:$('msCwd').value.trim()}; $('msHint').textContent='Sending…';
+  const r=await msPost('/api/mcp-stdio/request',b); $('msHint').textContent=r.httpOk?('Approval request opened. Approve it in Approvals to start "'+r.name+'": '+r.command):('Failed: '+(r.error||r.code||'')); loadMs(); }
+async function rmMs(n){ const r=await msPost('/api/mcp-stdio/remove',{name:n}); toast(r.httpOk?'Removed: '+n+' (adding it again needs approval)':'Failed: '+(r.error||'')); loadMs(); loadCx(); }
+loadMs();
+loadCx();
+
+async function cpLoad(){ try{ const j=await (await fetch('/api/composio')).json(); const el=$('cpApps');
+  if(!j.key){ el.innerHTML='<span class="note">No key yet.</span>'; return; } if(!j.ready){ el.innerHTML='<span class="note">'+esc2(j.error||'Starting…')+'</span>'; return; }
+  const apps=j.apps.length?j.apps:j.popular.map(s=>({slug:s,name:s}));
+  el.innerHTML=apps.map(a=>`<button onclick="cpLink('${esc2(a.slug)}')" style="${a.active?'border-color:var(--gr);color:var(--gr)':''}">${a.active?'✓ ':''}${esc2(a.name)}</button>`).join(''); }catch(e){} }
+async function cpSave(){ const v=$('cpKey').value.trim(); if(!v) return; await fetch('/api/setup/key',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'COMPOSIO_API_KEY',value:v})}); $('cpKey').value=''; toast('Saved. Connecting…'); await fetch('/api/composio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({start:1})}); cpLoad(); loadCx(); }
+async function cpLink(t){ const r=await (await fetch('/api/composio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({toolkit:t})})).json(); if(r.url){ if(window.MergenConnections&&MergenConnections.popup) MergenConnections.popup(r.url,{toolkit:t}); else window.open(r.url,'mergen-oauth','popup,width=520,height=700'); } else toast(r.error||'failed'); setTimeout(cpLoad,15000); }
+cpLoad();
+function checkHashAdv(){ if(location.hash && $('advSetup')){ try{ const target=document.querySelector(location.hash); if(target && $('advSetup').contains(target)) $('advSetup').open=true; }catch(e){} } }
+window.addEventListener('hashchange', checkHashAdv); checkHashAdv();
+</script></body></html>

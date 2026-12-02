@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Verdiğiniz İzinler</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,-apple-system,'Segoe UI',system-ui,sans-serif;overflow-x:hidden}
+main{max-width:980px;margin:0 auto;padding:24px 16px 60px}a{color:var(--cy)}
+h1{font:600 14px ui-monospace,monospace;letter-spacing:.3em;color:var(--cy);margin:0 0 6px;text-transform:uppercase}
+.muted{color:var(--mu);font-size:13.5px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.card{border:1px solid var(--ln);border-radius:14px;background:var(--p);padding:12px 14px;margin-top:10px;overflow-wrap:anywhere}
+.card b{font:600 13px ui-monospace,monospace}.st{display:inline-flex;font:700 10.5px ui-monospace,monospace;letter-spacing:.08em;border-radius:12px;padding:2px 8px;border:1px solid var(--ln)}
+.st.on{color:var(--cy);border-color:rgba(var(--s-cyan),.5)}.st.warn{color:var(--am);border-color:rgba(var(--s-amber),.5)}.st.off{color:var(--mu)}
+button{border-radius:10px;border:1px solid var(--ln);background:rgba(var(--s-ink),.04);color:var(--tx);padding:7px 11px;font:600 13px Inter,sans-serif;cursor:pointer}button.danger{border-color:rgba(var(--s-red),.5);color:var(--rd)}
+input,select{border:1px solid var(--ln);border-radius:10px;background:rgba(var(--s-ink),.03);color:var(--tx);padding:7px 10px;font:13px Inter,sans-serif;max-width:100%}input[type=number]{width:84px}input[type=search]{flex:1;min-width:160px}
+.hint{font-size:12.5px;color:var(--mu);margin-top:6px}
+.cat-list{margin-top:8px}.cat{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--ln)}.cat:first-child{border-top:0}
+.cat-t{flex:1;min-width:200px}.cat-t b{font:600 14px Inter,sans-serif}.seg{display:inline-flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;border-left:1px solid var(--ln);background:transparent;color:var(--mu);padding:7px 12px}.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:rgba(var(--s-ink),.08);color:var(--tx)}.seg button[aria-pressed="true"][data-s="allow"]{color:var(--gr)}.seg button[aria-pressed="true"][data-s="block"]{color:var(--rd)}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+</style><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>Verdiğiniz izinler</h1>
+<p class="hx-intro">Mergen'in her seferinde sormadan yapabileceği işler. Bir izni vermek "bunu hep yapabilirsin" demektir; dilediğiniz an geri alırsınız.</p>
+<p class="muted">Bir araç için kalıcı izin verirseniz Mergen o aracı günlük tavan dolana kadar size sormadan çalıştırır. Kill switch her zaman üstündür; dış içerik (web, e-posta) okunduktan sonraki istekler yine onayınıza gelir. İzinleri istediğiniz an geri alabilirsiniz. <a href="/">← HUD</a> · <a href="/approvals">Onaylar</a> · <a href="/backlog">Bekleyen Fikirler</a> · <a href="/suggestions">Öneriler</a></p>
+<div class="card" id="cats"><b>İş türüne göre</b><div class="hint">İzin ver: günlük tavana kadar sormadan yapar. Bana sor: her seferinde Onaylar'a gelir (varsayılan). Engelle: hiç yapılmaz. Gönderme, silme ve program kurma gibi geri alınamaz işler en fazla Bana sor olur (seçtiğiniz programlar aşağıdaki güvenilir listeyle onaysız kurulur); kill switch her zaman üstündür.</div>
+<div id="catList" class="cat-list"><div class="muted" style="margin-top:10px">Yükleniyor…</div></div></div>
+<div class="hint" id="msg" aria-live="polite"></div>
+<div class="card" id="trusted"><b>Güvenilir uygulamalar ve programlar</b><div class="hint">Listedeki uygulamalarda Mergen tıklama ve yazmayı sormadan yapar (oturum izni hep açık gibi). Gönder, sil, öde, kabul gibi öğeler, Enter ile gönderme ve parola alanları yine onay ister. Tarayıcı, komut satırı, kod editörü, Dosya Gezgini ve sistem araçları eklenemez.</div>
+<div id="trApps" class="cat-list"></div><div class="row"><input type="text" id="trAppIn" placeholder="Program adı (örnek spotify.exe)" aria-label="Program adı (örnek spotify.exe)" style="flex:1;min-width:200px"><button type="button" id="trAppBrowse">Göz At…</button><button type="button" id="trAppAdd">Ekle</button></div>
+<div class="hint">Listedeki winget paketleri (tam kimlik, örnek 7zip.7zip) onaysız ve yalnız bu kullanıcı için kurulur; yönetici izni gerekirse yine onay ister. Kaldırma her zaman onay ister.</div>
+<div id="trProgs" class="cat-list"></div><div class="row"><input type="text" id="trProgIn" placeholder="winget kimliği (örnek 7zip.7zip)" aria-label="winget kimliği (örnek 7zip.7zip)" style="flex:1;min-width:200px"><button type="button" id="trProgBrowse">Göz At…</button><button type="button" id="trProgAdd">Ekle</button></div></div>
+<div id="pickerModal" class="mg-dlg-back" style="display:none" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+  <div class="mg-dlg" style="width:min(520px,96vw);max-height:80vh;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <b id="pickerTitle" style="font-size:15px">Öğe Seçin</b>
+      <button type="button" id="pickerClose" aria-label="Kapat" style="padding:4px 8px;border-radius:6px">✕</button>
+    </div>
+    <input type="search" id="pickerFilter" placeholder="Listede ara…" style="margin-bottom:10px;padding:8px 10px;width:100%">
+    <div id="pickerItems" style="flex:1;overflow-y:auto;border:1px solid var(--ln);border-radius:8px;padding:6px;max-height:46vh;display:flex;flex-direction:column;gap:4px"></div>
+  </div>
+</div>
+<details class="hx-adv" id="perTool"><summary><b>Araç araç</b><small>Gelişmiş: tek tek kalıcı izin ve günlük tavan</small></summary>
+<div class="card" id="set-grants"><b>İzinler nasıl çalışır</b>
+<dl class="hx-ex"><dt>Hep izin ver</dt><dd>Bir işi kalıcı izne çevirir: Mergen o işi günlük tavana kadar onay sormadan yapar. Geri alınamaz türde işler için kutuya onay cümlesini yazmanız gerekir.</dd><dt>İzni geri al</dt><dd>Kalıcı izni kaldırır; o iş yeniden her seferinde onay ister. "Tüm izinleri geri al" hepsini birden kaldırır.</dd><dt>Günlük tavan</dt><dd>Kalıcı izinle bir işin günde en çok kaç kez yapılabileceği. Tavan dolunca iş yeniden onaya düşer.</dd><dt>Geri almak için</dt><dd>Her izin her an geri alınabilir. Kill switch her zaman üstündür; dış içerik okunduktan sonraki istekler yine onayınıza gelir.</dd></dl>
+<p class="hx-bdg"><span class="hx-b loc">Yerel</span><span class="hx-b appr">Onay ister</span></p></div>
+<div class="card" id="rm"><div class="row" style="margin-top:0"><b>Yerel video render</b><span class="st off" id="rmSt">…</span></div><div class="hint">Açıkken onaylı yerel video render'ı günlük tavan içinde çalışır. Her render yine Onaylar'da tek tek onay ister; yükleme veya yayın yapmaz.</div><div class="row"><label class="muted">Günlük tavan <input type="number" id="rmLim" min="1" max="20" value="3"></label><button type="button" id="rmBtn">…</button><span class="muted" id="rmUse"></span></div>
+<dl class="hx-ex"><dt>Açınca</dt><dd>Onayladığınız yerel video render'ı günlük tavan içinde çalışır; her render yine Onaylar'da tek tek onay ister.</dd><dt>Geri almak için</dt><dd>"Kapat" ile her an.</dd></dl>
+<p class="hx-bdg"><span class="hx-b loc">Yerel</span><span class="hx-b appr">Onay ister</span></p></div>
+<div class="row"><input type="search" id="q" placeholder="Araç ara…" aria-label="Araç ara"><select id="f" aria-label="Filtre"><option value="">Tümü</option><option value="on">İzinli</option><option value="grantable">İzin verilebilir</option><option value="locked">Kalıcı izne kapalı</option></select><button type="button" class="danger" id="all">Tüm izinleri geri al</button></div>
+<div id="list"><div class="muted" style="margin-top:14px">Yükleniyor…</div></div>
+</details>
+<details class="hx-adv" id="advanced"><summary><b>Gelişmiş</b><small>Mergen Code (geliştirici)</small></summary>
+<p class="hx-advnote">Geliştirici görünümündeki kod yardımcısının ayarı. Günlük kullanım için gerekmez. Kalıcı izne kapalı işler ve nedenleri yukarıdaki listede "Kalıcı izne kapalı" süzgeciyle görünür.</p>
+<div class="card" id="mc"><div class="row" style="margin-top:0"><b>Mergen Code</b><span class="st off" id="mcSt">…</span></div><div class="hint">Developer görünümündeki kod yardımcısı. Mergen'in kendi motorudur: seçili dil modelinizle çalışır, Claude Code veya ayrı bir giriş gerektirmez. Sorular salt-okunurdur. Değişiklikler önce öneri olarak gösterilir; dosyalara yazmak her seferinde Onaylar'dan geçer. Serbest komut ve ağ aracı yoktur; yalnız projenin <code>package.json</code> dosyasındaki test, lint, typecheck, check betikleri, her seferinde komut metnini gösteren onayla çalıştırılabilir. <code>.env</code>, <code>vault/</code> ve <code>data/</code> kapalıdır. Bulut modeli seçiliyse okunan dosya parçaları o sağlayıcıya gider (gizli değerler gizlenir).</div><div class="row"><input type="text" id="mcDir" placeholder="Proje klasörü (tam yol)" aria-label="Mergen Code proje klasörü" style="flex:1;min-width:240px"><button type="button" id="mcBtn">…</button><span class="muted" id="mcInfo"></span></div><div class="row"><label><input type="checkbox" id="mcTeam"> Ekip kipi: planla → uygula → farklı modelle bağımsız incele</label><input type="text" id="mcRev" placeholder="İnceleme modeli (sağlayıcı:model, ör. gemini:gemini-2.5-pro)" aria-label="Mergen Code inceleme modeli" style="flex:1;min-width:240px"><button type="button" id="mcTeamBtn">Kaydet</button><span class="muted" id="mcTeamInfo"></span></div><div class="hint">Ekip kipinde planı zor görev modeli yazar, değişikliği seçili model önerir, seçtiğiniz farklı model yedeksiz olarak inceler (en çok iki tur). İnceleme sonucu onay kartında görünür; dosyaya yazmak yine onayınızla olur. Her istek birkaç model çağrısı yapar (maliyet tavanları geçerli).</div></div>
+</details>
+</main>
+<script>
+const $=id=>document.getElementById(id); const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); let DATA=[];
+const WHY={SAFETY_PLANE:'Güvenlik aracı: kalıcı izne kapalı',EXACT_APPROVAL_ONLY:'Her çalıştırmada birebir onaya bağlı'};
+function draw(){ const q=$('q').value.trim().toLowerCase(), f=$('f').value; const rows=DATA.filter(r=>(!q||r.tool.includes(q)||r.description.toLowerCase().includes(q))&&(!f||(f==='on'&&r.enabled)||(f==='grantable'&&r.grantable&&!r.enabled)||(f==='locked'&&!r.grantable)));
+  $('list').innerHTML=rows.map(r=>`<div class="card"><div class="row" style="margin-top:0"><b>${esc(r.tool)}</b><span class="st ${r.enabled?'on':'off'}">${r.enabled?'Kalıcı izin':(r.reason==='SAFETY_PLANE'?'Asla':'Her seferinde sor')}</span>${r.irreversible?'<span class="st warn">GERİ ALINAMAZ TÜR</span>':''}<span class="st off">${esc(r.risk)}</span></div>
+   <div class="hint">${esc(r.description)}</div>${!r.grantable?`<div class="hint">${esc(WHY[r.reason]||r.reason)}</div>`:r.enabled?`<div class="row"><span class="muted">Bugün ${esc(r.usedToday)} / ${esc(r.dailyLimit)}</span><button type="button" data-revoke="${esc(r.tool)}">İzni geri al</button></div>`
+   :`<div class="row"><label class="muted">Günlük tavan <input type="number" min="1" max="${esc(r.maxLimit)}" value="${esc(r.defaultLimit)}" data-limit="${esc(r.tool)}"></label>${r.irreversible?`<input type="text" placeholder="${esc(r.phrase)}" data-phrase="${esc(r.tool)}" aria-label="Onay cümlesi" style="flex:1;min-width:200px">`:''}<button type="button" data-grant="${esc(r.tool)}">Hep izin ver</button></div>${r.irreversible?`<div class="hint">Onaylamak için kutuya tam olarak şunu yazın: <b>${esc(r.phrase)}</b></div>`:''}`}</div>`).join('')||'<div class="muted" style="margin-top:14px">Eşleşen araç yok.</div>';
+  document.querySelectorAll('[data-grant]').forEach(b=>b.onclick=()=>{ const t=b.dataset.grant; const l=document.querySelector(`[data-limit="${t}"]`), p=document.querySelector(`[data-phrase="${t}"]`); post('/api/permissions/grant',{tool:t,dailyLimit:Number(l.value),confirm:p?p.value.trim():undefined}); });
+  document.querySelectorAll('[data-revoke]').forEach(b=>b.onclick=()=>post('/api/permissions/revoke',{tool:b.dataset.revoke})); }
+async function post(u,b){ try{ const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}); const j=await r.json(); $('msg').textContent=r.ok?'Kaydedildi.':'Yapılamadı: '+(j.code||j.error||''); await load(); loadCats(); }catch(e){ $('msg').textContent='Yapılamadı.'; } }
+async function load(){ try{ const r=await fetch('/api/permissions'); if(!r.ok) throw 0; DATA=(await r.json()).tools; draw(); }catch(e){ $('list').innerHTML='<div class="muted" style="margin-top:14px">Liste okunamadı.</div>'; } }
+$('q').oninput=draw; $('f').onchange=draw; $('all').onclick=async()=>{ if(await MergenDialog.confirm('Tüm kalıcı izinler geri alınsın mı?',{danger:true})) post('/api/permissions/revoke',{all:true}); };
+async function rmLoad(){ try{ const j=await (await fetch('/api/render-mode')).json(); $('rmSt').textContent=j.enabled?'AÇIK':'KAPALI'; $('rmSt').className='st '+(j.enabled?'on':'off'); $('rmLim').value=j.dailyLimit; $('rmLim').max=j.maxDaily; $('rmBtn').textContent=j.enabled?'Kapat':'Aç'; $('rmBtn').dataset.on=j.enabled?'1':'0'; $('rmUse').textContent='Bugün '+j.usedToday+' / '+j.dailyLimit; }catch(e){ $('rmSt').textContent='OKUNAMADI'; } }
+$('rmBtn').onclick=async()=>{ try{ const r=await fetch('/api/render-mode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:$('rmBtn').dataset.on!=='1',dailyLimit:Number($('rmLim').value)})}); const j=await r.json(); $('msg').textContent=r.ok?'Kaydedildi.':'Yapılamadı: '+(j.code||''); }catch(e){ $('msg').textContent='Yapılamadı.'; } rmLoad(); };
+async function mcLoad(){ try{ const r=await fetch('/api/mergen-code/status'); if(!r.ok) throw 0; const j=await r.json(); $('mcSt').textContent=j.enabled?'AÇIK':'KAPALI'; $('mcSt').className='st '+(j.enabled?'on':'off'); if(j.projectDir&&!$('mcDir').value) $('mcDir').value=j.projectDir; $('mcBtn').textContent=j.enabled?'Kapat':'Aç'; $('mcBtn').dataset.on=j.enabled?'1':'0'; $('mcInfo').textContent=j.model?'Model: '+j.model:''; const t=j.team||{}; $('mcTeam').checked=!!t.enabled; if(t.reviewer&&!$('mcRev').value) $('mcRev').value=t.reviewer; $('mcTeamInfo').textContent=t.enabled?'Plan: '+(t.planner||'—')+' · İnceleme: '+(t.reviewer||'—'):''; }catch(e){ $('mcSt').textContent='KULLANILAMIYOR'; $('mcBtn').textContent='Aç'; $('mcInfo').textContent='Mergen yeniden başlatılınca kullanılabilir.'; } }
+$('mcBtn').onclick=async()=>{ try{ const r=await fetch('/api/mergen-code/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:$('mcBtn').dataset.on!=='1',projectDir:$('mcDir').value.trim()||undefined})}); const j=await r.json(); $('msg').textContent=r.ok?'Kaydedildi.':'Yapılamadı: '+(j.code||''); }catch(e){ $('msg').textContent='Yapılamadı.'; } mcLoad(); };
+// Is turune gore uc durum (action-permissions/1): satir basina tek secim; Engelle once sorar. Arac listesi asagida "Arac arac" altinda.
+const ST={allow:'İzin ver',ask:'Bana sor',block:'Engelle'};
+// Guvenilir uygulamalar ve paketler (2026-10-20): yalniz yerel uclar
+async function trLoad(){ try{ const j=await (await fetch('/api/permissions/trusted')).json(); trDraw(j); }catch(e){} }
+function trRow(label,kind,key){ return `<div class="cat"><div class="cat-t"><b>${esc(label)}</b></div><button type="button" data-tr="${kind}" data-k="${esc(key)}">Çıkar</button></div>`; }
+function trDraw(j){ if(j.apps) $('trApps').innerHTML=j.apps.length?j.apps.map(a=>trRow(a.label+' ('+a.process+')','app',a.process)).join(''):'<div class="muted">Liste boş.</div>'; if(j.programs) $('trProgs').innerHTML=j.programs.length?j.programs.map(p=>trRow(p.id,'program',p.id)).join(''):'<div class="muted">Liste boş.</div>'; }
+async function trPost(kind,val,remove){ try{ const r=await fetch(kind==='app'?'/api/permissions/trusted-app':'/api/permissions/trusted-program',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(kind==='app'?{process:val,remove}:{id:val,remove})}); const x=await r.json(); if(!r.ok){ $('msg').textContent=x.message||x.code||'Hata'; return; } trDraw(x); $('msg').textContent=''; }catch(e){ $('msg').textContent='Hata'; } }
+$('trAppAdd').onclick=()=>{ const v=$('trAppIn').value.trim(); if(v){ trPost('app',v,false); $('trAppIn').value=''; } };
+$('trProgAdd').onclick=()=>{ const v=$('trProgIn').value.trim(); if(v){ trPost('program',v,false); $('trProgIn').value=''; } };
+
+let CANDIDATES = null;
+async function fetchCandidates(){
+  if (CANDIDATES) return CANDIDATES;
+  try {
+    const res = await fetch('/api/permissions/candidates');
+    if (res.ok) CANDIDATES = await res.json();
+  } catch(e){}
+  return CANDIDATES || { apps: [], programs: [] };
+}
+
+function openPicker(type) {
+  const modal = $('pickerModal');
+  const title = $('pickerTitle');
+  const input = $('pickerFilter');
+  const itemsDiv = $('pickerItems');
+  title.textContent = type === 'app' ? 'Yüklü / Çalışan Uygulama Seçin' : 'Önerilen Winget Programı Seçin';
+  input.value = '';
+  modal.style.display = 'grid';
+  input.focus();
+
+  async function render() {
+    itemsDiv.innerHTML = '<div class="muted" style="padding:10px">Yükleniyor…</div>';
+    const c = await fetchCandidates();
+    const list = type === 'app' ? (c.apps || []) : (c.programs || []);
+    const q = input.value.trim().toLowerCase();
+    const filtered = list.filter(item => {
+      const val = type === 'app' ? item.process : item.id;
+      const lbl = type === 'app' ? (item.label || '') : (item.name || '');
+      return !q || val.toLowerCase().includes(q) || lbl.toLowerCase().includes(q);
+    });
+
+    if (!filtered.length) {
+      itemsDiv.innerHTML = '<div class="muted" style="padding:10px">Eşleşen öğe bulunamadı.</div>';
+      return;
+    }
+
+    itemsDiv.innerHTML = filtered.map(item => {
+      const val = type === 'app' ? item.process : item.id;
+      const lbl = type === 'app' ? (item.label || item.process) : (item.name ? `${item.name} (${item.id})` : item.id);
+      return `<button type="button" class="picker-item-btn" data-val="${esc(val)}" style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;text-align:start;width:100%;border-radius:6px;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.02)">
+        <span style="font-weight:600;font-size:13.5px">${esc(lbl)}</span>
+        <code style="font-size:11.5px;color:var(--cy)">${esc(val)}</code>
+      </button>`;
+    }).join('');
+
+    itemsDiv.querySelectorAll('.picker-item-btn').forEach(btn => {
+      btn.onclick = () => {
+        const selected = btn.dataset.val;
+        if (type === 'app') {
+          $('trAppIn').value = selected;
+        } else {
+          $('trProgIn').value = selected;
+        }
+        modal.style.display = 'none';
+      };
+    });
+  }
+
+  input.oninput = render;
+  render();
+}
+
+$('pickerClose').onclick = () => { $('pickerModal').style.display = 'none'; };
+$('pickerModal').onclick = (e) => { if (e.target === $('pickerModal')) $('pickerModal').style.display = 'none'; };
+$('trAppBrowse').onclick = () => openPicker('app');
+$('trProgBrowse').onclick = () => openPicker('program');
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('pickerModal').style.display !== 'none') $('pickerModal').style.display = 'none'; });
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button[data-tr]'); if(b) trPost(b.dataset.tr,b.dataset.k,true); });
+trLoad();
+async function loadCats(){ try{ const lg='tr'; /* metinler Turkce istenir; sayfa sozlugu (hud-i18n-pages) 12 dile cevirir. Dil dosyasi bu cagridan sonra yuklendigi icin dil burada okunmaz. */ const r=await fetch('/api/permissions/categories?lang='+lg); if(!r.ok) throw 0; const j=await r.json();
+  $('catList').innerHTML=j.categories.map(c=>`<div class="cat" data-cat="${esc(c.id)}"><div class="cat-t"><b>${esc(c.label)}</b><div class="hint">${esc(c.help)}${c.alwaysAsk&&c.canAllow?` · ${esc(c.alwaysAsk)} `+(lg==='tr'?'iş yine her seferinde sorar (geri alınamaz tür)':'still ask every time (irreversible kind)'):''}${c.partial?(lg==='tr'?' · bir kısmı engelli':' · partly blocked'):''}</div></div>
+   <div class="seg" role="group" aria-label="${esc(c.label)}">${['allow','ask','block'].map(s=>`<button type="button" data-s="${s}" aria-pressed="${c.state===s}"${s==='allow'&&!c.canAllow?' disabled title="Bu türdeki işler geri alınamaz; kalıcı izne açılmaz"':''}>${ST[s]}</button>`).join('')}</div></div>`).join('');
+  $('catList').querySelectorAll('.cat').forEach(row=>row.querySelectorAll('button[data-s]').forEach(b=>b.onclick=async()=>{ const s=b.dataset.s, id=row.dataset.cat; if(b.getAttribute('aria-pressed')==='true') return;
+    if(s==='block'&&!(await MergenDialog.confirm(row.querySelector('b').textContent+(lg==='tr'?': Mergen bu türdeki işleri hiç yapmasın mı? İstediğiniz an "Bana sor"a dönebilirsiniz.':': Should Mergen never do this kind of work? You can switch back to "Ask me" any time.'),{danger:true}))) return;
+    try{ const r=await fetch('/api/permissions/category',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,state:s})}); const x=await r.json(); $('msg').textContent=r.ok?'Kaydedildi: '+row.querySelector('b').textContent+' → '+ST[s]+'.':'Yapılamadı: '+(x.code||x.error||''); }catch(e){ $('msg').textContent='Yapılamadı.'; }
+    loadCats(); load(); }));
+}catch(e){ $('catList').innerHTML='<div class="muted" style="margin-top:10px">Liste okunamadı.</div>'; } }
+$('mcTeamBtn').onclick=async()=>{ try{ const r=await fetch('/api/mergen-code/team',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:$('mcTeam').checked,reviewer:$('mcRev').value.trim()||undefined})}); const j=await r.json(); $('msg').textContent=r.ok?'Kaydedildi.':'Yapılamadı: '+(j.error||j.code||''); }catch(e){ $('msg').textContent='Yapılamadı.'; } mcLoad(); };
+mcLoad(); rmLoad(); load(); loadCats();
+</script><script src="/assets/hud-tabs.js" defer></script>
+</body></html>

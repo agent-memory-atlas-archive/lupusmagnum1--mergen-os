@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Voice packs</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,-apple-system,'Segoe UI',system-ui,sans-serif;overflow-x:hidden}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 60px}
+h1{font:600 14px ui-monospace,monospace;letter-spacing:.3em;color:var(--cy);margin:0 0 6px;text-transform:uppercase}
+h2.sec{font:600 11px ui-monospace,monospace;letter-spacing:.2em;color:var(--mu);text-transform:uppercase;margin:26px 0 0}
+.muted{color:var(--mu);font-size:13.5px}
+.banners{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.banner{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid rgba(var(--s-red),.45);border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));font-family:ui-monospace,monospace;letter-spacing:.06em;background:rgba(var(--s-red),.06);font-size:12.5px;max-width:100%;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
+.card{border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));font-family:ui-monospace,monospace;letter-spacing:.06em;background:var(--p);padding:14px 16px;min-width:0;overflow:hidden;overflow-wrap:anywhere}
+.card h3{margin:0 0 8px;font:600 14px Inter,sans-serif}
+.st{display:inline-flex;align-items:center;font:700 10.5px ui-monospace,monospace;letter-spacing:.08em;border-radius:0;clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px));padding:3px 9px;border:1px solid var(--ln);white-space:normal;max-width:100%;line-height:1.35}
+.st.teal{color:var(--cy);border-color:rgba(var(--s-cyan),.5)}.st.amber{color:var(--am);border-color:rgba(var(--s-amber),.5)}.st.crimson{color:var(--rd);border-color:rgba(var(--s-red),.5)}.st.neutral{color:var(--mu)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.meta span{font:500 11.5px ui-monospace,monospace;color:var(--mu);border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px));padding:2px 9px;max-width:100%;overflow-wrap:anywhere}
+.hint{font-size:12.5px;color:var(--mu);margin-top:8px;overflow-wrap:anywhere}
+.en{direction:ltr;text-align:left;unicode-bidi:isolate}
+.tw{overflow-x:auto;margin-top:12px;border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));font-family:ui-monospace,monospace;background:var(--p)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}td,th{border-bottom:1px solid var(--ln);padding:6px 8px;text-align:start;vertical-align:top;overflow-wrap:anywhere}th{color:var(--mu);font-weight:600}
+.empty{margin-top:12px;padding:22px;border:1px dashed var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));font-family:ui-monospace,monospace;text-align:center;color:var(--mu)}
+.err{color:var(--tx);border-left:2px solid rgba(var(--s-red),.75);padding-left:7px}
+</style><script src="/assets/hud-prefs.js"></script><script src="/assets/hud-i18n.js"></script><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>Voice packs</h1>
+<p class="hx-standalone-only"><a href="/">← HUD</a></p>
+<p class="hx-intro">Evaluation of voice packs by language (read-only).</p>
+<p class="muted">Evaluation only. No model was downloaded, installed or run.</p>
+<div class="banners" role="note"><span class="banner">Read-only</span><span class="banner">No install</span><span class="banner">No synthesis</span></div>
+<div id="body" aria-live="polite"><div class="muted" style="margin-top:14px">Loading…</div></div>
+</main>
+<script>
+const LANG=(()=>{ try{ return window.MergenPrefs.load().lang||'en'; }catch(e){ return 'en'; } })(); const T=s=>{ try{ return window.MergenI18n.t(s,LANG); }catch(e){ return s; } };
+try{ if(window.MergenI18n) window.MergenI18n.apply(LANG); }catch(e){}
+const $=id=>document.getElementById(id); const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const badge=(cls,key)=>`<span class="st ${cls}">${esc(T(key))}</span>`; const en=s=>`<span class="en" lang="en">${esc(s)}</span>`;
+const ROLE={kokoro_local:'Active',chatterbox_multilingual:'Experimental provider disabled.',edge_tts:'Edge-TTS disabled'};
+const cell=d=>d==='allowed'?badge('teal','Allowed'):badge('neutral','Blocked');
+function html(s){ return `<div class="grid">${s.providers.map(p=>`<section class="card"><h3>${en(p.displayName)}</h3>
+   <div class="row">${badge(p.providerId==='kokoro_local'?'teal':p.providerId==='edge_tts'?'neutral':'amber',ROLE[p.providerId]||'Candidate')}${badge(p.installed?'teal':'neutral',p.installed?'Installed':'Not installed')}</div>
+   <div class="row"><span>${esc(T('License review'))}:</span>${badge(p.licenseResolved?'teal':'crimson',p.licenseResolved?'Resolved':'Unresolved')}</div>
+   <div class="meta"><span>${en('code '+p.codeLicense)}</span><span>${en('weights '+p.weightsLicense)}</span><span>${en('voices '+p.voiceAssetLicense)}</span></div>
+   <div class="row"><span>${esc(T('Benchmark'))}:</span>${badge('neutral','Not run')}<span class="muted">${esc(T('12-language coverage target'))}: ${p.upstreamTargetCoverage}/12</span></div>
+   ${p.knownRestrictions.length?`<div class="hint"><b>${esc(T('Known restrictions'))}:</b> ${p.knownRestrictions.map(en).join(' · ')}</div>`:''}</section>`).join('')}</div>
+  <h2 class="sec">${esc(T('12-language coverage target'))}</h2>
+  <div class="tw"><table><tr><th>${esc(T('Language'))}</th><th>${esc(T('Upstream support'))}</th><th>${esc(T('Preview'))}</th><th>${esc(T('Assistant'))}</th><th>${esc(T('Video'))}</th></tr>
+   ${s.coverage.map(c=>`<tr><td>${en(c.locale)}</td><td>${c.upstream.map(en).join(', ')||'—'}</td><td>${cell(c.preview)}</td><td>${cell(c.assistant)}</td><td>${cell(c.video)}</td></tr>`).join('')}</table></div>
+  <div class="card" style="margin-top:12px"><div class="row">${badge('teal','Live voice: Supertonic on this PC for replies and videos; Kokoro for Chinese and Hindi')}</div>
+   <div class="meta"><span>${esc(T('Voice cloning disabled'))}</span><span>${esc(T('No fallback to Edge-TTS'))}</span><span>${esc(T('This table is the older evaluation registry; it does not change the live voice.'))}</span></div>
+   <div class="hint">${esc(T('Download, install and offline benchmark need a separate approval.'))}</div></div>`; }
+async function load(){ const B=$('body');
+  try{ const r=await fetch('/api/voice-pack/status'); if(r.status===404){ B.innerHTML=`<div class="empty">${esc(T('Voice Pack Evaluation activates after the next Mergen restart.'))}</div>`; return; }
+    if(!r.ok) throw new Error('HTTP '+r.status); const s=await r.json(); if(!s.ok) throw new Error('registry'); B.innerHTML=html(s);
+  }catch(e){ B.innerHTML=`<div class="empty err">${esc(T('Could not read the voice pack status.'))}</div>`; } }
+load();
+</script></body></html>

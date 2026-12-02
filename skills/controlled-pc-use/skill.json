@@ -1,0 +1,33 @@
+{
+  "name": "controlled-pc-use",
+  "version": "1.0.0",
+  "description": "Kontrollu PC Use durumunu gosterir ve yalnizca izin listesindeki eylemler icin PLAN onerir; her yurutme ayri onay ister.",
+  "risk": "write",
+  "defaultMode": "passive",
+  "requiresApproval": true,
+  "externalEffects": false,
+  "allowedTools": [],
+  "blockedTools": [
+    "youtube_publish",
+    "trade_market",
+    "run_powershell"
+  ],
+  "inputs": [
+    "action: status|propose_edit|propose_browser|propose_screenshot",
+    "path",
+    "content",
+    "url",
+    "steps",
+    "reason"
+  ],
+  "outputs": [
+    "plan ve onay numarasi"
+  ],
+  "evidence": [
+    "pcuse_plans",
+    "pcuse_log",
+    "data/pcuse"
+  ],
+  "rollback": "Duzenlemeler yedekten geri alinir; silme karantinadan geri yuklenir; global kill switch tum oturumlari durdurur.",
+  "testModeBehavior": "block"
+}

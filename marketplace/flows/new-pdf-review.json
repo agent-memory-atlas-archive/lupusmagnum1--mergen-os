@@ -1,0 +1,19 @@
+{
+  "name": "new-pdf-review",
+  "title": "New PDF in Downloads → to-do",
+  "description": "When a new PDF lands in Downloads, adds a to-do to review it. Change the folder or the name match after adding it.",
+  "trigger": {
+    "type": "file_new",
+    "folder": "",
+    "match": ".pdf"
+  },
+  "steps": [
+    {
+      "id": "todo",
+      "tool": "todo_add",
+      "args": {
+        "text": "Review the new PDF: {{trigger.name}}"
+      }
+    }
+  ]
+}

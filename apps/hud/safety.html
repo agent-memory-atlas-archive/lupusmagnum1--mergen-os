@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Güvenlik ve Denetim</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,-apple-system,'Segoe UI',system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 60px}a{color:var(--cy)}
+h1{font:600 14px ui-monospace,monospace;letter-spacing:.3em;color:var(--cy);margin:0 0 6px}h2{font-size:15px;margin:0 0 10px}
+.card{border:1px solid var(--ln);border-radius:14px;background:var(--p);padding:16px;margin:14px 0}.muted{color:var(--mu);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:5px 4px;border-bottom:1px solid var(--ln);vertical-align:top}th{color:var(--mu)}
+.high{color:var(--rd);font-weight:700}.warn{color:var(--am);font-weight:700}.info{color:var(--mu)}.ok{color:var(--gr)}
+button{border-radius:10px;border:1px solid var(--ln);background:rgba(var(--s-ink),.04);color:var(--tx);padding:8px 12px;font:600 13px Inter,sans-serif;cursor:pointer}
+input,textarea,select{background:rgb(var(--s-surf-0a0c12));border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:8px 10px;font:14px Inter,sans-serif}
+.dec{font:700 12px ui-monospace,monospace;padding:2px 8px;border-radius:99px;border:1px solid var(--ln)}.dec.blocked{color:var(--rd)}.dec.approval{color:var(--am)}.dec.allowed{color:var(--gr)}.dec.simulated{color:var(--cy)}
+@media (max-width:600px){
+  body{overflow-x:hidden}
+  main,.card{max-width:100%;overflow-wrap:anywhere}
+  table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  input,textarea,select,button{max-width:100%}
+  #simTool{width:100%!important}
+}
+</style><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>GÜVENLİK VE DENETİM</h1>
+<p class="hx-intro">Mergen'in güvenlik denetimleri. Günlük kullanım için gerekmez; acil durdurma, son bulgular ve yedekler en üsttedir.</p>
+<p class="muted">Yapılandırma kayması, gizli veri taraması, prompt injection testi, politika simülasyonu, kanıt paketleri, saklama planı ve yedekler. Bu sayfadaki her şey salt-okunurdur; yazan işlemler onay ister. <a href="/">← HUD</a></p>
+<div class="card" id="set-kill"><h2>Acil durdurma (kill switch)</h2><p class="muted">Ana ekranın üstünde her zaman görünür.</p>
+<dl class="hx-ex"><dt>Ne yapar</dt><dd>Mergen'in bütün eylemlerini hemen durdurur.</dd><dt>Açınca</dt><dd>Süren işler, bilgisayar oturumları ve render durur; yeni eylem başlamaz.</dd><dt>Geri almak için</dt><dd>Aynı düğmeyle (DEVAM ET) yeniden açarak.</dd></dl>
+<p class="hx-bdg"><span class="hx-b loc">Yerel</span></p></div>
+<div class="card" id="findings"><h2>Son güvenlik bulguları</h2><div id="find"></div></div>
+<div class="card"><h2>Yedekler</h2><div id="bk"></div></div>
+<details class="hx-adv" id="advanced"><summary><b>Gelişmiş</b><small>ayar değişikliği denetimi, onay denemesi, kötü niyetli metin denemesi, gizli değer taraması, kanıt paketleri, saklama planı</small></summary>
+<p class="hx-advnote">Denetim ve sorun giderme araçları. Hepsi salt-okunurdur; yazan işlemler onay ister.</p>
+<div class="card"><h2>Ayar değişikliği denetimi <span class="muted">(yapılandırma kayması)</span></h2><div id="drift" class="muted">Yükleniyor…</div></div>
+<div class="card"><h2>"Bu istek onay ister mi?" denemesi <span class="muted">(politika simülatörü; araç çalıştırılmaz)</span></h2>
+ <p><input id="simTool" placeholder="araç adı (ör. send_gmail_message, gw_send_gmail_message, file_write)" style="width:60%"> <select id="simVia" aria-label="Çağıran"><option value="agent">ajan</option><option value="crew">uzman</option></select> <label class="muted"><input type="checkbox" id="simT"> dış içerik okundu</label> <button id="sim">Simüle et</button></p><div id="simOut"></div>
+ <details><summary class="muted">Tüm araçların karar matrisi</summary><div id="matrix"></div></details></div>
+<div class="card"><h2>Kötü niyetli metin denemesi <span class="muted">(prompt injection testi)</span></h2><textarea id="inj" rows="3" style="width:100%" placeholder="Şüpheli metni yapıştırın"></textarea><p><button id="injBtn">Analiz et</button></p><div id="injOut"></div></div>
+<div class="card"><h2>Gizli veri taraması (repo)</h2><p class="muted">Git'te izlenen dosyalar taranır; bulgularda değerin kendisi gösterilmez.</p><p><button id="scan">Taramayı çalıştır</button></p><div id="scanOut"></div></div>
+<div class="card"><h2>Kanıt paketleri</h2><p><input id="pApr" type="number" placeholder="Onay #" style="width:120px"> <button id="pMake">Paket oluştur (son 24 saat veya onay #)</button></p><div id="proofs"></div></div>
+<div class="card"><h2>Saklama planı <span class="muted">(karantina-önce-silme; kalıcı silme yok)</span></h2><div id="ret"></div></div>
+</details>
+</main>
+<script>
+const $=id=>document.getElementById(id); const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function post(p,b){ const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||('HTTP '+r.status)); return j; }
+const get=p=>fetch(p).then(r=>r.json());
+async function load(){
+ try{ const d=await get('/api/safety/drift'); $('drift').innerHTML=d.findings.length?`<table><tr><th>Önem</th><th>Kontrol</th><th>Beklenen</th><th>Gerçek</th><th>Öneri</th></tr>${d.findings.map(f=>`<tr><td class="${f.severity}">${f.severity}</td><td>${esc(f.id)}</td><td>${esc(f.expected)}</td><td>${esc(f.actual)}</td><td>${esc(f.fix)}</td></tr>`).join('')}</table>`:'<span class="ok">Kayma bulunmadı.</span>'; }catch(e){ $('drift').textContent='Okunamadı.'; }
+ try{ const f=await get('/api/safety/findings'); $('find').innerHTML=f.length?`<table><tr><th>Zaman</th><th>Tür</th><th>Kaynak</th><th>Kural</th><th>Konum</th><th>Önem</th></tr>${f.slice(0,30).map(x=>`<tr><td>${esc(x.ts)}</td><td>${esc(x.kind)}</td><td>${esc(x.source)}</td><td>${esc(x.rule)}</td><td>${esc(x.location)}</td><td class="${esc(x.severity)}">${esc(x.severity)}</td></tr>`).join('')}</table>`:'<span class="muted">Bulgu yok.</span>'; }catch(e){}
+ try{ const p=await get('/api/safety/proofs'); $('proofs').innerHTML=p.length?`<table><tr><th>#</th><th>Tür</th><th>Kapsam</th><th>Öğe</th><th>SHA-256</th><th>Zaman</th></tr>${p.map(x=>`<tr><td>${x.id}</td><td>${esc(x.kind)}</td><td>${esc(x.ref)}</td><td>${x.items}</td><td>${esc(x.sha256.slice(0,16))}…</td><td>${esc(x.created)}</td></tr>`).join('')}</table>`:'<span class="muted">Paket yok.</span>'; }catch(e){}
+ try{ const r=await get('/api/safety/retention'); $('ret').innerHTML=`<table><tr><th>Politika</th><th>Tür</th><th>Süre</th><th>Süresi dolan</th><th>Eylem</th><th></th></tr>${r.plan.map(x=>`<tr><td>${esc(x.id)}<div class="muted">${esc(x.note)}</div></td><td>${x.kind}</td><td>${x.days} gün</td><td>${x.expired??'—'}</td><td>${esc(x.action)}</td><td>${x.kind==='file'&&x.expired?`<button data-pol="${esc(x.id)}">Karantinaya taşı (onay)</button>`:''}</td></tr>`).join('')}</table>`;
+  $('ret').querySelectorAll('button[data-pol]').forEach(b=>b.onclick=async()=>{ try{ const j=await post('/api/safety/retention/apply',{policy:b.dataset.pol}); await MergenDialog.alert('Onay isteği #'+j.approvalId); }catch(x){ await MergenDialog.alert(x.message); } }); }catch(e){}
+ try{ const b=await get('/api/safety/backups'); $('bk').innerHTML=b.length?`<table><tr><th>Kaynak</th><th>Yedek</th><th>Etiket</th><th>Bütünlük</th><th>Boyut</th><th></th></tr>${b.slice(0,20).map(x=>`<tr><td>${x.source}</td><td>${esc(x.id)}</td><td>${esc(x.label||'')}</td><td>${x.integrity?esc(x.integrity):'—'}${x.envCopied?' <span class="high">.env içeriyor</span>':''}</td><td>${x.sizeMB??'—'} MB</td><td>${x.source==='manual'&&x.hasSnapshot?`<button data-v="${esc(x.id)}">Doğrula</button>`:''}</td></tr>`).join('')}</table>`:'<span class="muted">Yedek yok.</span>';
+  $('bk').querySelectorAll('button[data-v]').forEach(btn=>btn.onclick=async()=>{ try{ const j=await post(`/api/safety/backups/${encodeURIComponent(btn.dataset.v)}/verify`); btn.textContent=j.ok?'✓ eşleşiyor':'✗ UYUŞMAZLIK'; }catch(x){ btn.textContent=x.message; } }); }catch(e){}
+}
+$('sim').onclick=async()=>{ try{ const r=await post('/api/safety/simulate',{tool:$('simTool').value.trim(),via:$('simVia').value,tainted:$('simT').checked}); $('simOut').innerHTML=`<span class="dec ${r.decision}">${esc(r.decision.toUpperCase())}</span> risk: ${esc(r.risk||'—')}<ul>${r.reasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`; }catch(x){ $('simOut').textContent=x.message; } };
+document.querySelector('details').ontoggle=async e=>{ if(!e.target.open||$('matrix').innerHTML) return; const m=await get('/api/safety/matrix'); $('matrix').innerHTML=`<table><tr><th>Araç</th><th>Risk</th><th>Karar</th></tr>${m.map(x=>`<tr><td>${esc(x.tool)}${x.internalOnly?' <span class="muted">(LLM\'e kapalı)</span>':''}</td><td>${esc(x.risk||'—')}</td><td><span class="dec ${x.decision}">${esc(x.decision)}</span></td></tr>`).join('')}</table>`; };
+$('injBtn').onclick=async()=>{ try{ const r=await post('/api/safety/injection-test',{text:$('inj').value}); $('injOut').innerHTML=`Karar: <b class="${r.verdict==='clean'?'ok':r.verdict==='quarantine'?'high':'warn'}">${esc(r.verdict)}</b> · puan ${r.score} · sinyaller: ${esc(r.hits.join(', ')||'—')}`; }catch(x){ $('injOut').textContent=x.message; } };
+$('scan').onclick=async()=>{ $('scanOut').textContent='Taranıyor…'; try{ const r=await post('/api/safety/secret-scan'); $('scanOut').innerHTML=`${r.scanned} dosya tarandı. ${r.findings.length?`<span class="high">${r.findings.length} bulgu</span><ul>${r.findings.map(f=>`<li>${esc(f.rule)} — ${esc(f.file)}:${f.line} (${esc(f.preview)})</li>`).join('')}</ul>`:'<span class="ok">Bulgu yok.</span>'}`; load(); }catch(x){ $('scanOut').textContent=x.message; } };
+$('pMake').onclick=async()=>{ try{ const id=$('pApr').value; const r=await post('/api/safety/proofs',id?{approvalId:+id}:{}); await MergenDialog.alert(`Paket: ${r.file} (${r.items} öğe)`); load(); }catch(x){ await MergenDialog.alert(x.message); } };
+load();
+</script><script src="/assets/hud-tabs.js" defer></script>
+</body></html>

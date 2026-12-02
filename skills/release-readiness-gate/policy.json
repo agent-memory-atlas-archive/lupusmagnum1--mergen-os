@@ -1,0 +1,13 @@
+{
+  "allowedModules": [
+    "services/devops/repo-guardian",
+    "services/devops/release-gate",
+    "services/core/config-drift"
+  ],
+  "network": false,
+  "fsWrite": false,
+  "cloudLLM": false,
+  "budgetUSD": 0,
+  "maxRunMs": 90000,
+  "scopes": []
+}

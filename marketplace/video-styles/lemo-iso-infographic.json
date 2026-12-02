@@ -1,0 +1,47 @@
+{
+  "id": "lemo-iso-infographic",
+  "name": {
+    "tr": "İzometrik bilgi grafiği",
+    "en": "Isometric Infographic"
+  },
+  "family": "cinematic",
+  "category": "Information & Keynote",
+  "fitsTypes": [
+    "code_anim",
+    "chart",
+    "diagram"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": null,
+  "motion": "Nothing moves without a line leading it: a route line is drawn slightly ahead, a leader grows before an inset opens, a cut line draws before a skin slides away. Cutaway: cut line (~0.3 s) → the near skin slides out along its normal and fades (~0.35 s, ease-out) → hatched section rims fade in over the last part. Isotype fill: icons pop with a back-ease (overshoot), one per subdivision of the beat; count-up numbers run over the same span.",
+  "camera": "A vocabulary, not a route. The camera is a world centre plus a log-interpolated zoom k (px per unit); the projection never changes. Opening and ending come from the topic.",
+  "typography": "One geometric sans (e.g. Jost): titles 600 all caps with ~0.12 em tracking, numbers 400 large (~44 px), units at half size. All text has a ~7 px halo in the ground colour so it reads over any block. Label pins: dot (ink ring, pale fill) → vertical leader → horizontal rule → text. Pins point up or down, left or right, chosen per station so labels never cover the subject.",
+  "do": [
+    "Flat, true isometric. No perspective, no outlines on solids; shapes are separated only by the three tones of each face. The projection never rotates or tilts.",
+    "Infographic furniture is part of the picture: leader lines, label pins, dashed cut lines, hatched section faces, tracking rings, a legend, a route line all live in the world.",
+    "Numbers are built from icons (Isotype), and they add up.",
+    "A diorama: the system sits on a floating board or plinth with a visible cross-section at its edges, on a pale ground."
+  ],
+  "avoid": [
+    "Not low-poly 3D (no perspective, no lighting beyond three face tones), not a flat 2D explainer (everything has isometric depth), not a blueprint (colour blocks, not line drawings on blue).",
+    "Newell normals depend on vertex order: faces get culled as back faces → give every face an outward hint and flip the normal to match before culling.",
+    "Painter sorting breaks on composites → draw them as one ordered item; add depth bias for overhangs.",
+    "Semi-transparent moving solids look like ghosts → motion only, no alpha."
+  ],
+  "uses": [
+    "Process explainers",
+    "Supply chains",
+    "Annual reports"
+  ],
+  "promptBlock": "A system diagram comes alive: an isometric diorama of flat three-tone blocks, thin ink labels and Isotype numbers, where things open up to show their insides and the numbers are drawn, not stated. Look: Flat, true isometric. No perspective, no outlines on solids; shapes are separated only by the three tones of each face. The projection never rotates or tilts. Infographic furniture is part of the picture: leader lines, label pins, dashed cut lines, hatched section faces, tracking rings, a legend, a route line all live in the world. Numbers are built from icons (Isotype), and they add up. Colour: A pale neutral ground (cream, paper grey or pale blue) and 5–7 flat hues, each with its three tones; one ink colour. Colour codes meaning, the way a legend does: one hue per material or role (water is always the same blue, the subject always its hue). Never reuse a hue for two meanings. Motion: Nothing moves without a line leading it: a route line is drawn slightly ahead, a leader grows before an inset opens, a cut line draws before a skin slides away.",
+  "source": {
+    "repo": "lemomo-ai/lemo-opuscar",
+    "path": "styles/iso-infographic/STYLE.md",
+    "commit": "143f387ad774525dc9abc0ff05fb5f4bfbaa5f02",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 LemoLab"
+  }
+}

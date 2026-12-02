@@ -1,0 +1,24 @@
+{
+  "name": "invoice-mail-brief",
+  "title": "Invoice e-mail → short brief",
+  "description": "When a Gmail message looks like an invoice or receipt, sends you who it is from, the amount and the due date. Messages that are not invoices end quietly.",
+  "trigger": {
+    "type": "mail_new",
+    "query": "subject:(invoice OR receipt OR fatura OR makbuz)"
+  },
+  "steps": [
+    {
+      "id": "facts",
+      "ai": "Below is a new e-mail. If it is not an invoice, bill or receipt, reply with the single word NONE. Otherwise reply in at most four lines: vendor, amount with currency, due date (or 'no due date'), and what it is for.\n\nFrom: {{trigger.from}}\nSubject: {{trigger.subject}}\n{{trigger.body}}"
+    },
+    {
+      "id": "none",
+      "stop": "Not an invoice, nothing to do.",
+      "when": { "ref": "facts", "op": "equals", "value": "NONE" }
+    },
+    {
+      "id": "brief",
+      "ai": "Turn this into a one-line reminder starting with 'Invoice:'.\n\n{{facts}}"
+    }
+  ]
+}

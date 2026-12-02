@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script>
+<link rel="stylesheet" href="/assets/hud-theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Hızlı Araçlar & Yapım Günlüğü</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14.5px/1.5 Inter,-apple-system,'Segoe UI',system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:26px 18px 60px}a{color:var(--cy)}
+h1{font:600 15px ui-monospace,monospace;letter-spacing:.3em;color:var(--cy);margin:0 0 6px}h2{font-size:16px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card{border:1px solid var(--ln);border-radius:14px;background:var(--p);padding:18px;margin:16px 0}
+.muted{color:var(--mu);font-size:13px}.hint{color:var(--mu);font-size:12.5px;margin-top:6px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button{border-radius:9px;border:1px solid var(--ln);background:rgba(var(--s-ink),.05);color:var(--tx);padding:8px 14px;font:500 13px Inter,sans-serif;cursor:pointer;transition:all .15s}
+button:hover{background:rgba(var(--s-ink),.12);border-color:rgba(var(--s-ink),.25)}
+button.pri{background:rgba(var(--s-cyan),.14);border-color:rgba(var(--s-cyan),.45);color:var(--cy);font-weight:600}
+button.pri:hover{background:rgba(var(--s-cyan),.25);border-color:var(--cy)}
+input,textarea{background:rgb(var(--s-surf-0a0c12));border:1px solid var(--ln);color:var(--tx);border-radius:9px;padding:8px 12px;font:14px Inter,sans-serif;width:100%}
+pre{background:rgb(var(--s-surf-080a0f));border:1px solid var(--ln);border-radius:10px;padding:12px;white-space:pre-wrap;font:12.5px/1.45 ui-monospace,monospace;color:var(--tx);max-height:280px;overflow:auto}
+.badge{display:inline-block;padding:2px 7px;border-radius:6px;font:600 11px ui-monospace,monospace;border:1px solid var(--ln)}
+.badge.ok{color:var(--gr);border-color:rgba(var(--s-green),.3);background:rgba(var(--s-green),.1)}
+.grid-btns{display:grid;grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));gap:10px;margin-top:12px}
+.grid-btns button{display:flex;align-items:center;gap:8px;padding:12px 14px;text-align:left;height:auto}
+</style>
+<link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>Hızlı araçlar ve yapım günlüğü</h1>
+<p class="muted">Video, ses ve belgeler için internetsiz küçük araçlar; bir de Mergen'in yapım günlüğünden sosyal medya taslakları. <a href="/">← HUD</a> · <a href="/social">Sosyal Taslaklar</a> · <a href="/approvals">Onaylar</a></p>
+
+<!-- 1. Video ve ses araclari -->
+<div class="card">
+  <h2>Video ve ses araçları</h2>
+  <p class="muted">Bilgisayarınızdaki herhangi bir videodan sesi ayırın, 9:16 Shorts kırpın, videoyu sıkıştırın veya altyazı çıkarın. Dosyalar internete yüklenmez; bu bilgisayarda işlenir.</p>
+
+  <!-- Dosya Seçimi: Göz At, Sürükle Bırak ve Mevcut Ekler -->
+  <div style="margin-top:14px;background:rgb(var(--s-surf-080a0f));border:1px solid var(--ln);border-radius:10px;padding:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font:600 12px ui-monospace,monospace;color:var(--cy);letter-spacing:.08em">İşlenecek dosya</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="file" id="toolFileInput" accept="video/*,audio/*,image/*,.mp4,.mov,.mkv,.avi,.webm,.mp3,.wav,.m4a,.ogg,.flac,.aac,.pdf,.docx,.txt" aria-label="İşlenecek araç dosyası" hidden>
+        <button type="button" class="pri" id="btnBrowseFile" style="padding:6px 14px;font-size:12px">📁 Göz At (PC'den Seç)</button>
+        <button type="button" id="btnExistingAttach" style="padding:6px 12px;font-size:12px">📋 Mevcut Eklerden</button>
+        <button type="button" id="btnManualPathToggle" style="padding:6px 10px;font-size:11px;color:var(--mu)" title="Manuel dosya yolu gir">✏️ Yol Gir</button>
+      </div>
+    </div>
+
+    <!-- Sürükle Bırak / Seçilen Dosya Kartı -->
+    <div id="toolDropzone" style="min-height:78px;padding:12px;background:rgba(var(--s-ink),.02);border:1px dashed var(--ln);border-radius:8px;display:flex;align-items:center;justify-content:center;transition:all .18s;cursor:pointer">
+      <div id="toolDropEmpty" style="text-align:center;pointer-events:none">
+        <div style="font-size:22px;margin-bottom:4px" aria-hidden="true">🎬 / 🎵</div>
+        <div style="font-weight:500;font-size:13px;color:var(--tx)">Videoyu veya ses dosyasını buraya sürükleyip bırakın ya da "Göz At" butonuna tıklayın</div>
+        <div class="muted" style="font-size:11.5px;margin-top:3px">Dosya ismi yazmanıza gerek yoktur; bilgisayarınızdan doğrudan seçebilir veya bırakabilirsiniz.</div>
+      </div>
+      <div id="toolDropActive" style="display:none;width:100%;align-items:center;gap:12px;flex-wrap:wrap">
+        <span id="toolFileIcon" style="font-size:26px" aria-hidden="true">🎬</span>
+        <div style="flex:1;min-width:180px">
+          <div id="toolFileName" style="font:700 13px ui-monospace,monospace;color:var(--tx)">dosya.mp4</div>
+          <div id="toolFileMeta" class="muted" style="font-size:11.5px;margin-top:2px">0 MB</div>
+        </div>
+        <div id="toolPreviewContainer" style="max-height:80px;display:flex;align-items:center"></div>
+        <button type="button" id="btnRemoveFile" style="padding:5px 12px;font-size:11.5px;color:var(--rd);border-color:rgba(var(--s-red),.35)">✕ Dosyayı Değiştir / Kaldır</button>
+      </div>
+    </div>
+
+    <!-- Manuel Yol Girişi (Gizlenebilir) -->
+    <div id="manualPathBox" style="margin-top:10px;display:none">
+      <input id="fPath" placeholder="Dosya tam yolu veya ek ID'si (ör: E:\MERGEN\kayit.mp4 veya attachment ID)" aria-label="Dosya yolu">
+    </div>
+  </div>
+
+  <div class="grid-btns" style="margin-top:14px">
+    <button type="button" id="btnAudio" class="pri" style="background:rgba(var(--s-cyan),.18);border-color:var(--cy)">🎵 Sesi Ayır (MP3/WAV)</button>
+    <button type="button" id="btnShorts" class="pri" style="background:rgba(var(--s-green),.18);border-color:var(--gr);color:var(--gr)">📱 9:16 Dikey Shorts Yap (Kırp)</button>
+    <button type="button" id="btnSrt">🎙️ Altyazı &amp; Metin (.SRT/.VTT)</button>
+    <button type="button" id="btnCompress">🗜️ Videoyu Sıkıştır (%50+)</button>
+    <button type="button" id="btnGif">🎞️ Klipten GIF Yap</button>
+    <button type="button" id="btnOcr">📄 Belge / PDF Metni Oku</button>
+  </div>
+  <div id="toolResult" style="margin-top:14px" hidden>
+    <div class="row" style="justify-content:space-between">
+      <b>Sonuç:</b>
+      <span id="toolStatus" class="badge ok">Tamamlandı</span>
+    </div>
+    <pre id="toolOut"></pre>
+  </div>
+</div>
+
+<!-- 2. Son Üretilen Dosyalar -->
+<div class="card">
+  <h2>Son üretilen dosyalar</h2>
+  <div id="fileList" class="muted">Yükleniyor…</div>
+</div>
+
+<!-- 3. Yapım Günlüğü & Sosyal Medya (Build in Public) -->
+<div class="card">
+  <h2>Yapım günlüğü (X ve LinkedIn taslakları)</h2>
+  <p class="muted">Mergen'in ilk gününden bugüne tüm tarihini ve son 7 günlük operasyonlarını tarayarak X (Twitter) ve LinkedIn için şeffaf, metrikli geliştirme günlüğü üretir.</p>
+
+  <!-- Sekmeler -->
+  <div class="row" style="margin:14px 0 16px;border-bottom:1px solid var(--ln);padding-bottom:10px;gap:8px">
+    <button type="button" class="pri" id="tabBipAll">📜 Sıfırdan Bugüne (Her 5 Günlük Seri)</button>
+    <button type="button" id="tabBipWeekly">📊 Son 7 Günlük Özet</button>
+  </div>
+
+  <!-- A. Sıfırdan Bugüne: 5 Günlük Yolculuk Serisi -->
+  <div id="viewBipAll">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <div class="muted">Mergen'in ilk commitinden (17 Eylül 2026) bugüne her 5 günlük dönemi kapsayan 9 bölümlük şeffaf yapım serisi.</div>
+      <div class="row" style="gap:8px">
+        <button type="button" class="pri" id="btnSaveAllX">⚡ Tümünü X Dizisi Olarak Kaydet (9 Bölüm)</button>
+        <button type="button" id="btnSaveAllLi">💼 Tümünü LinkedIn Dizisi Olarak Kaydet</button>
+      </div>
+    </div>
+    <div id="periodsLoading" class="muted">Tarihsel veriler ve commitler taranıyor…</div>
+    <div id="periodsContainer" style="display:flex;flex-direction:column;gap:14px"></div>
+  </div>
+
+  <!-- B. Son 7 Günlük Özet -->
+  <div id="viewBipWeekly" hidden>
+    <div class="row" style="margin-top:6px">
+      <button type="button" class="pri" id="btnGenBip">✨ Son 7 Günün Taslağını Üret</button>
+      <span id="bipStat" class="muted"></span>
+    </div>
+    <div id="bipBox" style="margin-top:16px" hidden>
+      <div style="margin-bottom:12px">
+        <b>🐦 X (Twitter) Thread Taslağı:</b>
+        <pre id="bipX"></pre>
+        <button type="button" class="pri" id="btnSaveX" style="margin-top:6px">🚀 X Taslağını Sosyal Taslaklara Kaydet</button>
+      </div>
+      <div style="margin-top:16px">
+        <b>💼 LinkedIn Gönderi Taslağı:</b>
+        <pre id="bipLi"></pre>
+        <button type="button" class="pri" id="btnSaveLi" style="margin-top:6px">🚀 LinkedIn Taslağını Sosyal Taslaklara Kaydet</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Attachment Selector Modal -->
+<div id="attModal" style="position:fixed;inset:0;background:rgba(var(--s-shade),.85);backdrop-filter:blur(8px);display:none;place-items:center;z-index:9999;padding:16px" onclick="if(event.target===this)closeAttModal()">
+  <div style="width:min(680px,94vw);max-height:85vh;background:rgb(var(--s-surf-0c0f16));border:1px solid var(--ln);border-radius:12px;display:flex;flex-direction:column;overflow:hidden">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--ln)">
+      <b style="font-size:14px;color:var(--tx)">📋 Mevcut Eklerden Dosya Seç</b>
+      <button type="button" onclick="closeAttModal()" aria-label="Kapat" title="Kapat" style="padding:2px 8px;font-size:14px;border-radius:50%">✕</button>
+    </div>
+    <div id="attModalList" style="padding:14px;overflow-y:auto;max-height:60vh">
+      <div class="muted">Yükleniyor…</div>
+    </div>
+  </div>
+</div>
+
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let currentToolFile = null;
+
+function formatSize(b) {
+  if (!b) return '';
+  return b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
+}
+
+function setToolFile(fileInfo, fileObj = null) {
+  currentToolFile = { ...fileInfo, fileObj };
+  $('fPath').value = fileInfo.id || fileInfo.path || fileInfo.name;
+  
+  $('toolDropEmpty').style.display = 'none';
+  $('toolDropActive').style.display = 'flex';
+  
+  const ext = (fileInfo.name || '').split('.').pop().toLowerCase();
+  const isVideo = ['mp4', 'mov', 'mkv', 'avi', 'webm'].includes(ext);
+  const isAudio = ['mp3', 'wav', 'm4a', 'ogg', 'flac', 'aac', 'opus', 'wma'].includes(ext);
+  
+  $('toolFileIcon').textContent = isVideo ? '🎬' : (isAudio ? '🎵' : '📄');
+  $('toolFileName').textContent = fileInfo.name || 'dosya';
+  $('toolFileMeta').textContent = (fileInfo.size ? formatSize(fileInfo.size) : (fileInfo.bytes ? formatSize(fileInfo.bytes) : '')) + (fileInfo.id ? ' · Ek ID: ' + fileInfo.id : '');
+  
+  const preview = $('toolPreviewContainer');
+  preview.innerHTML = '';
+  if (fileObj && window.URL && window.URL.createObjectURL) {
+    try {
+      const objUrl = window.URL.createObjectURL(fileObj);
+      if (isVideo) {
+        const vid = document.createElement('video');
+        vid.src = objUrl;
+        vid.controls = true;
+        vid.style.cssText = 'height:54px;max-width:140px;border-radius:4px;background:#000';
+        preview.appendChild(vid);
+      } else if (isAudio) {
+        const aud = document.createElement('audio');
+        aud.src = objUrl;
+        aud.controls = true;
+        aud.style.cssText = 'height:30px;max-width:180px';
+        preview.appendChild(aud);
+      }
+    } catch (_) {}
+  }
+}
+
+function clearToolFile() {
+  currentToolFile = null;
+  $('fPath').value = '';
+  $('toolDropEmpty').style.display = 'block';
+  $('toolDropActive').style.display = 'none';
+  $('toolPreviewContainer').innerHTML = '';
+}
+
+async function uploadToolFile(file) {
+  if (!file) return;
+  $('toolDropEmpty').innerHTML = `<div style="font-size:13px;color:var(--cy)">⏳ ${esc(file.name)} sisteme yükleniyor…</div>`;
+  try {
+    const res = await fetch('/api/attach', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/octet-stream',
+        'X-File-Name': encodeURIComponent(file.name)
+      },
+      body: file
+    });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.code || 'ATTACH_FAILED');
+    setToolFile({ id: j.id, name: j.name, size: j.bytes }, file);
+  } catch (err) {
+    clearToolFile();
+    MergenDialog.alert('Dosya yüklenemedi: ' + err.message);
+  }
+}
+
+// Göz At butonu & file input
+$('btnBrowseFile').onclick = () => $('toolFileInput').click();
+$('toolFileInput').onchange = () => {
+  const f = $('toolFileInput').files[0];
+  $('toolFileInput').value = '';
+  if (f) uploadToolFile(f);
+};
+
+// Sürükle Bırak
+const dropzone = $('toolDropzone');
+dropzone.ondragover = e => { e.preventDefault(); dropzone.style.borderColor = 'var(--cy)'; dropzone.style.background = 'rgba(40,217,236,.06)'; };
+dropzone.ondragleave = () => { dropzone.style.borderColor = 'var(--ln)'; dropzone.style.background = 'rgba(255,255,255,.02)'; };
+dropzone.ondrop = e => {
+  e.preventDefault();
+  dropzone.style.borderColor = 'var(--ln)';
+  dropzone.style.background = 'rgba(255,255,255,.02)';
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+    uploadToolFile(e.dataTransfer.files[0]);
+  }
+};
+dropzone.onclick = e => {
+  if (!currentToolFile && e.target !== $('btnRemoveFile')) {
+    $('toolFileInput').click();
+  }
+};
+
+$('btnRemoveFile').onclick = e => {
+  e.stopPropagation();
+  clearToolFile();
+};
+
+$('btnManualPathToggle').onclick = () => {
+  const b = $('manualPathBox');
+  b.style.display = b.style.display === 'none' ? 'block' : 'none';
+};
+
+// Mevcut ekler modalı
+async function openAttModal() {
+  const m = $('attModal');
+  const l = $('attModalList');
+  l.innerHTML = '<div class="muted">Ekler taranıyor…</div>';
+  m.style.display = 'grid';
+  try {
+    const res = await api('/api/attachments');
+    const items = res.attachments || [];
+    if (!items.length) {
+      l.innerHTML = '<div class="muted">Henüz sisteme yüklenmiş dosya yok. "Göz At" butonu ile bilgisayarınızdan seçebilirsiniz.</div>';
+      return;
+    }
+    l.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px">${items.map(a => {
+      const isVid = a.kind === 'video';
+      const isAud = a.kind === 'audio';
+      const icon = isVid ? '🎬' : (isAud ? '🎵' : '📄');
+      return `<div class="card" role="button" tabindex="0" style="padding:10px;cursor:pointer;margin:0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="selectFromExisting('${a.id}','${esc(a.name)}',${a.bytes||0})">
+        <div style="font:700 12px ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${icon} ${esc(a.name)}</div>
+        <div class="muted" style="font-size:11px;margin-top:4px">${formatSize(a.bytes)} · ID: ${a.id.slice(0,8)}…</div>
+        <button type="button" class="pri" style="margin-top:8px;width:100%;font-size:11px;padding:4px">✓ Bu Dosyayı Seç</button>
+      </div>`;
+    }).join('')}</div>`;
+  } catch (err) {
+    l.innerHTML = `<div class="muted" style="color:var(--rd)">Ekler alınamadı: ${esc(err.message)}</div>`;
+  }
+}
+
+function closeAttModal() {
+  $('attModal').style.display = 'none';
+}
+
+function selectFromExisting(id, name, size) {
+  setToolFile({ id, name, size });
+  closeAttModal();
+}
+
+$('btnExistingAttach').onclick = openAttModal;
+
+async function api(path, body){
+  const r = await fetch(path, body ? { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) } : {});
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error || ('HTTP '+r.status));
+  return j;
+}
+
+function showResult(title, data){
+  $('toolResult').hidden = false;
+  $('toolStatus').textContent = title;
+  $('toolOut').textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+  loadFiles();
+}
+
+async function runAction(name, fn){
+  const f = $('fPath').value.trim();
+  if(!f) return MergenDialog.alert('Lütfen önce bir dosya yolu girin.');
+  $('toolResult').hidden = false;
+  $('toolStatus').textContent = 'İşleniyor…';
+  $('toolOut').textContent = `${name} çalıştırılıyor (yerel motor)…`;
+  try {
+    const res = await fn(f);
+    showResult('Tamamlandı', res);
+  } catch(e) {
+    showResult('Hata', { error: e.message });
+  }
+}
+
+// 1. Transkripsiyon
+$('btnSrt').onclick = () => runAction('Transkripsiyon (Faster-Whisper)', f => api('/api/tools/transcribe', { file: f }));
+// 2. Ses Ayir
+$('btnAudio').onclick = () => runAction('Ses Ayırma', f => api('/api/tools/convert', { file: f, action: 'extract_audio' }));
+// 3. Sikistir
+$('btnCompress').onclick = () => runAction('Video Sıkıştırma', f => api('/api/tools/convert', { file: f, action: 'compress_video' }));
+// 4. GIF
+$('btnGif').onclick = () => runAction('GIF Üretimi', f => api('/api/tools/convert', { file: f, action: 'make_gif', options: { duration: 4 } }));
+// 5. Shorts
+$('btnShorts').onclick = () => runAction('9:16 Shorts Kırpma', f => api('/api/tools/convert', { file: f, action: 'crop_9_16' }));
+// 6. OCR
+$('btnOcr').onclick = () => runAction('Belge / PDF OCR', f => api('/api/tools/ocr', { file: f }));
+
+// Dosya Listesi
+async function loadFiles(){
+  try {
+    const r = await api('/api/tools/files');
+    if(!r.files || !r.files.length) {
+      $('fileList').innerHTML = '<span class="muted">Henüz üretilen bir hızlı araç dosyası yok.</span>';
+      return;
+    }
+    $('fileList').innerHTML = r.files.map(f => `
+      <div class="row" style="padding:6px 0;border-bottom:1px solid var(--ln);font-size:13px">
+        <span style="font-weight:600;color:var(--cy)">${esc(f.name)}</span>
+        <span class="muted">(${(f.size/1024).toFixed(1)} KB)</span>
+        <span class="muted" style="margin-left:auto">${new Date(f.mtime).toLocaleTimeString()}</span>
+      </div>
+    `).join('');
+  } catch(e) {
+    $('fileList').textContent = 'Dosyalar listelenemedi: ' + e.message;
+  }
+}
+
+// Build-in-Public
+let currentBip = null;
+$('btnGenBip').onclick = async () => {
+  $('btnGenBip').disabled = true;
+  $('bipStat').textContent = 'Son 7 günün denetim ve onay logları taranıyor…';
+  try {
+    const res = await api('/api/operator/build-in-public/generate', {});
+    currentBip = res;
+    $('bipBox').hidden = false;
+    $('bipX').textContent = res.xThread.join('\n\n---\n\n');
+    $('bipLi').textContent = res.linkedInPost;
+    $('bipStat').textContent = `Özet başarıyla üretildi (${res.metrics.totalAudit} eylem, %${res.metrics.successRate} başarı).`;
+  } catch(e) {
+    MergenDialog.alert('Hata: ' + e.message);
+    $('bipStat').textContent = '';
+  } finally {
+    $('btnGenBip').disabled = false;
+  }
+};
+
+$('btnSaveX').onclick = async () => {
+  if(!currentBip) return;
+  try {
+    await api('/api/operator/build-in-public/save-draft', {
+      title: 'Haftalık Yapım Günlüğü (X Thread)',
+      content: currentBip.xThread.join('\n\n---\n\n'),
+      platform: 'x'
+    });
+    MergenDialog.alert('X Thread taslağı Sosyal Taslaklar sayfasına kaydedildi! Onaylar veya Sosyal sayfasından yayına hazırlayabilirsiniz.');
+  } catch(e) {
+    MergenDialog.alert('Kaydedilemedi: ' + e.message);
+  }
+};
+
+$('btnSaveLi').onclick = async () => {
+  if(!currentBip) return;
+  try {
+    await api('/api/operator/build-in-public/save-draft', {
+      title: 'Haftalık Yapım Günlüğü (LinkedIn Post)',
+      content: currentBip.linkedInPost,
+      platform: 'linkedin'
+    });
+    MergenDialog.alert('LinkedIn gönderi taslağı Sosyal Taslaklar sayfasına kaydedildi!');
+  } catch(e) {
+    MergenDialog.alert('Kaydedilemedi: ' + e.message);
+  }
+};
+
+loadFiles();
+
+// Tab Switching
+$('tabBipAll').onclick = () => {
+  $('tabBipAll').classList.add('pri');
+  $('tabBipWeekly').classList.remove('pri');
+  $('viewBipAll').hidden = false;
+  $('viewBipWeekly').hidden = true;
+};
+$('tabBipWeekly').onclick = () => {
+  $('tabBipWeekly').classList.add('pri');
+  $('tabBipAll').classList.remove('pri');
+  $('viewBipAll').hidden = true;
+  $('viewBipWeekly').hidden = false;
+};
+
+// 5-Day Historical Periods
+let allPeriods = [];
+async function loadAllPeriods() {
+  try {
+    $('periodsLoading').hidden = false;
+    $('periodsLoading').textContent = 'Tarihsel veriler ve commitler taranıyor…';
+    const res = await api('/api/operator/build-in-public/all-periods');
+    allPeriods = res.periods || [];
+    $('periodsLoading').hidden = true;
+    renderPeriods(allPeriods);
+  } catch (e) {
+    $('periodsLoading').textContent = 'Tarihsel dönemler yüklenemedi: ' + e.message;
+  }
+}
+
+function renderPeriods(periods) {
+  const c = $('periodsContainer');
+  if (!periods.length) {
+    c.innerHTML = '<span class="muted">Kayıt bulunamadı.</span>';
+    return;
+  }
+  c.innerHTML = periods.map(p => `
+    <div style="background:#090b10;border:1px solid var(--ln);border-radius:12px;padding:16px">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <div>
+          <span class="badge ok" style="margin-right:6px">Bölüm ${p.index} · ${esc(p.dayLabel)}</span>
+          <span class="muted" style="font-size:12px">${esc(p.dates)}</span>
+        </div>
+        <div class="row" style="gap:6px">
+          <span class="badge" title="Git Commitleri">🔨 ${p.commitCount} Commit</span>
+          <span class="badge" title="Sistem Denetimleri">⚡ ${p.auditCount} Eylem</span>
+          <span class="badge" title="İnsan Onayı">🛡️ ${p.appCount} Onay</span>
+          ${p.proofCount > 0 ? `<span class="badge" title="Doğrulanabilir Kanıtlar">📜 ${p.proofCount} Proof</span>` : ''}
+        </div>
+      </div>
+      <div style="font-size:15px;font-weight:600;color:var(--cy);margin-bottom:6px">${esc(p.title)}</div>
+      <div class="muted" style="font-size:13px;margin-bottom:10px">💡 <i>"${esc(p.lesson)}"</i></div>
+      
+      <!-- Detay / Gönderi Önizleme -->
+      <details style="margin-top:10px">
+        <summary style="cursor:pointer;color:var(--tx);font-weight:500;font-size:13px">📄 Bu Bölümün X &amp; LinkedIn Taslaklarını Gör</summary>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--ln)">
+          <div style="font-size:12.5px;font-weight:600;margin-bottom:4px">🐦 X (Twitter) Thread:</div>
+          <pre>${esc(p.xThread.join('\n\n---\n\n'))}</pre>
+          <div style="font-size:12.5px;font-weight:600;margin:10px 0 4px">💼 LinkedIn Makalesi:</div>
+          <pre>${esc(p.linkedInPost)}</pre>
+        </div>
+      </details>
+
+      <div class="row" style="margin-top:12px;gap:8px">
+        <button type="button" class="pri" style="font-size:12.5px;padding:6px 12px" onclick="savePeriod(${p.index}, 'x')">🚀 X Taslağı Olarak Kaydet</button>
+        <button type="button" style="font-size:12.5px;padding:6px 12px" onclick="savePeriod(${p.index}, 'linkedin')">💼 LinkedIn Taslağı Olarak Kaydet</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.savePeriod = async function(idx, platform) {
+  try {
+    await api('/api/operator/build-in-public/save-period', { periodIndex: idx, platform });
+    MergenDialog.alert(`Bölüm #${idx} ${platform === 'x' ? 'X (Twitter)' : 'LinkedIn'} taslağı olarak Sosyal Taslaklara eklendi!`);
+  } catch(e) {
+    MergenDialog.alert('Kaydedilemedi: ' + e.message);
+  }
+};
+
+$('btnSaveAllX').onclick = async () => {
+  if (!(await MergenDialog.confirm("Mergen'in ilk gününden bugüne tüm 9 bölümü X (Twitter) taslak dizisi olarak kaydetmek istiyor musunuz?"))) return;
+  $('btnSaveAllX').disabled = true;
+  try {
+    const res = await api('/api/operator/build-in-public/save-all-periods', { platform: 'x' });
+    MergenDialog.alert(`Başarılı! ${res.total} adet 5 günlük bölüm X taslak dizisi olarak kaydedildi. HUD > Sosyal sekmesinden inceleyebilirsiniz.`);
+  } catch(e) {
+    MergenDialog.alert('Hata: ' + e.message);
+  } finally {
+    $('btnSaveAllX').disabled = false;
+  }
+};
+
+$('btnSaveAllLi').onclick = async () => {
+  if (!(await MergenDialog.confirm("Tüm 9 bölümü LinkedIn makale taslakları olarak kaydetmek istiyor musunuz?"))) return;
+  $('btnSaveAllLi').disabled = true;
+  try {
+    const res = await api('/api/operator/build-in-public/save-all-periods', { platform: 'linkedin' });
+    MergenDialog.alert(`Başarılı! ${res.total} adet 5 günlük bölüm LinkedIn taslağı olarak kaydedildi.`);
+  } catch(e) {
+    MergenDialog.alert('Hata: ' + e.message);
+  } finally {
+    $('btnSaveAllLi').disabled = false;
+  }
+};
+
+loadAllPeriods();
+</script>
+</body></html>

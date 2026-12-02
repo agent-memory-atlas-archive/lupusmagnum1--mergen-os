@@ -1,0 +1,27 @@
+{
+  "name": "content-repurposer",
+  "version": "1.0.0",
+  "description": "Uzun icerikten short, sosyal, blog ve bulten TASLAKLARI uretir; yayinlamaz.",
+  "risk": "internal",
+  "defaultMode": "active",
+  "requiresApproval": false,
+  "externalEffects": false,
+  "allowedTools": [],
+  "blockedTools": [
+    "youtube_publish",
+    "trade_market",
+    "run_powershell"
+  ],
+  "inputs": [
+    "pipelineJobId",
+    "contentId"
+  ],
+  "outputs": [
+    "taslaklar"
+  ],
+  "evidence": [
+    "content_derivatives"
+  ],
+  "rollback": "Taslak kayitlari isaretlenip yok sayilabilir; yayin olmadigi icin dis etki yok.",
+  "testModeBehavior": "mock"
+}

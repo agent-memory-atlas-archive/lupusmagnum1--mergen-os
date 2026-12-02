@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Deneme motoru</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:26px 20px 60px}h1{font-size:20px;margin:0 0 6px}h2{font-size:15px;margin:24px 0 4px}a{color:var(--cy)}
+.muted{color:var(--mu)}.hint{color:var(--mu);font-size:13px}
+.card{border:1px solid var(--ln);border-radius:12px;background:var(--p);padding:12px 14px;margin-top:10px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grow{flex:1;min-width:200px}
+.st{font:600 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.06em;padding:4px 7px;border-radius:6px;border:1px solid var(--ln);color:var(--mu);white-space:nowrap}
+.st.bad,.st.fail{color:var(--rd);border-color:rgba(var(--s-red),.4)}.st.ok{color:var(--gr);border-color:rgba(var(--s-green),.4)}.st.warn,.st.user{color:var(--am);border-color:rgba(var(--s-amber),.4)}
+.item{border-top:1px solid var(--ln);padding:10px 0}.item:first-child{border-top:0}.item b{font-weight:600}
+button,input{font:inherit;color:inherit;background:transparent;border:1px solid var(--ln);border-radius:9px;padding:6px 11px;min-height:34px}button{cursor:pointer}
+button.pri{border-color:var(--cy);color:var(--cy)}button.on{background:rgba(var(--s-cyan),.12);border-color:var(--cy)}button:disabled{opacity:.45;cursor:default}
+pre{max-height:320px;overflow:auto;font:12px/1.45 ui-monospace,Consolas,monospace;color:var(--mu);white-space:pre-wrap;margin:8px 0 0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-offset:2px}input.note{flex:1;min-width:160px}
+</style><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>Deneme motoru</h1>
+<p class="muted">Bu sayfada Mergen'in özelliklerini deneyebilir ve çalışmayanları bildirebilirsiniz. <a href="/" class="hx-standalone-only">← HUD</a></p>
+<div class="card"><div class="row"><div class="grow"><b id="sum">Henüz deneme yapılmadı.</b><div class="hint" id="at"></div></div><button class="pri" id="run">Denemeyi başlat</button></div><label class="hint" style="display:block;margin-top:8px"><input type="checkbox" id="pc"> Bilgisayar kullanma turunu da dene: Not Defteri’nde yeni boş sekmeye yazıp ekrandan geri okur ve siler; Hesap Makinesi’nde 5 + 3 yapar. Yaklaşık 30 sn; bu sırada klavyeye ve fareye dokunmayın.</label></div>
+<h2>Otomatik denemeler</h2>
+<div class="card" id="auto"><div class="muted">—</div></div>
+<h2>Canlı sohbet denemesi</h2>
+<p class="hint">Haftada bir Mergen 16 sabit isteği gerçek sohbet yolundan kendine sorar: doğru uzmana ve araca gitti mi, yanıt kaynağa dayanıyor mu, süre ve dil doğru mu. Hiçbir şey yazmaz, göndermez, onay oluşturmaz; seçili dil modelini kullanır (yaklaşık 16 istek).</p>
+<div class="card"><div class="row"><div class="grow"><b id="ltSum">Henüz canlı deneme yapılmadı.</b><div class="hint" id="ltAt"></div></div><button class="pri" id="ltRun">Şimdi dene</button></div><div id="ltRows"></div></div>
+<h2>Sizin denemeniz gerekenler</h2>
+<p class="hint">Her maddeyi deneyin, sonra işaretleyin. "Çalışmadı" dediklerinize kısa bir not yazarsanız düzeltme kolaylaşır.</p>
+<div class="card" id="manual"><div class="muted">—</div></div>
+<h2>Hata raporu</h2>
+<p class="hint">Bir şey çalışmadıysa kısa bir rapor hazırlayın. Rapor yalnız bu bilgisayara yazılır (data/reports/bug-reports): sürüm, ortam, son deneme özeti ve son hatalar. Sohbet, dosya içeriği, anahtar, adınız ve klasör yolları girmez. Gönderilmez; paylaşmak isterseniz dosyayı kendiniz gönderirsiniz.</p>
+<div class="card"><div class="row"><input class="note" id="bugNote" maxlength="500" placeholder="Ne oldu? (isteğe bağlı)" aria-label="Ne oldu"><button class="pri" id="bugGo">Hata raporu hazırla</button></div><div class="hint" id="bugMsg" aria-live="polite"></div><pre id="bugOut" hidden></pre></div>
+<details class="hx-adv" id="advanced"><summary><b>Gelişmiş</b><small>nasıl çalışır</small></summary>
+<p class="muted">Mergen kendi özelliklerini gerçekten çalıştırarak sınar: dil modeli çağırmaz, dışarı veri göndermez, denemede yazdığını hemen siler. Sesiniz, hesabınız ya da gözünüz gereken denemeler aşağıda; sonucunu siz işaretlersiniz. Haftalık turda ve günde bir kez kendiliğinden çalışır. <a href="/receipt">Makbuz</a></p>
+</details>
+</main>
+<script>
+const $=id=>document.getElementById(id); const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const T=s=>window.MergenI18n?MergenI18n.t(s,MergenI18n.current()):s;
+const LBL=()=>({ok:T('PASSED'),bad:T('ERROR'),warn:T('WARNING'),user:T('USER'),off:T('OFF'),fail:T('FAILED'),skip:T('SKIPPED')});
+function paint(d){ const l=d.last; const lbl=LBL();
+  if(l){ $('sum').textContent=l.summary; $('at').textContent=T('Last run: ')+new Date(l.at).toLocaleString();
+    $('auto').innerHTML=l.rows.map(r=>`<div class="item row"><span class="st ${esc(r.state)}">${esc(lbl[r.state]||r.state)}</span><div class="grow"><b>${esc(T(r.label))}</b><div class="hint"><span>${esc(r.detail)}</span>${r.fix?' · <span>'+esc(r.fix)+'</span>':''}</div></div></div>`).join(''); }
+  $('manual').innerHTML=d.manual.map(u=>{ const m=u.mark||{}; return `<div class="item" data-id="${esc(u.id)}"><div class="row"><div class="grow"><b>${esc(T(u.label))}</b>${m.result?` <span class="st ${esc(m.result)}">${esc(lbl[m.result])}</span>`:''}<div class="hint">${T('How to test: ')}<span>${esc(u.how)}</span><br>${T('Expected: ')}<span>${esc(u.expect)}</span></div></div></div>
+    <div class="row" style="margin-top:6px"><button data-r="ok" class="${m.result==='ok'?'on':''}">${T('Worked')}</button><button data-r="fail" class="${m.result==='fail'?'on':''}">${T('Did not work')}</button><button data-r="skip" class="${m.result==='skip'?'on':''}">${T('Skip')}</button><input class="note" placeholder="${T('note (optional)')}" value="${esc(m.note||'')}"></div></div>`; }).join(''); }
+async function load(){ try{ paint(await (await fetch('/api/self-test')).json()); }catch(e){ $('sum').textContent=T('Could not be read.'); } }
+$('run').onclick=async()=>{ const b=$('run'); b.disabled=true; b.textContent=T('Testing…'); try{ const r=await fetch('/api/self-test/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pc:$('pc').checked})}); if(!r.ok) throw new Error(String(r.status)); await load(); }catch(e){ MergenDialog.alert('Deneme başlatılamadı: '+e.message); } b.disabled=false; b.textContent=T('Start testing'); };
+$('manual').addEventListener('click',async e=>{ const b=e.target.closest('button[data-r]'); if(!b) return; const it=b.closest('.item'); const note=it.querySelector('input.note').value;
+  const r=await fetch('/api/self-test/mark',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:it.dataset.id,result:b.dataset.r,note})}); if(!r.ok){ MergenDialog.alert('Kaydedilemedi.'); return; } load(); });
+$('manual').addEventListener('change',async e=>{ const inp=e.target.closest('input.note'); if(!inp) return; const it=inp.closest('.item'); const on=it.querySelector('button.on[data-r]');   // not, isaretten SONRA yazilsa da kaydolur
+  if(!on){ inp.placeholder=T('select Worked / Failed / Skip first'); return; }
+  const r=await fetch('/api/self-test/mark',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:it.dataset.id,result:on.dataset.r,note:inp.value})}); if(!r.ok) MergenDialog.alert('Not kaydedilemedi.'); else { inp.style.borderColor='var(--gr)'; setTimeout(()=>inp.style.borderColor='',1200); } });
+load();
+// Canli sohbet denemesi (live-trial/1, vizyon #9): son sonuc; calistirma yalniz bu bilgisayardan, birkac dakika surer
+async function ltLoad(){ try{ const l=(await (await fetch('/api/live-trial')).json()).last; if(!l) return;
+  $('ltSum').textContent=l.skipped?('Çalışmadı: '+l.skipped):`${l.passed}/${l.total} istek geçti`+(l.regressions&&l.regressions.length?` · ${l.regressions.length} gerileme`:''); $('ltAt').textContent=T('Last run: ')+new Date(l.at).toLocaleString();
+  $('ltRows').innerHTML=(l.items||[]).map(r=>`<div class="item row"><span class="st ${r.ok?'ok':'fail'}">${r.ok?T('PASSED'):T('FAILED')}</span><div class="grow"><b>${esc(r.q)}</b><div class="hint">${r.sec} sn · ${esc((r.roles||[]).concat(r.tools||[]).join(', ')||T('No tools'))}${(r.fails||[]).length?' · '+esc(r.fails.join('; ')):''}</div></div></div>`).join('');
+}catch(e){ $('ltSum').textContent=T('Could not be read.'); } }
+$('ltRun').onclick=async()=>{ const b=$('ltRun'); b.disabled=true; b.textContent=T('Testing…'); try{ const r=await fetch('/api/live-trial/run',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}); if(!r.ok) throw new Error(String(r.status)); await ltLoad(); }catch(e){ MergenDialog.alert('Canlı deneme başlatılamadı: '+e.message); } b.disabled=false; b.textContent=T('Test now'); };
+ltLoad();
+// Hata raporu (bug-report/1): yalniz yerel dosya; gondermez
+$('bugGo').onclick=async()=>{ const b=$('bugGo'); b.disabled=true; $('bugMsg').textContent='Hazırlanıyor…';
+  try{ const r=await fetch('/api/bug-report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({note:$('bugNote').value})}); const j=await r.json(); if(!r.ok) throw new Error(j.code||('HTTP '+r.status));
+    $('bugMsg').textContent='Hazır: '+j.folder+'/'+j.file+' (gönderilmedi)'; $('bugOut').textContent=JSON.stringify(j.report,null,2); $('bugOut').hidden=false; $('bugNote').value='';
+  }catch(e){ $('bugMsg').textContent='Hazırlanamadı: '+e.message; } finally{ b.disabled=false; } };
+</script></body></html>

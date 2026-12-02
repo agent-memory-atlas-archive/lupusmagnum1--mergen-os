@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><script src="/assets/hud-dialog.js"></script><script src="/assets/hud-theme.js"></script><link rel="stylesheet" href="/assets/hud-theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b"><title>Mergen · Bekleyen Fikirler</title>
+<style>
+:root{--bg:rgb(var(--s-surf-05070b));--p:rgb(var(--s-surf-0c0f16));--ln:rgba(var(--s-ink),.1);--tx:rgb(var(--s-text-e9edf3));--mu:rgb(var(--s-mute-8e97a6));--cy:rgb(var(--s-cyan));--rd:rgb(var(--s-red));--gr:rgb(var(--s-green));--am:rgb(var(--s-amber))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:26px 20px 60px}h1{font-size:20px;margin:0 0 6px}a{color:var(--cy)}
+.muted{color:var(--mu)}.hint{color:var(--mu);font-size:13px;margin-top:4px}
+.card{border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));background:var(--p);padding:12px 14px;margin-top:10px;font-family:ui-monospace,monospace}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grow{flex:1;min-width:200px}
+.st{font:700 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.06em;padding:4px 7px;border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));border:1px solid var(--ln);color:var(--mu)}
+.st.warn{color:var(--am);border-color:rgba(var(--s-amber),.4)}.st.on{color:var(--gr);border-color:rgba(var(--s-green),.4)}.st.bad{color:var(--rd);border-color:rgba(var(--s-red),.4)}
+button,select{font:700 11px ui-monospace,monospace;letter-spacing:.08em;color:inherit;background:transparent;border:1px solid var(--ln);border-radius:0;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));padding:7px 12px;min-height:34px;cursor:pointer}
+button.pri{border-color:var(--cy);color:var(--cy)}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+select option{background:var(--p);color:var(--tx)}
+</style><script src="/assets/video-path.js" defer></script><link rel="stylesheet" href="/assets/hud-surface.css"><script src="/assets/hud-surface.js"></script>
+</head><body><main>
+<h1>Bekleyen Fikirler</h1>
+<p class="muted">Günlük tavan, "aynı anda tek istek" kuralı, kaybolan render yetkisi veya başarısız render yüzünden bekleyen içerik fikirleri. Buradan <b>yeniden onaya</b> sunabilirsiniz; hiçbir şey kendiliğinden render edilmez, video yalnız siz Onaylar'da onaylayınca üretilir. <a href="/">← HUD</a> · <a href="/approvals">Onaylar</a> · <a href="/permissions">Kalıcı İzinler</a> · <a href="/suggestions">Öneriler</a></p>
+<div class="row" style="margin-top:12px"><select id="f" aria-label="Filtre"><option value="">Tümü</option><option value="deferred">Ertelendi</option><option value="awaiting_approval">Onay bekliyor</option><option value="failed">Başarısız</option><option value="cancelled">İptal</option><option value="idea">Hiç istenmemiş</option><option value="ready">Hazır video</option></select><span class="muted" id="sum"></span></div>
+<div class="row" style="margin-top:10px"><label class="row" style="gap:6px"><input type="checkbox" id="all"> Tümünü seç</label><button type="button" class="pri" id="bRe" disabled>Seçilenleri yeniden onaya sun</button><button type="button" id="bAr" disabled>Seçilenleri arşivle</button></div>
+<div class="hint">Arşivlenen içerik silinmez; video dosyası diskte kalır.</div>
+<div class="hint" id="msg" aria-live="polite"></div>
+<div id="list"><div class="muted" style="margin-top:14px">Yükleniyor…</div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id); const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); let DATA=[];
+const ST={deferred:['ERTELENDİ','warn'],awaiting_approval:['ONAY BEKLİYOR','on'],failed:['BAŞARISIZ','bad'],cancelled:['İPTAL',''],idea:['HİÇ İSTENMEMİŞ',''],ready:['HAZIR','on']};
+const SEL=new Set(); const syncBtns=()=>{ $('bRe').disabled=$('bAr').disabled=!SEL.size; };
+const KIND={short_script:'Kısa video (senaryo)',studio:'Studio kısa video',long:'Uzun video'};
+const WHY={AUTO_RENDER_REQUEST_PENDING:'Başka bir istek onay bekliyordu',AUTO_RENDER_RENDER_RUNNING:'Bir render çalışıyordu',AUTO_RENDER_DAILY_LIMIT:'Günlük tavan dolmuştu',CONTENT_NARRATION_PROVIDER_REQUIRED:'Render yetkisi yoktu veya kayboldu'};
+function draw(){ const f=$('f').value; const rows=DATA.filter(r=>!f||r.status===f);
+  $('list').innerHTML=rows.map(r=>{ const s=ST[r.status]||[r.status,'']; return `<div class="card"><div class="row">${r.canArchive!==false?`<input type="checkbox" data-sel="${esc(r.id)}" aria-label="#${esc(r.id)}"${SEL.has(r.id)?' checked':''}>`:''}<b class="grow">#${esc(r.id)} ${esc(r.title)}</b><span class="st ${s[1]}">${s[0]}</span></div>
+   <div class="hint">${[KIND[r.kind]||r.kind,r.channel,r.score!=null?'puan '+r.score:'',r.reasonCode?WHY[r.reasonCode]||r.reasonCode:'',r.since].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join(' · ')}</div>
+   <div class="row" style="margin-top:8px">${r.pendingApprovalId?`<span class="muted">Onay isteği #${esc(r.pendingApprovalId)} bekliyor</span>`:r.canResubmit!==false?`<button type="button" class="pri" data-re="${esc(r.id)}">Yeniden onaya sun</button>`:''}</div></div>`; }).join('')||'<div class="muted" style="margin-top:14px">Bekleyen fikir yok.</div><div class="muted">Fikirler bir video ya da içerik planı onaysız kalınca buraya düşer. Deneyin: “yapay zekâ hakkında kısa video fikri üret”.</div>';
+  document.querySelectorAll('[data-re]').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ const r=await fetch('/api/render-backlog/resubmit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:Number(b.dataset.re)})}); const j=await r.json();
+    $('msg').innerHTML=j.resubmitted?esc(`#${j.contentId} yeniden onaya sunuldu (istek #${j.approvalId}). Onaylar ekranından onaylayın.`):'Sunulamadı: <span>'+esc(j.message||j.reasonCode||j.error||'')+'</span>'; }catch(e){ $('msg').textContent='Sunulamadı.'; } load(); }); }
+async function load(){ try{ const r=await fetch('/api/render-backlog'); if(!r.ok) throw 0; const j=await r.json(); DATA=j.items||[]; $('sum').textContent=DATA.length+' fikir · '+(j.waitingForApproval||0)+' tanesinin onay isteği bekliyor'; draw(); }catch(e){ $('list').innerHTML='<div class="muted" style="margin-top:14px">Liste okunamadı (Mergen yeniden başlatıldıktan sonra kullanılabilir).</div>'; } }
+// Toplu gozden gecirme: secim cizimden sonra korunur; islem her kimligi tek tek denetler (sunucu: render-backlog.bulk)
+document.addEventListener('change',e=>{ const t=e.target; if(t.dataset&&t.dataset.sel){ const id=Number(t.dataset.sel); t.checked?SEL.add(id):SEL.delete(id); syncBtns(); } });
+$('all').onchange=()=>{ const f=$('f').value; SEL.clear(); if($('all').checked) DATA.filter(r=>(!f||r.status===f)&&r.canArchive!==false).forEach(r=>SEL.add(r.id)); draw(); syncBtns(); };
+async function bulk(action){ const ids=[...SEL]; if(!ids.length) return;
+  if(action==='archive'&&window.MergenDialog&&!(await MergenDialog.confirm(`${ids.length} içerik arşivlensin mi? Hiçbir şey silinmez; video dosyası diskte kalır.`,{okLabel:'Arşivle'}))) return;
+  $('bRe').disabled=$('bAr').disabled=true;
+  try{ const r=await fetch('/api/render-backlog/bulk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,ids})}); const j=await r.json();
+    $('msg').innerHTML=j.ok?esc((action==='archive'?`${j.done} içerik arşivlendi`:`${j.done} içerik yeniden onaya sunuldu`)+(j.skipped?` · ${j.skipped} atlandı (${[...new Set(j.results.filter(x=>!x.ok).map(x=>x.reasonCode))].join(', ')}).`:'.')):'Yapılamadı: <span>'+esc(j.message||j.error||'')+'</span>'; }catch(e){ $('msg').textContent='Yapılamadı.'; }
+  SEL.clear(); $('all').checked=false; syncBtns(); load(); }
+$('bRe').onclick=()=>bulk('resubmit'); $('bAr').onclick=()=>bulk('archive');
+$('f').onchange=()=>{ SEL.clear(); $('all').checked=false; syncBtns(); draw(); }; load();
+</script></body></html>

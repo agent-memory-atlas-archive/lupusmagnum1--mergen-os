@@ -1,0 +1,39 @@
+{
+  "id": "mg-cyber-hud",
+  "name": {
+    "tr": "Siberpunk arayüz",
+    "en": "HUD / FUI Cyberpunk HUD / FUI (Fictional UI)"
+  },
+  "family": "motion",
+  "category": "Motion graphics",
+  "fitsTypes": [
+    "code_anim"
+  ],
+  "aspect": [
+    "9:16",
+    "16:9"
+  ],
+  "palette": {
+    "bg": "#00E5FF",
+    "fg": "#FF6A00",
+    "accent": []
+  },
+  "motion": "Deep teal-black; cyan #00E5FF linework with orange/red #FF6A00 alert state; hex grid, concentric rotating rings with ticks, radar sweep (conic) with blips, data columns (monospace numbers rolling 3–5 frames then settling), typewriter status lines with cursor, sparkline graphs, a central Three.js wireframe hologram (globe or drone) with scanlines.",
+  "camera": "",
+  "typography": "Deep teal-black; cyan #00E5FF linework with orange/red #FF6A00 alert state; hex grid, concentric rotating rings with ticks, radar sweep (conic) with blips, data columns (monospace numbers rolling 3–5 frames then settling), typewriter status lines with cursor, sparkline graphs, a central Three.js wir",
+  "do": [
+    "Deep teal-black; cyan #00E5FF linework with orange/red #FF6A00 alert state; hex grid, concentric rotating rings with ticks, radar sweep (conic) with blips, data columns (monospace numbers rolling 3–5 frames then settling), typewriter status lines with cursor,…",
+    "Layered build-up: lines draw on in hierarchical staggered order → data comes alive → a target is found → lock brackets snap 1.4 → 1.0 (fast-out slow-in) → everything flips to alert orange with 'TARGET LOCKED / ', coordinates \"N31°14′ E121°29′\".",
+    "Glow, slight chromatic aberration, scanlines, restrained micro-glitches."
+  ],
+  "avoid": [],
+  "uses": [],
+  "promptBlock": "HUD / FUI Cyberpunk HUD / FUI (Fictional UI). Idea: TARGET ACQUIREDCyberpunk HUD / FUI, film-UI grade (Territory Studio-level density & restraint). Look: Deep teal-black; cyan #00E5FF linework with orange/red #FF6A00 alert state; hex grid, concentric rotating rings with ticks, radar sweep (conic) with blips, data columns (monospace numbers rolling 3–5 frames then settling), typewriter status lines with cursor,… Layered build-up: lines draw on in hierarchical staggered order → data comes alive → a target is found → lock brackets snap 1.4 → 1.0 (fast-out slow-in) → everything flips to alert orange with 'TARGET LOCKED / ', coordinates \"N31°14′ E121°29′\". Glow, slight chromatic aberration, scanlines, restrained micro-glitches.",
+  "source": {
+    "repo": "Vincentwei1021/mg-styles-15",
+    "path": "prompts/22-hud.md",
+    "commit": "269f6ed788cf60aaf9c276b110c548d6e7d353e1",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 Vincentwei1021"
+  }
+}
