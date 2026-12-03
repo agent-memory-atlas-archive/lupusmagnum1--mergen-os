@@ -58,6 +58,21 @@
     return el;
   }
 
+  function isTr() {
+    try {
+      if (window.MergenI18n && typeof window.MergenI18n.current === 'function') return window.MergenI18n.current() === 'tr';
+    } catch (_) {}
+    return String((document && document.documentElement && document.documentElement.lang) || '').toLowerCase().indexOf('tr') === 0;
+  }
+
+  var EN_DESC = {
+    personal: 'Assistant + Notes + Calendar + Nixy Notch',
+    b2b_export: 'Business Hub Pro + Live Meeting Whisper + Nixy',
+    creator: 'Video Studio + Social Drafts + Publishing',
+    developer: 'Mergen Code + MCP Server + DevOps & Tests',
+    all: 'All Mergen OS modules enabled',
+  };
+
   function closeModal() {
     var el = document.getElementById(MODAL_ID);
     if (el) el.style.display = 'none';
@@ -71,26 +86,31 @@
     var cat = st.catalog || {};
     var mods = Object.assign({}, st.modules || {});
     var selectedProfile = st.profile || 'personal';
+    var tr = isTr();
 
     function render() {
       var profCards = Object.keys(profs).map(function (k) {
         var p = profs[k];
         var active = selectedProfile === k;
+        var label = tr ? (p.label_tr || p.label) : (p.label || p.label_tr);
+        var desc = tr ? p.desc : (EN_DESC[k] || p.desc);
         return '<button type="button" data-prof="' + esc(k) + '" style="text-align:left;padding:12px 14px;border:1px solid ' +
           (active ? 'rgba(40,217,236,.85)' : 'rgba(255,255,255,.12)') + ';background:' +
           (active ? 'rgba(40,217,236,.12)' : 'rgba(18,22,32,.85)') + ';color:#e9edf3;cursor:pointer">' +
-          '<div style="font-weight:700;font-size:12px;letter-spacing:.08em">' + esc(p.label_tr || p.label) + '</div>' +
-          '<div style="font-size:11px;color:#9aa3b2;margin-top:4px;letter-spacing:.03em">' + esc(p.desc) + '</div>' +
+          '<div style="font-weight:700;font-size:12px;letter-spacing:.08em">' + esc(label) + '</div>' +
+          '<div style="font-size:11px;color:#9aa3b2;margin-top:4px;letter-spacing:.03em">' + esc(desc) + '</div>' +
         '</button>';
       }).join('');
 
       var modRows = Object.keys(cat).map(function (k) {
         var m = cat[k];
         var checked = !!mods[k];
+        var label = tr ? (m.label_tr || m.label) : (m.label || m.label_tr);
+        var desc = tr ? m.desc : (EN_DESC[k] || m.desc);
         return '<label style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid rgba(255,255,255,.08);background:rgba(14,18,26,.7);cursor:pointer">' +
           '<input type="checkbox" data-mod="' + esc(k) + '" ' + (checked ? 'checked' : '') + ' style="margin-top:3px;accent-color:#28d9ec">' +
-          '<div><div style="font-weight:600;font-size:12px;color:#e9edf3">' + esc(m.label_tr || m.label) + '</div>' +
-          '<div style="font-size:11px;color:#9aa3b2;margin-top:2px;letter-spacing:.03em">' + esc(m.desc) + '</div></div>' +
+          '<div><div style="font-weight:600;font-size:12px;color:#e9edf3">' + esc(label) + '</div>' +
+          '<div style="font-size:11px;color:#9aa3b2;margin-top:2px;letter-spacing:.03em">' + esc(desc) + '</div></div>' +
         '</label>';
       }).join('');
 
@@ -98,21 +118,25 @@
         '<div role="dialog" aria-modal="true" style="width:min(680px,96vw);max-height:88vh;overflow-y:auto;background:#0e121b;border:1px solid rgba(255,48,86,.5);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.7);color:#e9edf3;font-family:var(--mono,monospace)">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">' +
             '<div><div style="font-size:14px;font-weight:700;letter-spacing:.12em">' +
-              (isWizard ? '🚀 MERGEN OS — HOŞ GELDİNİZ (PROFİL SEÇİMİ)' : '🧩 MODÜLLER & PROFİL YÖNETİMİ') +
+              (isWizard
+                ? (tr ? '🚀 MERGEN OS — HOŞ GELDİNİZ (PROFİL SEÇİMİ)' : '🚀 MERGEN OS — WELCOME (CHOOSE PROFILE)')
+                : (tr ? '🧩 MODÜLLER & PROFİL YÖNETİMİ' : '🧩 MODULES & PROFILE MANAGER')) +
             '</div><div style="font-size:11px;color:#9aa3b2;margin-top:4px">' +
-              (isWizard ? 'Kullanım amacınıza göre bir profil seçin; istediğiniz zaman üst bardan değiştirebilirsiniz.' : 'Kapalı modüllerin sekmeleri arayüzden gizlenir. Değişiklik anında uygulanır.') +
+              (isWizard
+                ? (tr ? 'Kullanım amacınıza göre bir profil seçin; istediğiniz zaman üst bardan değiştirebilirsiniz.' : 'Pick a profile for your workflow; you can toggle modules anytime from the top bar.')
+                : (tr ? 'Kapalı modüllerin sekmeleri arayüzden gizlenir. Değişiklik anında uygulanır.' : 'Disabled module tabs are hidden from the UI. Changes apply immediately.')) +
             '</div></div>' +
             (isWizard ? '' : '<button type="button" id="mmCloseBtn" style="padding:6px 10px;border:1px solid rgba(255,255,255,.15);color:#e9edf3">✕</button>') +
           '</div>' +
-          '<div style="font-size:11px;color:#9aa3b2;margin-bottom:8px;letter-spacing:.1em">HAZIR PROFİLLER</div>' +
+          '<div style="font-size:11px;color:#9aa3b2;margin-bottom:8px;letter-spacing:.1em">' + (tr ? 'HAZIR PROFİLLER' : 'PRESET PROFILES') + '</div>' +
           '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:16px">' + profCards + '</div>' +
-          '<div style="font-size:11px;color:#9aa3b2;margin-bottom:8px;letter-spacing:.1em">MODÜL AÇ / KAPA</div>' +
+          '<div style="font-size:11px;color:#9aa3b2;margin-bottom:8px;letter-spacing:.1em">' + (tr ? 'MODÜL AÇ / KAPA' : 'TOGGLE MODULES') + '</div>' +
           '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">' + modRows + '</div>' +
           '<div style="display:flex;justify-content:flex-end;gap:10px;align-items:center">' +
             '<span id="mmStatus" style="font-size:11px;color:#28d9ec;margin-right:auto"></span>' +
-            (isWizard ? '' : '<button type="button" id="mmCancelBtn" style="padding:8px 14px;border:1px solid rgba(255,255,255,.16);color:#9aa3b2">İptal</button>') +
+            (isWizard ? '' : '<button type="button" id="mmCancelBtn" style="padding:8px 14px;border:1px solid rgba(255,255,255,.16);color:#9aa3b2">' + (tr ? 'İptal' : 'Cancel') + '</button>') +
             '<button type="button" id="mmSaveBtn" style="padding:8px 18px;border:1px solid rgba(40,217,236,.8);background:rgba(40,217,236,.16);color:#e8f7fa;font-weight:700">' +
-              (isWizard ? 'Başla →' : 'Kaydet & Uygula') +
+              (isWizard ? (tr ? 'Başla →' : 'Get Started →') : (tr ? 'Kaydet & Uygula' : 'Save & Apply')) +
             '</button>' +
           '</div>' +
         '</div>';
@@ -165,9 +189,9 @@
     btn.className = 'hx-syspill';
     btn.id = 'hxModBtn';
     btn.style.cssText = pillStyle + 'cursor:pointer;';
-    btn.title = 'Modüller & Profil';
+    btn.title = isTr() ? 'Modüller & Profil' : 'Modules & Profile';
     btn.setAttribute('aria-label', 'Modules');
-    btn.textContent = 'MODÜLLER';
+    btn.textContent = isTr() ? 'MODÜLLER' : 'MODULES';
     btn.onclick = function () { openModal(false); };
     var setBtn = document.getElementById('hxSetBtn');
     if (setBtn && setBtn.parentElement === corner) corner.insertBefore(btn, setBtn);
